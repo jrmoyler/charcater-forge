@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { HighlightShoulderShader } from '../fx/highlight.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { COVER } from './traversal.mjs';
@@ -354,21 +355,9 @@ export function createStageRendering(renderer, scene, camera, { low = false } = 
   pmrem.dispose();
   const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: low ? 0 : 4 }));
   composer.addPass(new RenderPass(scene, camera));
-  // Guard the HDR buffer before bloom: one non-finite or extreme texel (a grazing
-  // highlight on a polished edge) otherwise blooms into a hard white square.
-  const sanitize = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, ceiling: { value: 12 } },
-    vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float ceiling; varying vec2 vUv;
-      void main(){
-        vec4 c=texture2D(tDiffuse,vUv);
-        bool bad=any(isnan(c.rgb))||any(isinf(c.rgb));
-        c.rgb=bad?vec3(0.):c.rgb;
-        float peak=max(c.r,max(c.g,c.b));
-        c.rgb*=peak>ceiling?ceiling/peak:1.;
-        gl_FragColor=vec4(max(c.rgb,vec3(0.)),1.);
-      }`,
-  });
+  // Guard the HDR buffer before bloom: non-finite texels are zeroed and bright coloured VFX roll off
+  // with their hue kept, so they neither bloom into white squares nor desaturate to white under ACES.
+  const sanitize = new ShaderPass(HighlightShoulderShader);
   // Low-power devices run without bloom, so a stray texel cannot spread: skip the pass.
   if (!low) composer.addPass(sanitize);
   const bloom = low ? null : new UnrealBloomPass(new T.Vector2(1, 1), 0.5, 0.5, 0.86);

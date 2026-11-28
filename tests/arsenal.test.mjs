@@ -10,7 +10,7 @@ import {
   ARMOR_SLOTS, ARMOR_SLOT_NAMES, CLASS_TABLE, LEGACY_WEAPONS, PACK, WEAPON_CLASSES, armor, attachments, counts,
   loadoutFromQuery, materials, props, resolve, weapons,
 } from '../src/arsenal/registry.mjs';
-import { LIMITS, fitArmor, sidesFor, transferWeights } from '../src/arsenal/fit.mjs';
+import { LIMITS, fitArmor, fitSides, sidesFor, transferWeights } from '../src/arsenal/fit.mjs';
 import { bodyFromGLB, pieceFromGLB } from '../src/arsenal/fit-node.mjs';
 import { readGLB, sanitize } from '../src/arsenal/glb-reader.mjs';
 import { bodyFromScene, equipArmor, maskHeldProp, prepareWeapon } from '../src/arsenal/mount.mjs';
@@ -153,9 +153,8 @@ test('the fit report covers all 30 fighters x 60 armor pieces and matches the sh
       const piece = armor.find((p) => p.slot === slot);
       const input = pieceFromGLB(await staged(piece.path), piece.bounds);
       const expected = report.fighters[id].fits[piece.id];
-      sidesFor(slot).forEach((side, i) => {
-        const fit = fitArmor(slot, body, input, side === 'C' ? 'L' : side);
-        assert.deepEqual([fit.ok, fit.issues], [expected[i].ok, expected[i].issues], `${id} ${piece.id} ${side}`);
+      fitSides(slot, body, input).forEach((fit, i) => {
+        assert.deepEqual([fit.ok, fit.issues], [expected[i].ok, expected[i].issues], `${id} ${piece.id} ${fit.side}`);
         assert.ok(fit.metrics.clipFraction <= LIMITS.clip || !fit.ok);
       });
     }

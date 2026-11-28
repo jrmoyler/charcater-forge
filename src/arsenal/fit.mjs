@@ -6,20 +6,23 @@ import { Matrix4, Vector3 } from 'three';
 import { ARMOR_SLOTS } from './registry.mjs';
 
 const RECIPES = {
-  helmet: { scaleBy: 'xz', align: 'top', margin: 1.12, pad: 0.014, maxScale: 1.45 },
-  mask: { scaleBy: 'x', align: 'front', margin: 1.05, maxScale: 1.45 },
+  // Helmets compress hair and horns under the shell rather than ballooning around them.
+  helmet: { scaleBy: 'xz', align: 'top', margin: 1.12, pad: 0.014, maxScale: 1.45, maxTuck: 0.1 },
+  mask: { scaleBy: 'x', align: 'front', margin: 1.05, maxScale: 1.45, maxPush: 0.03 },
   chest: { scaleBy: 'xz-torso', align: 'hips-origin', margin: 1.1 },
   belt: { scaleBy: 'xz', align: 'band', margin: 1.07 },
-  legs: { scaleBy: 'xyz', align: 'bottom', margin: 1.1 },
+  legs: { scaleBy: 'xyz', align: 'bottom', margin: 1.1, maxTuck: 0.045 },
   robe: { scaleBy: 'body', align: 'neck', margin: 1, gapLimit: 0.16 },
   cloak: { scaleBy: 'body', align: 'neck', margin: 1, gapLimit: 0.18, back: true },
   shoulder: { scaleBy: 'xz', align: 'top', margin: 1.18, maxScale: 1.5 },
   arm: { scaleBy: 'xz', align: 'center', margin: 1.14, maxScale: 1.4 },
-  glove: { scaleBy: 'y', align: 'center', margin: 1.04, maxScale: 1.4 },
-  boot: { scaleBy: 'z', align: 'bottom', margin: 1.08, maxScale: 1.45 },
+  // Gloves carry a forearm cuff the stylised rigs' hands do not, so size by palm width, not length.
+  glove: { scaleBy: 'xz', align: 'center', margin: 1.04, maxScale: 1.4, maxPush: 0.025 },
+  boot: { scaleBy: 'z', align: 'bottom', margin: 1.08, maxScale: 1.45, maxTuck: 0.05 },
   accessory: { scaleBy: 'body', align: 'front', margin: 1, noClip: true },
 };
 export const LIMITS = Object.freeze({ clip: 0.06, clipCells: 0.05, anisotropy: 1.45, scaleMin: 0.55, scaleMax: 1.9, gap: 0.08, minRegion: 40, maxInflate: 1.32 });
+const INFLATE_STEPS = [1, 1.06, 1.12, 1.2, 1.32];
 const AUTHORED_NECK = 1.5; // neck height of the generic human the pack's garments were authored around
 
 const percentile = (values, q) => {
@@ -77,6 +80,21 @@ function frameFor(slotName, body, side) {
   return basis; // rotation only; origin is chosen by the fit
 }
 
+/** Wrist frame used to tell a hand from a prop sculpted into the hand (blade, staff). */
+export function handFrame(body, side) {
+  const matrix = body.bones[`hand.${side}`];
+  const wrist = position(matrix);
+  const forearm = wrist.distanceTo(position(body.bones[`forearm.${side}`]));
+  return { wrist, along: new Vector3().setFromMatrixColumn(matrix, 1).normalize(), forearm };
+}
+/** A hand is a slab about 0.78 forearm long and under 0.3 forearm from its own axis; beyond is a prop. */
+export function isHeldProp({ wrist, along, forearm }, points, i) {
+  const px = points[i * 3] - wrist.x, py = points[i * 3 + 1] - wrist.y, pz = points[i * 3 + 2] - wrist.z;
+  const t = px * along.x + py * along.y + pz * along.z;
+  const off = Math.hypot(px - t * along.x, py - t * along.y, pz - t * along.z);
+  return t > 0.78 * forearm || t < -0.1 * forearm || off > 0.3 * forearm;
+}
+
 function regionMask(slotName, slot, body, side) {
   const names = new Set(slot.region.map((name) => sided(name, side)));
   if (slotName === 'shoulder') names.add(`shoulder.${side}`);
@@ -89,9 +107,12 @@ function regionMask(slotName, slot, body, side) {
   const ankle = body.bones[`foot.${side}`] ? position(body.bones[`foot.${side}`]) : null;
   const upperarm = body.bones[`upperarm.${side}`] ? position(body.bones[`upperarm.${side}`]) : null;
   const forearm = body.bones[`forearm.${side}`] ? position(body.bones[`forearm.${side}`]) : null;
+  const hand = body.bones[`hand.${side}`] && names.has(`hand.${side}`) ? handFrame(body, side) : null;
+  const handIndex = index.get(`hand.${side}`);
   for (let i = 0; i < mask.length; i++) {
     if (!wanted.has(body.dominant[i])) continue;
     const y = body.points[i * 3 + 1];
+    if (hand && body.dominant[i] === handIndex && isHeldProp(hand, body.points, i)) continue;
     if (slotName === 'belt' && Math.abs(y - hips.y) > 0.075 * scale) continue;
     if (slotName === 'boot' && y > ankle.y + 0.24 * scale) continue;
     if (slotName === 'shoulder' && upperarm && forearm) {
@@ -105,14 +126,15 @@ function regionMask(slotName, slot, body, side) {
 }
 
 function gather(points, mask, transform) {
-  const out = [];
+  const out = [], indices = [];
   const v = new Vector3();
   for (let i = 0; i < mask.length; i++) {
     if (!mask[i]) continue;
     v.set(points[i * 3], points[i * 3 + 1], points[i * 3 + 2]).applyMatrix4(transform);
     out.push(v.x, v.y, v.z);
+    indices.push(i);
   }
-  return Float32Array.from(out);
+  return { points: Float32Array.from(out), indices: Int32Array.from(indices) };
 }
 
 function sliceWidths(points) {
@@ -183,17 +205,155 @@ export function clearance(bodyPts, piecePts, { split = false } = {}) {
 }
 
 /**
- * Fit one armor piece (one side for paired slots). `piece.points` are piece-local positions.
- * Returns { side, matrix: number[16], scale, metrics, ok, issues, bone, skinBones }.
+ * Conform: a smooth radial displacement field that pushes a shell out where the body breaks it.
+ * Works in the fit frame on the same (height slice, angular sector) cells as clearance(). Each cell
+ * that the body breaks asks for `body radius + margin - shell radius`; the request is dilated one cell
+ * and box-blurred so neighbouring cells move together (no tearing, no lumps), then every piece vertex
+ * moves radially from its slice centre by the bilinearly interpolated amount. Inner and outer
+ * surfaces of a cell move the same distance, so plate and cloth thickness is kept. Pushes are capped
+ * at `maxPush`; anything the cap leaves behind still shows up as clipping in the metrics.
  */
-export function fitArmor(slotName, body, piece, side = 'L') {
+export function conformShell(bodyPts, piecePts, { split = false, margin = 0.006, maxPush = 0.05, passes = 3 } = {}) {
+  const out = Float32Array.from(piecePts);
+  const n = out.length / 3;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 1; i < out.length; i += 3) { lo = Math.min(lo, out[i]); hi = Math.max(hi, out[i]); }
+  const s0 = Math.floor(lo / SLICE) - 1, rows = Math.floor(hi / SLICE) - s0 + 2;
+  const sides = split ? 2 : 1, cells = sides * rows * SECTORS;
+  const sideOf = (x) => (split ? (x < 0 ? 0 : 1) : 0);
+  const cx = new Float64Array(sides * rows), cz = new Float64Array(sides * rows), cn = new Float64Array(sides * rows);
+  const shell = new Float32Array(cells), body = new Float32Array(cells), need = new Float32Array(cells), field = new Float32Array(cells);
+  const total = new Float32Array(n);
+  const sectorOf = (dx, dz) => ((Math.atan2(dz, dx) + Math.PI) / (2 * Math.PI)) * SECTORS;
+  let worst = 0;
+  for (let pass = 0; pass < passes; pass++) {
+    cx.fill(0); cz.fill(0); cn.fill(0); shell.fill(-1); body.fill(-1); need.fill(0);
+    for (let i = 0; i < n; i++) {
+      const r = sideOf(out[i * 3]) * rows + Math.floor(out[i * 3 + 1] / SLICE) - s0;
+      cx[r] += out[i * 3]; cz[r] += out[i * 3 + 2]; cn[r]++;
+    }
+    for (let r = 0; r < cx.length; r++) if (cn[r]) { cx[r] /= cn[r]; cz[r] /= cn[r]; }
+    for (let i = 0; i < n; i++) {
+      const r = sideOf(out[i * 3]) * rows + Math.floor(out[i * 3 + 1] / SLICE) - s0;
+      const dx = out[i * 3] - cx[r], dz = out[i * 3 + 2] - cz[r];
+      const c = r * SECTORS + (Math.floor(sectorOf(dx, dz)) % SECTORS);
+      shell[c] = Math.max(shell[c], Math.hypot(dx, dz));
+    }
+    for (let i = 0; i < bodyPts.length; i += 3) {
+      const slice = Math.floor(bodyPts[i + 1] / SLICE) - s0;
+      if (slice < 0 || slice >= rows) continue;
+      const r = sideOf(bodyPts[i]) * rows + slice;
+      if (!cn[r]) continue;
+      const dx = bodyPts[i] - cx[r], dz = bodyPts[i + 2] - cz[r];
+      const c = r * SECTORS + (Math.floor(sectorOf(dx, dz)) % SECTORS);
+      if (shell[c] < 0) continue; // open side of the piece
+      body[c] = Math.max(body[c], Math.hypot(dx, dz));
+    }
+    let any = false;
+    for (let c = 0; c < cells; c++) if (shell[c] >= 0 && body[c] >= 0) { need[c] = Math.max(0, body[c] + margin - shell[c]); any ||= need[c] > 0; }
+    if (!any) break;
+    // Dilate one cell, then two box blurs, all within a side (sectors wrap, slices clamp).
+    const at = (a, side, row, sec) => (row < 0 || row >= rows ? 0 : a[(side * rows + row) * SECTORS + ((sec + SECTORS) % SECTORS)]);
+    const tmp = new Float32Array(cells);
+    for (let side = 0; side < sides; side++) for (let row = 0; row < rows; row++) for (let sec = 0; sec < SECTORS; sec++) {
+      let m = 0;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) m = Math.max(m, at(need, side, row + a, sec + b));
+      field[(side * rows + row) * SECTORS + sec] = m;
+    }
+    for (let blur = 0; blur < 2; blur++) {
+      for (let side = 0; side < sides; side++) for (let row = 0; row < rows; row++) for (let sec = 0; sec < SECTORS; sec++) {
+        let sum = 0;
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) sum += at(field, side, row + a, sec + b);
+        tmp[(side * rows + row) * SECTORS + sec] = sum / 9;
+      }
+      field.set(tmp);
+    }
+    // The blur spreads a request thinner; keep at least the request where it was made.
+    for (let c = 0; c < cells; c++) field[c] = Math.max(field[c], need[c]);
+    for (let i = 0; i < n; i++) {
+      const x = out[i * 3], y = out[i * 3 + 1], z = out[i * 3 + 2];
+      const side = sideOf(x);
+      const r = side * rows + Math.floor(y / SLICE) - s0;
+      const dx = x - cx[r], dz = z - cz[r];
+      const rad = Math.hypot(dx, dz);
+      if (rad < 1e-4) continue;
+      const u = y / SLICE - s0 - 0.5, w = sectorOf(dx, dz) - 0.5;
+      const r0 = Math.floor(u), w0 = Math.floor(w), fu = u - r0, fw = w - w0;
+      const d = (1 - fu) * ((1 - fw) * at(field, side, r0, w0) + fw * at(field, side, r0, w0 + 1))
+        + fu * ((1 - fw) * at(field, side, r0 + 1, w0) + fw * at(field, side, r0 + 1, w0 + 1));
+      const push = Math.min(d, Math.max(0, maxPush - total[i]));
+      if (push <= 0) continue;
+      total[i] += push;
+      worst = Math.max(worst, total[i]);
+      const k = (rad + push) / rad;
+      out[i * 3] = cx[r] + dx * k; out[i * 3 + 2] = cz[r] + dz * k;
+    }
+  }
+  let mean = 0;
+  for (let i = 0; i < n; i++) mean += total[i];
+  return { points: out, maxPush: worst, meanPush: n ? mean / n : 0 };
+}
+
+/**
+ * Tuck: the body-side half of a fit. Body vertices that still break the (conformed) shell are pulled
+ * radially to just inside it, the way hair is compressed under a helmet or a calf under a boot.
+ * Only covered cells are touched, so skin outside the piece never moves. Pulls are capped at
+ * `maxTuck`; the remainder is left in place and still counts as clipping.
+ */
+export function tuckBody(bodyPts, piecePts, { split = false, margin = 0.004, maxTuck = 0.03 } = {}) {
+  const sideOf = (x) => (split ? (x < 0 ? 0 : 1) : 0);
+  const centers = new Map(), shell = new Map();
+  for (let i = 0; i < piecePts.length; i += 3) {
+    const k = `${sideOf(piecePts[i])}|${Math.floor(piecePts[i + 1] / SLICE)}`;
+    const c = centers.get(k) ?? [0, 0, 0];
+    c[0] += piecePts[i]; c[1] += piecePts[i + 2]; c[2]++;
+    centers.set(k, c);
+  }
+  for (const c of centers.values()) { c[0] /= c[2]; c[1] /= c[2]; }
+  const sector = (dx, dz) => Math.floor(((Math.atan2(dz, dx) + Math.PI) / (2 * Math.PI)) * SECTORS) % SECTORS;
+  for (let i = 0; i < piecePts.length; i += 3) {
+    const k = `${sideOf(piecePts[i])}|${Math.floor(piecePts[i + 1] / SLICE)}`;
+    const c = centers.get(k);
+    const dx = piecePts[i] - c[0], dz = piecePts[i + 2] - c[1];
+    const cell = `${k}|${sector(dx, dz)}`;
+    shell.set(cell, Math.max(shell.get(cell) ?? 0, Math.hypot(dx, dz)));
+  }
+  const out = Float32Array.from(bodyPts);
+  const moved = [];
+  let worst = 0;
+  for (let i = 0; i < out.length; i += 3) {
+    const k = `${sideOf(out[i])}|${Math.floor(out[i + 1] / SLICE)}`;
+    const c = centers.get(k);
+    if (!c) continue;
+    const dx = out[i] - c[0], dz = out[i + 2] - c[1];
+    const limit = shell.get(`${k}|${sector(dx, dz)}`);
+    if (limit === undefined) continue;
+    const r = Math.hypot(dx, dz);
+    const target = Math.max(limit - margin, 0);
+    if (r <= limit || r < 1e-4) continue;
+    const pull = Math.min(r - target, maxTuck);
+    const f = (r - pull) / r;
+    out[i] = c[0] + dx * f; out[i + 2] = c[1] + dz * f;
+    worst = Math.max(worst, pull);
+    moved.push(i / 3);
+  }
+  return { points: out, moved: Int32Array.from(moved), maxTuck: worst };
+}
+
+/**
+ * Fit one armor piece (one side for paired slots). `piece.points` are piece-local positions.
+ * Returns { side, matrix: number[16], scale, metrics, ok, issues, bone, skinBones, points (conformed,
+ * scene-local, in piece.points order), tuck ({ indices, positions } of body vertices pulled inside) }.
+ */
+export function fitArmor(slotName, body, piece, side = 'L', options = {}) {
   const slot = ARMOR_SLOTS[slotName];
   const recipe = RECIPES[slotName];
   if (!slot || !recipe) throw new Error(`Unknown armor slot ${slotName}`);
   const rotation = frameFor(slotName, body, side);
   const toFrame = rotation.clone().invert();
   const mask = regionMask(slotName, slot, body, side);
-  const region = gather(body.points, mask, toFrame);
+  const gathered = gather(body.points, mask, toFrame);
+  const region = gathered.points;
   const count = region.length / 3;
   const issues = [];
   const neckY = position(body.bones.neck).y;
@@ -202,11 +362,26 @@ export function fitArmor(slotName, body, piece, side = 'L') {
     return { slot: slotName, side, ok: false, issues: ['no-region'], matrix: null, scale: [0, 0, 0], metrics: { regionVertices: count } };
   }
   const rBox = boxOf(region, count, 0.03);
-  const rSize = sizeOf(rBox), rCenter = centerOf(rBox);
+  const rCenter = centerOf(rBox);
   // Widths from the median height slice, so shoulder pads, sleeves and props at one height do not
   // set the size of a whole torso or limb piece.
-  const sliced = sliceWidths(region);
-  if (sliced) { rSize[0] = Math.min(rSize[0], sliced[0]); rSize[2] = Math.min(rSize[2], sliced[1]); }
+  const measure = (pts, box) => {
+    const size = sizeOf(box);
+    const sliced = sliceWidths(pts);
+    if (sliced) { size[0] = Math.min(size[0], sliced[0]); size[2] = Math.min(size[2], sliced[1]); }
+    return size;
+  };
+  const rSize = measure(region, rBox);
+  // A pair is sized once from the larger of the two limbs, so left and right pieces match.
+  if (slot.paired && !options.single) {
+    const other = side === 'L' ? 'R' : 'L';
+    const otherRotation = frameFor(slotName, body, other);
+    const otherRegion = gather(body.points, regionMask(slotName, slot, body, other), otherRotation.clone().invert()).points;
+    if (otherRegion.length / 3 >= LIMITS.minRegion) {
+      const o = measure(otherRegion, boxOf(otherRegion, otherRegion.length / 3, 0.03));
+      for (let k = 0; k < 3; k++) rSize[k] = Math.max(rSize[k], o[k]);
+    }
+  }
 
   // Paired pieces are authored for the left side; the right side is a mirror across X.
   const mirror = slot.paired && side !== slot.authoredSide ? -1 : 1;
@@ -259,22 +434,57 @@ export function fitArmor(slotName, body, piece, side = 'L') {
     return out;
   }
 
-  let matrix = place(s);
-  let metrics = recipe.noClip ? { tested: 0, clipFraction: 0, clipCells: 0, meanGap: 0 } : clearance(region, transformPiece(matrix), { split: Boolean(slot.split) });
-  // Grow the piece uniformly until the body clears the shell; keep the smallest growth that gets
-  // within 1% of the best clearance found, so pieces that cannot clear are not inflated for nothing.
-  const trials = [{ inflate: 1, matrix, metrics }];
+  // Grow the piece in a few uniform steps, conform each candidate over the body, and keep the
+  // smallest growth that clears; a piece that cannot clear keeps its best candidate and is flagged.
+  const maxPush = (recipe.maxPush ?? 0.045) * bodyScale;
+  const maxTuck = (recipe.maxTuck ?? 0.03) * bodyScale;
+  const evaluate = (inflate) => {
+    const candidate = place(s.map((v) => v * inflate));
+    if (recipe.noClip) return { inflate, matrix: candidate, metrics: { tested: 0, clipFraction: 0, clipCells: 0, meanGap: 0 }, conform: null };
+    const conform = conformShell(region, transformPiece(candidate), { split: Boolean(slot.split), maxPush });
+    const tuck = tuckBody(region, conform.points, { split: Boolean(slot.split), maxTuck });
+    return { inflate, matrix: candidate, metrics: clearance(tuck.points, conform.points, { split: Boolean(slot.split) }), conform, tuck };
+  };
   const worse = (m) => Math.max(m.clipFraction, m.clipCells);
-  for (let inflate = 1.04; !recipe.noClip && worse(metrics) > 0.03 && inflate <= LIMITS.maxInflate + 1e-9; inflate += 0.04) {
-    matrix = place(s.map((v) => v * inflate));
-    metrics = clearance(region, transformPiece(matrix), { split: Boolean(slot.split) });
-    trials.push({ inflate, matrix, metrics });
+  // Prefer a little uniform growth over heavy local conforming: accept the first step that clears
+  // with a light conform; otherwise the clean step with the least conforming; otherwise the best.
+  const trials = [];
+  const light = 0.01 * bodyScale;
+  for (const inflate of recipe.noClip ? [1] : options.inflate ? [options.inflate] : INFLATE_STEPS) {
+    const trial = evaluate(inflate);
+    trials.push(trial);
+    if (worse(trial.metrics) <= 0.02 && (trial.conform?.meanPush ?? 0) <= light) break;
   }
+  const meanPush = (t) => t.conform?.meanPush ?? 0;
+  const clean = trials.filter((t) => worse(t.metrics) <= 0.02);
   const best = Math.min(...trials.map((t) => worse(t.metrics)));
-  const chosen = trials.find((t) => worse(t.metrics) <= best + 0.01);
-  ({ matrix, metrics } = chosen);
-  const inflate = chosen.inflate;
+  const chosen = clean.length
+    ? clean.reduce((a, b) => (meanPush(b) < meanPush(a) - 1e-4 ? b : a))
+    : trials.find((t) => worse(t.metrics) <= best + 0.005);
+  const { matrix, metrics, inflate } = chosen;
   const scale = s.map((v) => v * inflate);
+  // Conformed piece positions back in scene-local rest space, in the order of `piece.points`.
+  let points = null;
+  if (chosen.conform) {
+    points = chosen.conform.points;
+    const v = new Vector3();
+    for (let i = 0; i < points.length; i += 3) {
+      v.set(points[i], points[i + 1], points[i + 2]).applyMatrix4(rotation);
+      points[i] = v.x; points[i + 1] = v.y; points[i + 2] = v.z;
+    }
+  }
+  // Tucked body vertices: indices into body.points and their new scene-local rest positions.
+  let tuck = null;
+  if (chosen.tuck?.moved.length) {
+    const { moved, points: tucked } = chosen.tuck;
+    const positions = new Float32Array(moved.length * 3);
+    const v = new Vector3();
+    moved.forEach((r, j) => {
+      v.set(tucked[r * 3], tucked[r * 3 + 1], tucked[r * 3 + 2]).applyMatrix4(rotation);
+      positions[j * 3] = v.x; positions[j * 3 + 1] = v.y; positions[j * 3 + 2] = v.z;
+    });
+    tuck = { indices: moved.map((r) => gathered.indices[r]), positions };
+  }
   const anisotropy = Math.max(...scale) / Math.min(...scale);
   if (metrics.clipFraction > LIMITS.clip || metrics.clipCells > LIMITS.clipCells) issues.push('clipping');
   if (recipe.maxScale && Math.max(...scale) > recipe.maxScale * bodyScale) issues.push('oversized');
@@ -288,10 +498,23 @@ export function fitArmor(slotName, body, piece, side = 'L') {
     matrix: matrix.toArray().map((v) => Math.round(v * 1e5) / 1e5), scale: scale.map((v) => Math.round(v * 1e3) / 1e3),
     metrics: {
       regionVertices: count, tested: metrics.tested, clipFraction: Math.round(metrics.clipFraction * 1e3) / 1e3, clipCells: Math.round(metrics.clipCells * 1e3) / 1e3,
-      meanGap: Math.round(metrics.meanGap * 1e4) / 1e4, anisotropy: Math.round(anisotropy * 1e3) / 1e3, inflate: Math.round(inflate * 100) / 100,
+      meanGap: Math.round(metrics.meanGap * 1e4) / 1e4, conformMax: Math.round((chosen.conform?.maxPush ?? 0) * 1e4) / 1e4, conformMean: Math.round((chosen.conform?.meanPush ?? 0) * 1e4) / 1e4, tuckMax: Math.round((chosen.tuck?.maxTuck ?? 0) * 1e4) / 1e4, tucked: chosen.tuck?.moved.length ?? 0, anisotropy: Math.round(anisotropy * 1e3) / 1e3, inflate: Math.round(inflate * 100) / 100,
     },
-    bone, skinBones, mode: slot.mode,
+    bone, skinBones, mode: slot.mode, points, tuck,
   };
+}
+
+/**
+ * Fit every side a slot is worn on. A pair (gloves, boots, bracers, pauldrons) is sized from the
+ * larger limb and grown by the same step on both sides, so left and right pieces always match.
+ */
+export function fitSides(slotName, body, piece) {
+  const fits = sidesFor(slotName).map((side) => fitArmor(slotName, body, piece, side === 'C' ? 'L' : side));
+  if (fits.length === 2 && fits[0].metrics.inflate !== fits[1].metrics.inflate) {
+    const inflate = Math.max(fits[0].metrics.inflate, fits[1].metrics.inflate);
+    return fits.map((fit) => (fit.metrics.inflate === inflate ? fit : fitArmor(slotName, body, piece, fit.side, { inflate })));
+  }
+  return fits;
 }
 
 /** Sides a slot is worn on. */

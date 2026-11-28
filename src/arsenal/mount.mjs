@@ -10,12 +10,12 @@
 // Contact stays on the existing path: view.edges() returns this weapon's edge.base / edge.tip,
 // which Duel.sampleBlade samples at 30 Hz before UCSM commits any hit.
 import {
-  BufferAttribute, Group, Matrix4, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, SkinnedMesh,
+  BufferAttribute, Group, Matrix3, Matrix4, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, SkinnedMesh,
   TextureLoader, Vector3,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ARMOR_SLOTS, LEGACY_WEAPONS, assetURL, lodForDistance, resolve } from './registry.mjs';
-import { fitArmor, sidesFor, transferWeights } from './fit.mjs';
+import { fitSides, transferWeights } from './fit.mjs';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
 const loader = new GLTFLoader();
@@ -167,6 +167,40 @@ export function maskHeldProp(bodyScene, body, side = 'R') {
 }
 
 /** Hide Character Forge art (src/character-art.js) parented to bones the piece now covers. */
+/**
+ * Apply a fit's body tuck (see fit.mjs tuckBody) to this loaded instance: covered body vertices move
+ * to just inside the armor shell in rest space. Geometry is cloned once per mesh, so the cached
+ * source GLB and other fighters are untouched; body.points is updated for later fits.
+ */
+const ownedGeometry = new WeakSet();
+export function tuckBodyMesh(bodyScene, body, tuck) {
+  const meshes = [];
+  bodyScene.traverse((node) => { if (node.isSkinnedMesh && !node.userData.arsenal) meshes.push(node); });
+  bodyScene.updateMatrixWorld(true);
+  const toScene = bodyScene.matrixWorld.clone().invert();
+  const starts = [];
+  let o = 0;
+  for (const mesh of meshes) { starts.push(o); o += mesh.geometry.attributes.position.count; }
+  const delta = new Vector3();
+  const linear = [];
+  for (let j = 0; j < tuck.indices.length; j++) {
+    const v = tuck.indices[j];
+    let m = starts.length - 1;
+    while (starts[m] > v) m--;
+    const mesh = meshes[m];
+    if (!ownedGeometry.has(mesh.geometry)) { mesh.geometry = mesh.geometry.clone(); ownedGeometry.add(mesh.geometry); }
+    const position = mesh.geometry.attributes.position;
+    delta.set(tuck.positions[j * 3] - body.points[v * 3], tuck.positions[j * 3 + 1] - body.points[v * 3 + 1], tuck.positions[j * 3 + 2] - body.points[v * 3 + 2]);
+    // At rest the skin transform is rigid, so a scene-local offset maps back through the mesh's linear part.
+    delta.applyMatrix3(linear[m] ??= new Matrix3().setFromMatrix4(new Matrix4().multiplyMatrices(toScene, mesh.matrixWorld).invert()));
+    const i = v - starts[m];
+    position.setXYZ(i, position.getX(i) + delta.x, position.getY(i) + delta.y, position.getZ(i) + delta.z);
+    position.needsUpdate = true;
+    body.points[v * 3] = tuck.positions[j * 3]; body.points[v * 3 + 1] = tuck.positions[j * 3 + 1]; body.points[v * 3 + 2] = tuck.positions[j * 3 + 2];
+  }
+  return tuck.indices.length;
+}
+
 function hideCoveredArt(scene, slot) {
   const hidden = [];
   if (!slot.hides?.length) return hidden;
@@ -197,19 +231,35 @@ export function equipArmor(bodyScene, piece, gltf, { body = bodyFromScene(bodySc
   group.userData.arsenal = { kind: 'armor', id: piece.id };
   const target = body.target;
   const sceneToTarget = new Matrix4().multiplyMatrices(target.matrixWorld.clone().invert(), bodyScene.matrixWorld);
-  for (const side of sidesFor(piece.slot)) reports.push(fitArmor(piece.slot, body, { points, bounds: piece.bounds }, side === 'C' ? 'L' : side));
+  reports.push(...fitSides(piece.slot, body, { points, bounds: piece.bounds }));
   // A pair (boots, gloves, bracers, pauldrons) is worn only when both sides fit.
   const wearable = force || reports.every((fit) => fit.ok);
   for (const fit of reports) {
     const side = fit.side ?? 'C';
     if (!fit.matrix || !wearable) continue;
     const toTarget = new Matrix4().multiplyMatrices(sceneToTarget, new Matrix4().fromArray(fit.matrix));
+    if (fit.tuck) tuckBodyMesh(bodyScene, body, fit.tuck);
+    let offset = 0;
     gltf.scene.traverse((node) => {
       if (!node.isMesh) return;
       const geometry = node.geometry.clone();
       geometry.deleteAttribute('tangent');
       geometry.applyMatrix4(new Matrix4().multiplyMatrices(toTarget, node.matrixWorld));
       if (toTarget.determinant() * node.matrixWorld.determinant() < 0) flipWinding(geometry);
+      // Conformed positions (scene-local rest) replace the rigidly placed ones, vertex for vertex.
+      const count = geometry.attributes.position.count;
+      if (fit.points) {
+        const position = geometry.attributes.position;
+        const w = new Vector3();
+        for (let i = 0; i < count; i++) {
+          const j = (offset + i) * 3;
+          w.set(fit.points[j], fit.points[j + 1], fit.points[j + 2]).applyMatrix4(sceneToTarget);
+          position.setXYZ(i, w.x, w.y, w.z);
+        }
+        position.needsUpdate = true;
+        geometry.computeBoundingSphere();
+      }
+      offset += count;
       // Weights are computed in scene-local rest space.
       const scenePts = new Float32Array(geometry.attributes.position.count * 3);
       const v = new Vector3();

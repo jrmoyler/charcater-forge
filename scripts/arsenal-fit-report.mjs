@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { armor, PACK } from '../src/arsenal/registry.mjs';
-import { LIMITS, fitArmor, sidesFor } from '../src/arsenal/fit.mjs';
+import { LIMITS, fitSides } from '../src/arsenal/fit.mjs';
 import { bodyFromGLB, pieceFromGLB } from '../src/arsenal/fit-node.mjs';
 import { fighterRoster, commit as rosterCommit } from '../src/roster-data.js';
 
@@ -23,8 +23,7 @@ for (const fighter of fighterRoster) {
   const body = bodyFromGLB(bytes);
   const fits = {};
   for (const { piece, input } of pieces) {
-    fits[piece.id] = sidesFor(piece.slot).map((side) => {
-      const fit = fitArmor(piece.slot, body, input, side === 'C' ? 'L' : side);
+    fits[piece.id] = fitSides(piece.slot, body, input).map((fit) => {
       return { side: fit.side, ok: fit.ok, issues: fit.issues, scale: fit.scale, metrics: fit.metrics };
     });
   }

@@ -2,15 +2,15 @@ import { CombatStateManager } from '../ability-matrix/combat/ucsm/CombatStateMan
 import { createBiomeSurfaceLayer, ingestCombatImpact, surfaceToUCSM } from '../vendor/surface/index.mjs';
 import { FIGHTER_RADIUS, MAX_HEALTH, MAX_STAMINA, STEP, angleTo, bladeContact, duration } from './rules.mjs';
 import {
-  CHAIN_LIMIT, MAX_AMMO, MAX_POISE, PRESSURE_COST, addPressure, chestHeight, combatMoves as moves,
-  elevation, melee, poiseDamage, shotContact, shotLine, sightHeight, stances,
+  CHAIN_LIMIT, MAX_AMMO, MAX_POISE, PRESSURE_COST, REFERENCE_FRAMES, addPressure, chestHeight, combatMoves as moves,
+  elevation, frameData, melee, poiseDamage, shotContact, shotLine, sightHeight, stances,
 } from './combat-kit.mjs';
 import {
   TRAVERSAL_MOVES, constrainTraversal, createTraversal, groundHeightAt, interruptTraversal,
   isAirborne, isTraversing, startTraversal, stepTraversal, traceCover,
 } from './traversal.mjs';
 
-export { MAX_AMMO, MAX_POISE, MAX_PRESSURE, PRESSURE_COST, combatMoves, sightHeight, stances } from './combat-kit.mjs';
+export { MAX_AMMO, MAX_POISE, MAX_PRESSURE, PRESSURE_COST, combatMoves, frameData, handlingFromWeapon, sightHeight, stances } from './combat-kit.mjs';
 
 const idleInput = { x: 0, z: 0, guard: false };
 const guardInput = { ...idleInput, guard: true };
@@ -29,7 +29,7 @@ function actor(id, x, yaw) {
     id, x, z: 0, yaw, mode: 'idle', age: 0, stamina: MAX_STAMINA, action: 0, element: 'fire', buffer: null,
     stance: 'edge', poise: MAX_POISE, poiseRegen: 0, ammo: MAX_AMMO, aiming: false, aimCharge: 0, pressure: 0,
     chain: 0, chainUntil: -1, lastCut: null, guardHeld: false, guardPressed: -Infinity, riposteUntil: -1,
-    openUntil: -1, traversal: createTraversal(),
+    openUntil: -1, traversal: createTraversal(), frames: REFERENCE_FRAMES,
   };
 }
 
@@ -39,19 +39,25 @@ export function poseState(a, clock, blend = 0) {
     clock: clock + blend,
     y: elevation(a),
     groundHeight: groundHeightAt(a.x, a.z),
-    progress: moves[a.mode] ? Math.max(0, Math.min(1, (a.age + blend) / (a.span ?? duration(moves[a.mode])))) : 0,
+    progress: a.frames[a.mode] ? Math.max(0, Math.min(1, (a.age + blend) / (a.span ?? duration(a.frames[a.mode])))) : 0,
+    // The animation reads the same per-weapon windows the contact test uses.
+    moveFrames: a.frames[a.mode] ?? null,
   };
 }
 
 export class Duel {
-  constructor({ sampleBlade, opponent = 'duel', climate = 'dry', heights = [] }) {
+  constructor({ sampleBlade, opponent = 'duel', climate = 'dry', heights = [], handling = [] }) {
     this.sampleBlade = sampleBlade;
     this.opponent = opponent;
     this.climate = climate;
     this.combat = new CombatStateManager();
     this.surface = createBiomeSurfaceLayer('alpine', { materialAt, cellSize: 0.8, maxCells: 900 });
     this.actors = [actor('kiln', -2.4, Math.PI / 2), actor('rime', 2.4, -Math.PI / 2)];
-    this.actors.forEach((fighter, index) => { fighter.height = heights[index] ?? 1.8; });
+    this.actors.forEach((fighter, index) => {
+      fighter.height = heights[index] ?? 1.8;
+      // Weapon weight and reach set each fighter's swing windows (combat-kit.mjs frameData).
+      if (handling[index]) fighter.frames = frameData(handling[index]);
+    });
     this.actors[1].element = 'frost';
     for (const a of this.actors) this.combat.upsertEntity({ id: a.id, teamId: a.id, health: MAX_HEALTH, position: [a.x, 0, a.z] });
     this.tick = 0;
@@ -87,7 +93,7 @@ export class Duel {
     constrainTraversal(player, playerBefore);
     constrainTraversal(rival, rivalBefore);
     for (const a of this.actors) {
-      if (a.mode === 'fire' && a.age <= moves.fire.startup) a.yaw = angleTo(a, a.aim);
+      if (a.mode === 'fire' && a.age <= a.frames.fire.startup) a.yaw = angleTo(a, a.aim);
       this.combat.setPosition(a.id, a.x, elevation(a), a.z);
     }
     this.contact(player, rival);
@@ -118,18 +124,18 @@ export class Duel {
     if (a.riposteUntil >= this.tick && range < 2) return { ...idleInput, action: 'riposte' };
 
     const beat = this.tick % 132;
-    const move = moves[target.mode];
+    const move = target.frames[target.mode];
     if (target.mode === 'fire' && range > 2.25 && target.age === 2 && beat % 5 < 3 && a.stamina >= moves.dodge.cost) {
       const sidestep = beat > 66 ? bearing + Math.PI / 2 : bearing - Math.PI / 2;
       return { x: Math.sin(sidestep), z: Math.cos(sidestep), action: 'dodge' };
     }
-    if (melee.has(target.mode) && range < 1.9 && target.age >= move.startup - 3 && target.age < move.startup + move.active) {
+    if (melee.has(target.mode) && range < target.frames.threat && target.age >= move.startup - 3 && target.age < move.startup + move.active) {
       if (target.mode === 'heavy' && a.stance !== 'ward' && beat % 8 < 5 && a.stamina >= moves.dodge.cost) {
         return { ...idleInput, action: 'dodge' };
       }
       if (beat % 5 < 4) return { ...guardInput, stance: beat > 66 ? 'ward' : a.stance };
     }
-    if (range > 1.45) {
+    if (range > a.frames.engage) {
       const cover = traceCover([a.x, sightHeight(a), a.z], [target.x, sightHeight(target), target.z]);
       if (range > 2.6 && a.ammo < 2) return { ...idleInput, action: 'reload' };
       if (!cover && range > 2.6 && range < 8.4 && beat >= 5 && beat < 32) {
@@ -147,7 +153,8 @@ export class Duel {
   }
 
   act(a, target, input) {
-    const move = moves[a.mode];
+    const frames = a.frames;
+    const move = frames[a.mode];
     if (move && a.age + 1 >= (a.span ?? duration(move))) {
       if (a.mode === 'stagger' && a.poise === 0) a.poise = MAX_POISE * 0.44;
       a.mode = 'idle';
@@ -162,7 +169,7 @@ export class Duel {
     if (['fire', 'frost', 'storm'].includes(input.element)) a.element = input.element;
     if (input.action && (moves[input.action]?.cost !== undefined || Object.hasOwn(TRAVERSAL_MOVES, input.action) || input.action === 'stance')) {
       const fireRecovery = a.mode === 'fire' && input.action === 'reload'
-        ? (a.span ?? duration(moves.fire)) - a.age
+        ? (a.span ?? duration(frames.fire)) - a.age
         : 0;
       a.buffer = { action: input.action, until: this.tick + Math.max(7, fireRecovery) };
     }
@@ -208,7 +215,7 @@ export class Duel {
       }
       if (action === 'reload' && a.ammo === MAX_AMMO) a.buffer = null;
       if (action === 'riposte' && a.riposteUntil < this.tick) a.buffer = null;
-      if (a.buffer && moves[action]?.cost <= a.stamina && (action !== 'dodge' || !isTraversing(a))) {
+      if (a.buffer && frames[action]?.cost <= a.stamina && (action !== 'dodge' || !isTraversing(a))) {
         this.beginMove(a, target, action, { aim, aimed, x, z, moving, chaining });
       } else if (canAct(a)) {
         a.mode = input.guard && !isTraversing(a) && a.stamina > 0 ? 'guard' : moving > 0.01 || isTraversing(a) ? 'move' : 'idle';
@@ -225,7 +232,7 @@ export class Duel {
       }
     }
     a.age++;
-    if (a.mode === 'reload' && a.age === moves.reload.startup) {
+    if (a.mode === 'reload' && a.age === frames.reload.startup) {
       a.ammo = MAX_AMMO;
       this.cues.push({ kind: 'reload', owner: a.id, x: a.x, y: chestHeight(a), z: a.z, ammo: a.ammo });
     }
@@ -234,7 +241,7 @@ export class Duel {
       a.z += a.dash[1] * 5.9 * STEP;
       if (a.age === 1) this.cues.push({ kind: 'evade', owner: a.id, x: a.x, y: elevation(a), z: a.z });
     }
-    if (melee.has(a.mode) && !isTraversing(a) && a.age < moves[a.mode].startup + 3 && distance(a, target) > 0.89) {
+    if (melee.has(a.mode) && !isTraversing(a) && a.age < frames[a.mode].startup + 3 && distance(a, target) > frames.lungeStop) {
       const speed = a.mode === 'riposte' ? 3.25 : a.mode === 'heavy' ? 1.85 : 1.5;
       a.x += Math.sin(a.yaw) * speed * STEP;
       a.z += Math.cos(a.yaw) * speed * STEP;
@@ -248,7 +255,7 @@ export class Duel {
   }
 
   canChain(a, next) {
-    const current = moves[a.mode];
+    const current = a.frames[a.mode];
     return (next === 'light' || next === 'heavy') && next !== a.mode && melee.has(a.mode) && a.landed &&
       a.chain < CHAIN_LIMIT && a.age >= current.startup + current.active && a.chainUntil >= this.tick;
   }
@@ -263,7 +270,7 @@ export class Duel {
     a.landed = false;
     a.guardPressed = -Infinity;
     a.previousEdge = null;
-    a.stamina -= moves[action].cost;
+    a.stamina -= a.frames[action].cost;
     a.castElement = a.element;
     if (action === 'cast') {
       const length = Math.max(1, distance(a, target) / 5.2);
@@ -290,7 +297,7 @@ export class Duel {
   }
 
   contact(a, target) {
-    const move = moves[a.mode];
+    const move = a.frames[a.mode];
     if (!move?.damage) return;
     const active = inWindow(a.age, move);
     const element = a.mode === 'cast' ? a.castElement : a.mode === 'fire' && a.chargedShot ? a.shotElement : move.element;
@@ -361,7 +368,7 @@ export class Duel {
     const facing = Math.cos(angleTo(target, a) - target.yaw) > 0.1;
     const guarding = target.mode === 'guard' && facing && target.stamina > 0;
     const guardFrames = this.tick - target.guardPressed;
-    const parryWindow = attack === 'heavy' ? defensiveStance.parry - 2 : defensiveStance.parry;
+    const parryWindow = (attack === 'heavy' ? defensiveStance.parry - 2 : defensiveStance.parry) + target.frames.parryBonus;
     if (guarding && (attack === 'light' || attack === 'heavy') && target.stamina >= 4 && guardFrames < parryWindow) {
       target.guardPressed = -Infinity;
       target.stamina -= 4;
@@ -380,8 +387,8 @@ export class Duel {
     const isMelee = melee.has(attack);
     const marked = isMelee && target.openUntil >= this.tick;
     const charged = attack === 'fire' && a.chargedShot;
-    const basePoise = poiseDamage[attack] + (marked ? 17 : 0) + (charged ? 13 : 0) + (isMelee ? 3 * a.chain : 0);
-    const guardCost = Math.ceil((attack === 'heavy' ? 36 : attack === 'fire' ? 9 : 13) * defensiveStance.guard);
+    const basePoise = poiseDamage[attack] * (isMelee ? a.frames.poise : 1) + (marked ? 17 : 0) + (charged ? 13 : 0) + (isMelee ? 3 * a.chain : 0);
+    const guardCost = Math.ceil((attack === 'heavy' ? 36 : attack === 'fire' ? 9 : 13) * (isMelee ? a.frames.poise : 1) * defensiveStance.guard * target.frames.guard);
     if (guarding) target.stamina = Math.max(0, target.stamina - guardCost);
     const broken = guarding && (target.stamina === 0 || attack === 'riposte' || (attack === 'heavy' && target.stance !== 'ward'));
     const guard = guarding && !broken;
@@ -391,7 +398,7 @@ export class Duel {
     const poiseBroken = beforePoise > 0 && target.poise === 0;
     if (poiseBroken) this.cues.push({ kind: 'poise', owner: a.id, targetId: target.id, x, y: chestHeight(target), z });
     const stagger = poiseBroken ? Math.max(21, move.stagger + 6) : move.stagger;
-    const unflinching = !poiseBroken && !broken && !marked && target.mode === 'heavy' && target.age >= moves.heavy.startup - 2 && basePoise <= 19;
+    const unflinching = !poiseBroken && !broken && !marked && target.mode === 'heavy' && target.age >= target.frames.heavy.startup - 2 && basePoise <= 19;
     if (marked) {
       target.openUntil = -1;
       this.cues.push({ kind: 'advantage', owner: a.id, targetId: target.id, x, y: chestHeight(target), z, source: 'melee' });
@@ -411,6 +418,7 @@ export class Duel {
     const eventId = `${packet.castId}:hit:${target.id}`;
     this.damagePositions.set(`damage:${eventId}:${target.id}`, {
       x, y, z, guard, broken, poiseBroken, stagger, unflinching, attack, heavy: attack === 'heavy' || charged,
+      hitStop: isMelee ? a.frames.hitStop : 1,
       ...(attack === 'fire' ? { weapon: 'ray' } : {}),
     });
     this.combat.submit({ ...packet, type: 'hit', eventId, targetIds: [target.id], position: [x, chestHeight(target), z], damage });

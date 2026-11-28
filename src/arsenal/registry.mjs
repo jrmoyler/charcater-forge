@@ -139,7 +139,6 @@ function weaponEntry(raw) {
   if (spec.mount !== 'hand') flags.push(`mount-${spec.mount}`);
   if (spec.carried) flags.push('carried-deployable');
   if (spec.weaponClass === 'flexible') flags.push('rigid-flexible-mesh');
-  if (spec.weaponClass === 'shield') flags.push('needs-shield-guard-pose');
 
   return {
     kind: 'weapon', id: raw.id, slug, key: slug.split('/')[1], name: raw.name, family: raw.family,
@@ -147,9 +146,9 @@ function weaponEntry(raw) {
     ranged: RANGED.has(spec.weaponClass), element: spec.element ?? null,
     handling: {
       mount: spec.mount, frame: spec.frame, twoHanded: spec.twoHanded, carried: Boolean(spec.carried),
-      // Shields face outward at rest and in locomotion with the 'barrel' frame. The lab's guard pose
-      // is authored for blades and turns a shield's face inward; a shield guard needs its own pose.
-      ...(spec.weaponClass === 'shield' ? { needsPose: 'shield guard: lab blade guard turns the face inward' } : {}),
+      // Shields face outward with the 'barrel' frame; guard and ward use the dedicated shield block
+      // in src/lab/fighter.js (face square to the front, fist at the sternum).
+      ...(spec.weaponClass === 'shield' ? { guardPose: 'shield-block' } : {}),
     },
     grip, edge, muzzle,
     sweep: { from: 'edge.base', to: 'edge.tip', a: edge.base, b: edge.tip, radius, radiusSource: raw.section ? 'measured-p90' : 'default' },

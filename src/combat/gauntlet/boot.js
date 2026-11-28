@@ -8,12 +8,15 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createArena } from '../../lab/arena.js';
 import { FxDirector } from '../../fx/FxDirector.js';
 import { GradeShader } from '../../fx/grade.js';
-import { FOE_MODELS } from '../game/foe-roster.mjs';
-import { preloadBodies } from './bodies.js';
+import { HighlightShoulderShader } from '../../fx/highlight.js';
+import { FOE_MODELS, GAUNTLET_ARSENAL } from '../game/foe-roster.mjs';
+import { preloadArsenal, preloadBodies } from './bodies.js';
 import { FollowCamera } from './camera.js';
 import { Input } from './input.js';
 import { Hud } from './hud.js';
 import { GauntletView } from './view.js';
+import { installTouch } from './touch.js';
+import { ResolutionGovernor } from '../../lab/quality.mjs';
 import './gauntlet.css';
 
 /**
@@ -53,6 +56,8 @@ export async function bootGauntlet({ stage, viewport, sound, playerModel, low, r
 
   const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: low ? 0 : 4 }));
   composer.addPass(new RenderPass(scene, camera));
+  // Same hue-keeping highlight shoulder as the ring (src/fx/highlight.js): bright VFX stay coloured.
+  if (!low) composer.addPass(new ShaderPass(HighlightShoulderShader));
   if (!low) composer.addPass(new UnrealBloomPass(new T.Vector2(1, 1), 0.55, 0.5, 0.85));
   const grade = new ShaderPass(GradeShader);
   composer.addPass(grade);
@@ -65,6 +70,7 @@ export async function bootGauntlet({ stage, viewport, sound, playerModel, low, r
   const input = new Input(renderer.domElement, cam);
   const hud = new Hud(hudRoot, { onExit: () => { location.href = './'; } });
   const view = new GauntletView({ scene, fx, cam, arena, audio: { unlock: () => {}, set enabled(v) { void v; } }, input, hud, renderer, playerModel });
+  const touch = installTouch({ root: hudRoot, stage, input, cam, view });
   document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== renderer.domElement) hud.pointerLost(); });
   // The HUD's start button also switches the ring's shared sound on.
   hudRoot.addEventListener('click', async (event) => {
@@ -87,10 +93,14 @@ export async function bootGauntlet({ stage, viewport, sound, playerModel, low, r
   }
   new ResizeObserver(resize).observe(stage);
   resize();
+  // Adaptive resolution (src/lab/quality.mjs); ?quality=fixed or capture runs keep the starting ratio.
+  const governor = query.get('quality') === 'fixed' || query.get('capture') === '1' ? null : new ResolutionGovernor({ base: renderer.getPixelRatio() });
 
   let done = 0;
-  const bodies = [...new Set([playerModel, 'katana', ...FOE_MODELS])];
-  await preloadBodies(bodies, () => { loading.textContent = `LOADING AETHERION BODIES · ${++done} / ${bodies.length}`; });
+  const bodies = [...new Set([playerModel, ...FOE_MODELS])];
+  const total = bodies.length + GAUNTLET_ARSENAL.length;
+  const tick = () => { loading.textContent = `LOADING AETHERION BODIES AND ARSENAL · ${++done} / ${total}`; };
+  await Promise.all([preloadBodies(bodies, tick), preloadArsenal(GAUNTLET_ARSENAL, tick)]);
   loading.remove();
 
   const wave = Math.max(0, (Number(query.get('wave')) || 1) - 1);
@@ -101,6 +111,7 @@ export async function bootGauntlet({ stage, viewport, sound, playerModel, low, r
     start: (n = 1) => { view.start({ wave: n - 1 }); hud.screen(null); view.paused = false; },
     get game() { return view.game; },
     get view() { return view; },
+    get touch() { return touch; },
     hud: () => view.game?.hud(),
     cues: () => [...view.cueLog],
     resources: () => fx.resources(),
@@ -120,6 +131,7 @@ export async function bootGauntlet({ stage, viewport, sound, playerModel, low, r
   function frame(dt, manual = false) {
     t += dt;
     if (!manual || dt > 0) view.update(dt);
+    touch.update();
     fx.update(dt);
     cam.update(Math.max(dt, 1e-3));
     sound.foley.setListener(camera);
@@ -130,6 +142,8 @@ export async function bootGauntlet({ stage, viewport, sound, playerModel, low, r
     arena.updateWeather(false, t, center);
     grade.uniforms.uTime.value = t;
     composer.render(dt);
+    const ratio = !manual && governor ? governor.sample(dt * 1000) : null;
+    if (ratio) { renderer.setPixelRatio(ratio); resize(); }
   }
   renderer.setAnimationLoop(() => {
     if (document.hidden || query.get('capture') === '1') return;

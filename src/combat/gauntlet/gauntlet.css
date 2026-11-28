@@ -141,3 +141,46 @@ body:not(.mode-arena) .mode-switch { display: block; top: auto; bottom: 86px; }
   .ah-tac-panel { width: calc(100vw - 32px); top: 60px; }
   .ah-tac-card { top: auto; bottom: 120px; }
 }
+
+/* Touch controls (touch.js). Thumb-sized targets, a floating left stick, the right half free to look. */
+body.cd-gauntlet #stage, body.cd-gauntlet #stage canvas { touch-action: none; }
+.ah-touch { position: absolute; inset: 0; pointer-events: none; z-index: 5; --b: 50px; --g: 6px; }
+.ah-touch[hidden] { display: none; }
+.ah-touch button { pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; min-width: 0; min-height: 0; height: var(--b); padding: 0 .3rem;
+  font: 600 .64rem var(--mono); letter-spacing: .03em; color: var(--text); background: rgba(16,18,26,.74); border: 1px solid var(--line); border-radius: 12px; }
+.ah-touch button.on { background: rgba(237,187,137,.88); color: #1a120c; border-color: var(--accent); }
+/* Primary cluster, bottom right: Cut · Heavy · Guard over Dodge · Jump · Slide. */
+.ah-touch-main { position: absolute; right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: repeat(3, calc(var(--b) + 6px)); gap: var(--g); }
+.ah-touch-main button[data-key="lmb"] { background: rgba(114,68,43,.88); }
+/* Secondary row, left of the primary cluster. */
+.ah-touch-side { position: absolute; right: calc(10px + env(safe-area-inset-right) + 3 * (var(--b) + 6px) + 3 * var(--g) + 6px); bottom: calc(10px + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: repeat(4, 58px); gap: 5px; }
+.ah-touch-side button { height: calc((2 * var(--b) + var(--g) - 5px) / 2); font-size: .58rem; }
+/* Abilities, above the primary cluster. */
+.ah-touch-abilities { position: absolute; right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom) + 2 * var(--b) + 2 * var(--g) + 6px); display: flex; gap: var(--g); }
+.ah-touch-abilities button { width: 42px; height: 42px; border-radius: 50%; border-color: #6b86c9; }
+.ah-stick { position: absolute; left: 18%; top: 70%; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 1px solid rgba(244,233,216,.25); background: rgba(16,18,26,.25); opacity: .45; }
+.ah-stick.on { opacity: 1; }
+.ah-stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(244,233,216,.55); }
+/* The touch buttons carry the abilities and the controls; the HUD keeps vitals and the gun readout up top. */
+body.ah-touching .ah-abilities { display: none; }
+body.ah-touching .ah-arms { top: 54px; bottom: auto; right: 16px; }
+body.ah-touching .ah-vitals { bottom: auto; top: 56px; width: min(240px, 34vw); gap: 4px; }
+body.ah-touching .ah-score { margin-right: 96px; }
+body.ah-touching .ah-style { transform: scale(.7); transform-origin: top right; }
+body.ah-touching #stage { cursor: default; }
+/* Phones held sideways (short viewports) and narrow portrait screens. */
+@media (max-height: 520px), (max-width: 640px) {
+  .ah-touch { --b: 42px; --g: 5px; }
+  .ah-touch-side { grid-template-columns: repeat(4, 50px); }
+  .ah-touch-abilities button { width: 36px; height: 36px; }
+  body.ah-touching .ah-vitals { top: 62px; }
+  body.ah-touching .ah-stance { font-size: 10px; }
+  body.ah-touching .ah-bar { height: 10px; } body.ah-touching .ah-bar.hp { height: 13px; }
+  body.ah-touching .ah-bar span { font-size: 8px; line-height: 12px; }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .ah-touch-side { right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom) + 3 * var(--b) + 3 * var(--g) + 46px); grid-template-columns: repeat(4, 48px); }
+  .ah-touch-abilities { bottom: calc(10px + env(safe-area-inset-bottom) + 2 * var(--b) + 2 * var(--g) + 4px); }
+}

@@ -77,17 +77,76 @@ function bodyCommon(kind, group, model, extra) {
   return api;
 }
 
-/** A playable Aetherion rig with its Forge finish and an Arsenal Forge blade. */
-export async function createFighterBody({ id = null, model, weapon = 'katana', color = 0x91ddd3 }) {
-  const [gltf, blade, { applyCharacterArt }] = await Promise.all([loadGLB(model), loadGLB(weapon), import('../../character-art.js')]);
+const arsenal = () => Promise.all([import('../../arsenal/mount.mjs'), import('../../arsenal/registry.mjs')]);
+/** Preload Arsenal items (registry short ids) so spawns resolve within a frame. */
+export async function preloadArsenal(ids, onEach) {
+  const [{ loadPackGLB }, { resolve }] = await arsenal();
+  return Promise.all(ids.map((id) => loadPackGLB(resolve(id)).then(() => onEach?.(id))));
+}
+
+async function preparedItem(id) {
+  const [{ loadPackGLB, prepareWeapon }, { resolve }] = await arsenal();
+  const entry = resolve(id);
+  if (entry?.kind !== 'weapon') throw new Error(`Unknown Arsenal weapon ${id}`);
+  const gltf = await loadPackGLB(entry);
+  gltf.scene.traverse((node) => { if (node.isMesh) { node.material = node.material.clone(); node.castShadow = true; } });
+  return { entry, prepared: prepareWeapon(entry, gltf) };
+}
+
+/**
+ * A playable Aetherion rig with its Forge finish and an Arsenal Forge loadout:
+ * `loadout.weapon` in the right hand (class, two-hand grip and muzzle from the registry),
+ * `loadout.offhand` (a shield) on the left forearm, and `guns` ({ hostKey: registry id }) mounted
+ * on the same grip pivot and shown by `setWeapon(hostKey)` while gun mode is up.
+ */
+export async function createFighterBody({ id = null, model, loadout = { weapon: 'swords/katana' }, guns = null, color = 0x91ddd3 }) {
+  const [gltf, { applyCharacterArt }, [{ animationClassOf, bodyFromScene, maskHeldProp }]] = await Promise.all([
+    loadGLB(model), import('../../character-art.js'), arsenal(),
+  ]);
   const scene = SkeletonUtils.clone(gltf.scene);
   ownMaterials(scene);
   applyCharacterArt(scene, model);
-  const weaponScene = blade.scene.clone(true);
-  const view = mountFighter({ scene, animations: gltf.animations }, { scene: weaponScene }, { model, weapon, color });
-  const body = bodyCommon('fighter', view.root, scene, { id, weapon: weaponScene, bones: { spine2: anchorBone(view, 'chest'), hips: anchorBone(view, 'chest'), rHand: anchorBone(view, 'handR') } });
+  // The rig's own sculpted hand prop would double the Arsenal weapon.
+  maskHeldProp(scene, bodyFromScene(scene));
+  const [main, shield, gunItems] = await Promise.all([
+    preparedItem(loadout.weapon ?? 'swords/katana'),
+    loadout.offhand ? preparedItem(loadout.offhand) : null,
+    guns ? Promise.all(Object.entries(guns).map(async ([key, gunId]) => [key, await preparedItem(gunId)])) : [],
+  ]);
+  const weaponClass = animationClassOf(main.entry.weaponClass);
+  const view = mountFighter({ scene, animations: gltf.animations }, main.prepared, {
+    model, weapon: main.entry.key, weaponId: main.entry.id, color,
+    twoHanded: main.entry.handling.twoHanded, weaponClass, ranged: Boolean(main.entry.ranged),
+    offhand: shield ? { scene: shield.prepared.scene } : null,
+  });
+  // Guns share the primary's grip pivot: grip.primary at the pivot origin, registry frame applied.
+  const pivot = main.prepared.scene.parent;
+  const shown = new Map([['katana', main.prepared.scene], [main.entry.key, main.prepared.scene]]);
+  for (const [key, { prepared }] of gunItems) {
+    pivot.add(prepared.scene);
+    prepared.scene.updateMatrixWorld(true);
+    const grip = prepared.scene.getObjectByName('gripprimary');
+    if (grip) prepared.scene.position.copy(prepared.scene.worldToLocal(grip.getWorldPosition(new THREE.Vector3()))).negate();
+    prepared.scene.visible = false;
+    shown.set(key, prepared.scene);
+  }
+  let current = 'katana';
+  const body = bodyCommon('fighter', view.root, scene, {
+    id, weapon: main.prepared.scene, shield: shield?.prepared.scene ?? null,
+    bones: { spine2: anchorBone(view, 'chest'), hips: anchorBone(view, 'chest'), rHand: anchorBone(view, 'handR') },
+  });
+  // A getter must be defined, not copied: Object.assign would snapshot it.
+  Object.defineProperty(body, 'shownWeapon', { get: () => current, enumerable: true });
   return Object.assign(body, {
-    view,
+    view, loadout: { weapon: main.entry.id, offhand: shield?.entry.id ?? null, guns: Object.fromEntries(gunItems.map(([k, g]) => [k, g.entry.id])) },
+    /** Show the host weapon `key` (a gun key in gun mode, anything else shows the melee weapon). */
+    setWeapon(key) {
+      const next = shown.has(key) ? key : 'katana';
+      if (next === current) return;
+      for (const object of new Set(shown.values())) object.visible = object === shown.get(next);
+      view.setWeaponClass(next === 'katana' || next === main.entry.key ? weaponClass : 'firearm');
+      current = next;
+    },
     animate(state, dt) { view.animate(state, dt); body.tickFlash(dt); },
     pose: view.pose, impact: view.impact, anchor: view.anchor, edges: view.edges,
     dispose() { view.root.removeFromParent(); disposeClone(scene); },

@@ -3,7 +3,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { GauntletGame } from '../game/ArenaGame.js';
 import { MOVES } from '../core/moves.js';
 import { poseAt, REACTIONS, TICK_RATE } from '../core/rig.js';
-import { FOE_BODY, FOE_BLADE } from '../game/foe-roster.mjs';
+import { FOE_BODY, FOE_LOADOUT, GUN_MODELS } from '../game/foe-roster.mjs';
 import { playLocomotion, playMove, playReaction, playTraversal } from '../animation-hooks.mjs';
 import { createCreatureBody, createFighterBody } from './bodies.js';
 import { RegionOverlay } from '../../fx/RegionOverlay.js';
@@ -117,7 +117,11 @@ export class GauntletView {
       const kind = f.id === 'player' ? 'fighter' : FOE_BODY[f.arch] ?? 'fighter';
       const make = kind === 'creature'
         ? createCreatureBody({ id: f.id, model: f.model, height: 2.2 * (f.scale ?? 1) })
-        : createFighterBody({ id: f.id, model: f.model, weapon: FOE_BLADE[f.arch ?? 'player'] ?? 'katana', color: f.id === 'player' ? PLAYER_COLOR : 0xff6a3a });
+        : createFighterBody({
+          id: f.id, model: f.model, color: f.id === 'player' ? PLAYER_COLOR : 0xff6a3a,
+          loadout: FOE_LOADOUT[f.id === 'player' ? 'player' : f.arch] ?? FOE_LOADOUT.player,
+          guns: f.id === 'player' ? GUN_MODELS : null,
+        });
       make.then((body) => {
         this.pending.delete(f.id);
         if (this.game !== game || !H.fighters.has(f.id)) { body.dispose(); return; }
@@ -191,6 +195,8 @@ export class GauntletView {
       const body = this.bodies.get(f.id);
       if (!body) continue;
       if (g.severed.has(f.id)) { body.group.visible = false; continue; }
+      // The visible prop follows the host weapon: the drawn gun in gun mode, the blade otherwise.
+      body.setWeapon?.(f.id === 'player' && P.mode === 'gun' && !P.blade ? f.weapon : 'katana');
       const [x, y, z] = this._interp(f);
       const base = { x, y, z, yaw: f.yaw, stance: 'edge', id: f.id };
       const alive = H.ucsm.entities.get(f.id)?.alive !== false;

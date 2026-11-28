@@ -1,5 +1,5 @@
 import {
-  AnimationMixer, AnimationUtils, CanvasTexture, Euler, Group, MathUtils, Mesh, MeshBasicMaterial,
+  AnimationMixer, AnimationUtils, CanvasTexture, Euler, Group, MathUtils, Matrix4, Mesh, MeshBasicMaterial,
   PlaneGeometry, Quaternion, Vector3,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -76,8 +76,8 @@ function motionOf(state, traversal) {
 }
 
 /** Visible and contact-sampled blade swing, driven by the move's gameplay windows. */
-export function strikeArc(mode, progress) {
-  const move = combatMoves[mode];
+export function strikeArc(mode, progress, frames = null) {
+  const move = frames ?? combatMoves[mode];
   const total = duration(move);
   const t = progress * total;
   const { startup, active, recovery } = move;
@@ -95,7 +95,7 @@ export function strikeArc(mode, progress) {
 
 function strikeAuthority(state) {
   if (!bladeModes.has(state.mode)) return 0;
-  const move = combatMoves[state.mode];
+  const move = state.moveFrames ?? combatMoves[state.mode];
   return pulse(0, move.startup - 1, move.startup + move.active, move.startup + move.active + 4,
     progressOf(state) * duration(move));
 }
@@ -271,6 +271,32 @@ export function mountFighter(body, weapon, definition = {}) {
     object.quaternion.copy(localAim.premultiply(orientation));
   }
 
+  // Shield guard. A prepared shield (registry frame 'barrel') faces pivot-local -Z with its top on +Y.
+  // The blade guard turns that face inward, so a shield gets its own block: face square to `yaw`,
+  // tipped back by `tilt`, top up. Returns a world orientation.
+  const shieldFace = new Vector3(), shieldUp = new Vector3(), shieldSide = new Vector3(), shieldBasis = new Matrix4();
+  function shieldFacing(out, yaw, tilt = 0.12) {
+    shieldFace.set(Math.sin(yaw), tilt, Math.cos(yaw)).normalize();
+    shieldUp.set(0, 1, 0).addScaledVector(shieldFace, -shieldFace.y).normalize();
+    shieldFace.negate(); // pivot +Z points away from the face
+    shieldSide.crossVectors(shieldUp, shieldFace);
+    return out.setFromRotationMatrix(shieldBasis.makeBasis(shieldSide, shieldUp, shieldFace));
+  }
+  // Optional off-hand shield (definition.offhand: a prepared shield wrapper with a grip.primary node).
+  let offhand = null;
+  if (definition.offhand?.scene) {
+    const holder = new Group();
+    holder.name = 'offhand shield pivot';
+    leftSocket.add(holder);
+    const shield = definition.offhand.scene;
+    holder.add(shield);
+    shield.updateMatrixWorld(true);
+    const handle = shield.getObjectByName('gripprimary');
+    if (handle) shield.position.copy(shield.worldToLocal(handle.getWorldPosition(new Vector3()))).negate();
+    shield.traverse((node) => { if (node.isMesh) node.castShadow = true; });
+    offhand = { holder, scene: shield, block: 0 };
+  }
+
   let profile = weaponSet(weaponClassDefault);
   function setWeaponClass(id) {
     profile = weaponSet(id);
@@ -283,11 +309,15 @@ export function mountFighter(body, weapon, definition = {}) {
   function aimWeapon(state, yaw, stance, guard, aim) {
     blended.copy(restGrip);
     if (bladeModes.has(state.mode)) {
-      const { sweep, envelope } = strikeArc(state.mode, progressOf(state));
+      const { sweep, envelope } = strikeArc(state.mode, progressOf(state), state.moveFrames);
       const pitch = state.mode === 'riposte' ? 1.43 : 1.25;
       localAim.setFromEuler(twist.set(pitch, yaw + sweep, state.mode === 'heavy' ? -0.10 : 0.12, 'YXZ'));
       socket.getWorldQuaternion(orientation).invert();
       blended.slerp(localAim.premultiply(orientation), envelope);
+    } else if (profile.id === 'shield' && aim < 0.5 && (guard > 0.001 || stance.ward > 0.001)) {
+      shieldFacing(localAim, yaw - 0.08, 0.1 + 0.08 * guard);
+      socket.getWorldQuaternion(orientation).invert();
+      blended.slerp(localAim.premultiply(orientation), Math.max(guard, stance.ward * 0.74));
     } else if (guard > 0.001 || stance.ward > 0.001 || aim > 0.001) {
       localAim.setFromEuler(twist.set(0.15 + 1.6 * aim, yaw - 0.23, -0.98 + 0.45 * aim, 'YXZ'));
       socket.getWorldQuaternion(orientation).invert();
@@ -328,11 +358,18 @@ export function mountFighter(body, weapon, definition = {}) {
     if (guard > 0.001 || ward > 0.001 || stride > 0.001 || aim > 0.001) {
       const braced = Math.max(guard, ward);
       const carry = 0.58 * Math.max(stride, aim);
-      const high = 1.36 + (heavyGrip ? 0.05 : 0);
-      toWorld(target, -0.20 - carry * 0.16, MathUtils.lerp(1.10, high, braced) - aim * 0.20 + parry * 0.09,
-        0.30 - carry * 0.34 + parry * 0.07);
-      toWorld(pole, -0.61, 0.91, 0.09);
-      aimRight(target, pole, Math.max(braced, carry));
+      if (profile.id === 'shield' && aim < 0.5) {
+        // Shield block: fist in front of the sternum, elbow out, so the face covers the torso.
+        toWorld(target, -0.07, MathUtils.lerp(1.04, 1.22, braced) + parry * 0.06, MathUtils.lerp(0.26, 0.40, braced) + parry * 0.05);
+        toWorld(pole, -0.72, 1.02, -0.12);
+        aimRight(target, pole, Math.max(braced, carry));
+      } else {
+        const high = 1.36 + (heavyGrip ? 0.05 : 0);
+        toWorld(target, -0.20 - carry * 0.16, MathUtils.lerp(1.10, high, braced) - aim * 0.20 + parry * 0.09,
+          0.30 - carry * 0.34 + parry * 0.07);
+        toWorld(pole, -0.61, 0.91, 0.09);
+        aimRight(target, pole, Math.max(braced, carry));
+      }
     }
 
     if (aim > 0.001) {
@@ -377,6 +414,19 @@ export function mountFighter(body, weapon, definition = {}) {
       hips.rotateY(localTravel * 0.32);
     }
     aimWeapon(state, yaw, stance, guard, aim);
+    if (offhand) {
+      // Off-hand shield: carried on the outside of the left forearm, raised square to the front on guard.
+      const block = Math.max(guard, stance.ward * stanceWeight * 0.6) * (1 - aim);
+      if (block > 0.001) {
+        toWorld(target, 0.08, MathUtils.lerp(1.02, 1.24, block), MathUtils.lerp(0.22, 0.40, block));
+        toWorld(pole, 0.74, 1.0, -0.12);
+        aimLeft(target, pole, block);
+      }
+      shieldFacing(localAim, yaw + 1.15 * (1 - block), 0.1 - 0.35 * (1 - block));
+      offhand.holder.parent.getWorldQuaternion(orientation).invert();
+      offhand.holder.quaternion.copy(localAim.premultiply(orientation));
+      offhand.block = block;
+    }
     if (secondaryGrip && aim < 0.05) {
       const stanceGrip = Math.max(guard * 0.9, ward * 0.72);
       const attackGrip = state.mode === 'heavy' ? pulse(0.1, 0.28, 0.58, 0.84, progress) * 0.9 : 0;

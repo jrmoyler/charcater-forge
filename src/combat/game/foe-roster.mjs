@@ -32,7 +32,36 @@ export const FOE_MODELS = Object.freeze([...new Set(Object.values(FOE_CASTING).f
 /** Body kind the view must mount: `fighter` (humanoid rig) or `creature`. */
 export const FOE_BODY = Object.freeze({ husk: 'fighter', lancer: 'fighter', warden: 'fighter', marksman: 'fighter', ravager: 'creature' });
 
-/** Arsenal Forge blade each humanoid foe carries (the two staged weapon GLBs). */
+/**
+ * Arsenal Forge loadout each humanoid foe carries, keyed by archetype. Ids are registry short ids
+ * (src/arsenal/registry.mjs). They follow the archetype's host weapon in data.js: the husk's sword,
+ * the lancer's spear, the warden's sword and shield, the marksman's crossbow. The Ravager is a
+ * creature body and carries no hand prop.
+ */
+export const FOE_LOADOUT = Object.freeze({
+  husk: Object.freeze({ weapon: 'swords/longsword' }),
+  lancer: Object.freeze({ weapon: 'polearms/spear' }),
+  warden: Object.freeze({ weapon: 'swords/longsword', offhand: 'shields/kite-shield' }),
+  marksman: Object.freeze({ weapon: 'archery/crossbow' }),
+  ravager: null,
+  player: Object.freeze({ weapon: 'swords/katana' }),
+});
+
+/** The player's four gauntlet firearms, shown in hand while gun mode is up. */
+export const GUN_MODELS = Object.freeze({
+  breaker: 'tech_ranged/sidearm',
+  lancet: 'tech_ranged/pulse-rifle',
+  arc: 'tech_ranged/beam-projector',
+  havoc: 'tech_ranged/grenade-launcher',
+});
+
+/** Every Arsenal item a full gauntlet can show (the view preloads these with the bodies). */
+export const GAUNTLET_ARSENAL = Object.freeze([...new Set([
+  ...Object.values(FOE_LOADOUT).filter(Boolean).flatMap((l) => [l.weapon, l.offhand].filter(Boolean)),
+  ...Object.values(GUN_MODELS),
+])]);
+
+/** @deprecated kept for older callers: the blade each archetype carried before Arsenal loadouts. */
 export const FOE_BLADE = Object.freeze({ husk: 'katana', lancer: 'katana', warden: 'katana', marksman: 'katana', ravager: null, player: 'katana' });
 
 /** Deterministic: the n-th spawn of an archetype always gets the same body. */

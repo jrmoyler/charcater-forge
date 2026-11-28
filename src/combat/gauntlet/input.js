@@ -63,7 +63,33 @@ export class Input {
     this.dom.addEventListener('wheel', (e) => { if (this.enabled) { this.wheel += Math.sign(e.deltaY); e.preventDefault(); } }, { passive: false });
   }
 
-  release() { if (document.pointerLockElement) document.exitPointerLock?.(); }
+  release() {
+    if (document.pointerLockElement) document.exitPointerLock?.();
+    this.stick = null;
+    this.down.clear();
+    this.mouse.l = this.mouse.r = false;
+  }
+
+  /** Virtual buttons (touch.js): the same latched edge + held state a key or mouse button gives. */
+  press(key) {
+    if (!this.enabled) return;
+    if (key === 'lmb') this.mouse.l = true;
+    else if (key === 'rmb') this.mouse.r = true;
+    else if (!this.down.has(key)) this.down.add(key);
+    this.edges.add(key);
+  }
+
+  lift(key) {
+    if (key === 'lmb') this.mouse.l = false;
+    else if (key === 'rmb') this.mouse.r = false;
+    else this.down.delete(key);
+  }
+
+  /** Touch swipe in blade mode sets the cut, like mouse movement with V held. */
+  swipe(dx, dy) {
+    this._cutV = [this._cutV[0] * 0.6 + dx * 0.4, this._cutV[1] * 0.6 - dy * 0.4];
+    if (Math.hypot(...this._cutV) > 2) this.cutAngle = Math.atan2(this._cutV[1], this._cutV[0]);
+  }
 
   /** One fixed-tick input frame, with the camera's aim. Consumes the latched presses. */
   frame() {
@@ -76,6 +102,8 @@ export class Input {
     let mf = (held('w') ? 1 : 0) - (held('s') ? 1 : 0), mr = (held('d') ? 1 : 0) - (held('a') ? 1 : 0);
     const l = Math.hypot(mf, mr) || 1;
     mf /= l; mr /= l;
+    // Touch stick (touch.js): analog, already clamped to the unit disc.
+    if (this.stick && Math.hypot(this.stick[0], this.stick[1]) > 0.08) { mr = this.stick[0]; mf = -this.stick[1]; }
     const move = [fx * mf + rx * mr, fz * mf + rz * mr];
     const ray = this.cam.aimRay();
     const blade = held('v');

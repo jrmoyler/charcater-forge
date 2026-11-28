@@ -24,7 +24,7 @@ const shot = (page, name) => page.screenshot({ path: out + name, type: 'jpeg', q
 
 // 1) Duel with an Arsenal polearm, then an Ability Matrix cast from the forge fighter.
 {
-  const page = await open('http://127.0.0.1:5190/?player=oath-01-ninja&rival=oath-02-ninja&pw=spear');
+  const page = await open('http://127.0.0.1:5190/?quality=fixed&player=oath-01-ninja&rival=oath-02-ninja&pw=spear');
   await page.waitForFunction(() => !document.getElementById('start').disabled && document.getElementById('start').textContent.includes('Enter'));
   await page.selectOption('#opponent', 'dummy');
   await page.click('#start');
@@ -38,7 +38,7 @@ const shot = (page, name) => page.screenshot({ path: out + name, type: 'jpeg', q
 }
 // 2) Duel with a firearm: aim from the weapon's own muzzle.
 {
-  const page = await open('http://127.0.0.1:5190/?player=oath-02-sorcerer&rival=oath-01-ninja&pw=sidearm');
+  const page = await open('http://127.0.0.1:5190/?quality=fixed&player=oath-02-sorcerer&rival=oath-01-ninja&pw=sidearm');
   await page.waitForFunction(() => !document.getElementById('start').disabled && document.getElementById('start').textContent.includes('Enter'));
   await page.selectOption('#opponent', 'dummy');
   await page.click('#start');
@@ -48,7 +48,7 @@ const shot = (page, name) => page.screenshot({ path: out + name, type: 'jpeg', q
 }
 // 3) Gauntlet: a light string driven through the polished playMove.
 {
-  const page = await open('http://127.0.0.1:5190/?mode=gauntlet&wave=1&player=oath-01-ninja');
+  const page = await open('http://127.0.0.1:5190/?quality=fixed&mode=gauntlet&wave=1&player=oath-01-ninja');
   await page.waitForFunction(() => window.cinderGauntlet?.game, null, { timeout: 600000 });
   await page.evaluate(() => window.cinderGauntlet.unpause());
   await until(page, 2);
