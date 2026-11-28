@@ -9,9 +9,36 @@ import { fighters, loadFighter } from './lab/fighter.js';
 import { createFX } from './lab/fx.js';
 import { createSound } from './lab/sound.js';
 import { RATE, STEP } from './lab/rules.mjs';
+import { commit as sourceCommit, fighterRoster } from './roster-data.js';
+import { installBenchmark } from './lab/benchmark.js';
 
 const byId = (id) => document.getElementById(id);
 const stage = byId('stage');
+const query = new URLSearchParams(location.search);
+const selected = fighters.map((fighter, index) => {
+  const id = query.get(index === 0 ? 'player' : 'rival') ?? fighter.model;
+  const rosterFighter = fighterRoster.find((entry) => entry.id === id) ?? fighterRoster.find((entry) => entry.id === fighter.model);
+  return { ...fighter, model: rosterFighter.id, title: rosterFighter.name, height: rosterFighter.height };
+});
+const benchmarkRequested = query.get('benchmark') === '1';
+const performanceLink = byId('benchmark-link');
+const benchmarkQuery = new URLSearchParams({ benchmark: '1', player: selected[0].model, rival: selected[1].model });
+performanceLink.href = `./?${benchmarkQuery}`;
+if (benchmarkRequested) {
+  performanceLink.setAttribute('aria-current', 'page');
+  document.querySelector('.lab-nav a[aria-current="page"]:not(#benchmark-link)').removeAttribute('aria-current');
+  const field = document.createElement('input');
+  field.type = 'hidden';
+  field.name = 'benchmark';
+  field.value = '1';
+  byId('matchup').append(field);
+}
+for (const [index, id] of ['player-model', 'rival-model'].entries()) {
+  const select = byId(id);
+  for (const entry of fighterRoster) select.add(new Option(`${entry.name} · ${entry.oath}`, entry.id));
+  select.value = selected[index].model;
+}
+for (const fighter of selected) byId(`${fighter.id}-name`).textContent = fighter.title;
 const touch = document.querySelector('.touch');
 const gate = byId('gate');
 const start = byId('start');
@@ -115,14 +142,14 @@ async function boot() {
   const arena = createArena(scene, low);
   const fx = createFX(scene, low);
   const views = new Map();
-  await Promise.all(fighters.map(async (fighter) => {
+  await Promise.all(selected.map(async (fighter) => {
     const view = await loadFighter(fighter);
     scene.add(view.root);
     views.set(fighter.id, view);
   }));
   if (failed) return;
 
-  const hud = new Map(fighters.map(({ id }) => [id, {
+  const hud = new Map(selected.map(({ id }) => [id, {
     health: byId(`${id}-health`), stamina: byId(`${id}-stamina`), hp: byId(`${id}-hp`), state: byId(`${id}-state`),
   }]));
   const cameraAnchor = new T.Vector3();
@@ -133,11 +160,17 @@ async function boot() {
   let accumulation = 0, idleClock = 0, hitStop = 0, messageTime = 0;
   let last = performance.now();
   let displayTick = -1;
+  const benchmark = benchmarkRequested ? installBenchmark({
+    renderer, sourceCommit, ids: selected.map(({ model }) => model), low, reduced,
+    startRound() { begin({ opponent: 'duel', climate: 'rain' }); },
+    finishRound() { begin(); },
+  }) : null;
 
-  function makeRound() {
+  function makeRound(options = {}) {
     duel = new Duel({
-      opponent: opponent.value,
-      climate: climate.value,
+      opponent: options.opponent ?? opponent.value,
+      climate: options.climate ?? climate.value,
+      heights: selected.map(({ height }) => height),
       sampleBlade(id, state) {
         const view = views.get(id);
         view.pose(state);
@@ -169,6 +202,7 @@ async function boot() {
   }
 
   function handleCue(event) {
+    benchmark?.cue(event);
     fx.cue(event);
     sound.cue(event);
     if (event.kind === 'reaction') message(event.name.toUpperCase());
@@ -207,8 +241,8 @@ async function boot() {
     byId('telemetry').textContent = `30 HZ SIM · ${duel.combat.stats.reactions} REACTIONS`;
   }
 
-  function begin() {
-    makeRound();
+  function begin(options) {
+    makeRound(options);
     active = true;
     gate.hidden = true;
     touch.hidden = false;
@@ -218,9 +252,13 @@ async function boot() {
   activate = begin;
   start.disabled = false;
   start.textContent = 'Enter the ring';
-  reset.addEventListener('click', begin);
+  reset.addEventListener('click', () => { if (!benchmark?.running) begin(); });
   for (const control of [opponent, climate]) {
-    control.addEventListener('change', () => { if (active) begin(); else makeRound(); });
+    control.addEventListener('change', () => {
+      if (benchmark?.running) return;
+      if (active) begin();
+      else makeRound();
+    });
   }
   element.addEventListener('change', () => { if (active) element.blur(); });
 
@@ -235,7 +273,8 @@ async function boot() {
       accumulation += dt;
       while (accumulation >= STEP && hitStop <= 0) {
         accumulation -= STEP;
-        duel.step(readInput());
+        if (benchmark?.running && duel.winner) makeRound({ opponent: 'duel', climate: 'rain' });
+        duel.step(benchmark?.running ? benchmark.input(duel) : readInput());
         for (const event of duel.cues) handleCue(event);
       }
     } else if (duel.winner) {
@@ -245,13 +284,13 @@ async function boot() {
         duel.step();
       }
     }
-    if (active && duel.winner) {
+    if (active && duel.winner && !benchmark?.running) {
       active = false;
       clearInput();
       touch.hidden = true;
       gate.hidden = false;
       byId('gate-kicker').textContent = 'DUEL COMPLETE';
-      byId('gate-heading').textContent = duel.winner === 'draw' ? 'Double knockout' : duel.winner === 'kiln' ? 'Kiln wins' : 'Rime wins';
+      byId('gate-heading').textContent = duel.winner === 'draw' ? 'Double knockout' : `${selected.find((c) => c.id === duel.winner).title} wins`;
       byId('gate-copy').textContent = `${duel.combat.stats.reactions} elemental reactions at the final bell.`;
       start.textContent = 'Run it back';
     }
@@ -273,6 +312,7 @@ async function boot() {
     arena.updateWeather(duel.climate === 'rain', now / 1000, cameraAnchor);
     updateUI();
     renderer.render(scene, camera);
+    benchmark?.frame(now, duel);
   });
 }
 

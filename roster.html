@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111217">
+<title>Roster Review · Character Forge</title>
+</head>
+<body>
+<header class="mast">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><div>CHARACTER FORGE<span>COLLECTIVE AI INC.</span></div></a>
+  <nav class="lab-nav" aria-label="Character Forge"><a href="./">Combat</a><a aria-current="page" href="./roster.html">Roster</a><a href="./?benchmark=1">Performance</a></nav>
+</header>
+<main class="review">
+  <header class="review-heading">
+    <div><p class="review-label">AETHERION / ASSET REVIEW</p><h1>Roster review</h1></div>
+    <p id="counts"></p>
+  </header>
+  <section class="review-filters tools" aria-label="Find an asset">
+    <label>Search<input id="filter-name" type="search" placeholder="Name, Oath or asset ID"></label>
+    <label>Collection<select id="filter-kind"><option value="all">All assets</option><option value="game">Combat rigs</option><option value="candidate">Review candidates</option></select></label>
+    <label>Asset<select id="asset-picker"></select></label>
+  </section>
+  <section class="review-workspace" aria-label="Model and reference">
+    <div class="review-render">
+      <div id="turntable" aria-label="3D turntable"></div>
+      <div class="review-status" id="review-status" role="status"></div>
+      <div class="review-controls tools">
+        <label>View<select id="angle"><option value="quarter">Three-quarter</option><option value="front">Front</option><option value="side">Side</option><option value="rear">Rear</option></select></label>
+        <label>Animation<select id="clip" disabled></select></label>
+        <label class="checkbox"><input id="rotate" type="checkbox"> Turntable</label>
+        <button type="button" id="capture" disabled>Capture four views</button>
+      </div>
+    </div>
+    <aside class="review-details">
+      <p id="asset-tier" class="review-label"></p>
+      <h2 id="asset-title"></h2>
+      <dl id="asset-details"></dl>
+      <p id="asset-note"></p>
+      <p id="combat-link"></p>
+      <div class="ref-area">
+        <p id="missing-reference" hidden>No source image is linked to this identity.</p>
+        <label>Source reference<select id="reference-picker"></select></label>
+        <a id="reference-link" target="_blank" rel="noreferrer">Open original at source</a>
+        <button id="reference-preview" type="button" hidden>Show source alongside model</button>
+        <img id="reference-image" alt="Selected Aetherion source reference" hidden>
+      </div>
+    </aside>
+  </section>
+  <section class="review-signoff">
+    <h2>Visual verdict</h2>
+    <p>Review silhouette, materials, deformation and contact against the exact asset revision. Export a verdict with the GLB checksum to retain it alongside the evidence.</p>
+    <form id="review-form">
+      <label>Reviewer<input id="reviewer" required maxlength="100" autocomplete="name"></label>
+      <label>Verdict<select id="verdict" required><option value="">Select verdict</option><option value="revise">Revision required</option><option value="approved">Approved</option></select></label>
+      <label class="review-notes">Evidence and notes<textarea id="review-notes" rows="3" required maxlength="2000"></textarea></label>
+      <button id="review-download" disabled>Export verdict</button>
+    </form>
+  </section>
+</main>
+<script type="module" src="/src/roster.js"></script>
+</body>
+</html>

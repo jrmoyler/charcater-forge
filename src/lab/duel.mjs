@@ -32,13 +32,14 @@ function confine(a) {
 }
 
 export class Duel {
-  constructor({ sampleBlade, opponent = 'duel', climate = 'dry' }) {
+  constructor({ sampleBlade, opponent = 'duel', climate = 'dry', heights = [] }) {
     this.sampleBlade = sampleBlade;
     this.opponent = opponent;
     this.climate = climate;
     this.combat = new CombatStateManager();
     this.surface = createBiomeSurfaceLayer('alpine', { materialAt, cellSize: 0.8, maxCells: 900 });
     this.actors = [actor('kiln', -2.4, Math.PI / 2), actor('rime', 2.4, -Math.PI / 2)];
+    this.actors.forEach((fighter, index) => { fighter.height = heights[index] ?? 1.8; });
     this.actors[1].element = 'frost';
     for (const a of this.actors) this.combat.upsertEntity({ id: a.id, teamId: a.id, health: MAX_HEALTH, position: [a.x, 0, a.z] });
     this.tick = 0;

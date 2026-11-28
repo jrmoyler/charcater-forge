@@ -1,5 +1,6 @@
 import { AnimationMixer, Euler, Group, Quaternion, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { modelURL } from '../roster-data.js';
 
 export const fighters = [
   { id: 'kiln', title: 'Kiln Ninja', model: 'oath-01-ninja', weapon: 'katana', color: 0xff8153 },
@@ -13,9 +14,8 @@ export const clips = {
 
 const loader = new GLTFLoader();
 export async function loadFighter(definition) {
-  const url = (name) => `${import.meta.env.BASE_URL}models/${name}.glb`;
   const [body, weapon] = await Promise.all([
-    loader.loadAsync(url(definition.model)), loader.loadAsync(url(definition.weapon)),
+    loader.loadAsync(modelURL(definition.model)), loader.loadAsync(modelURL(definition.weapon)),
   ]);
   return mountFighter(body, weapon);
 }
