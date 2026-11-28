@@ -1,9 +1,24 @@
 import * as T from 'three';
+// [combat-dynamics] the 72-recipe director shares this scene with the duel's own effects
+import { FxDirector } from '../fx/FxDirector.js';
 
 export const palette = { fire: 0xff6c32, frost: 0x7bdfff, storm: 0xb4a0ff, force: 0xffc57b };
 const colorOf = (element) => palette[element] ?? palette.force;
 
-export function createFX(scene, low) {
+/**
+ * `options.recipes` attaches the combat-dynamics FxDirector (72 hit-to-effect
+ * recipes, pooled particles, trails, decals, debris, Foley) so committed duel
+ * outcomes render through the same recipes as the gauntlet.
+ */
+export function createFX(scene, low, options = {}) {
+  let director = null;
+  const directorFor = () => (director ??= new FxDirector({
+    scene, camera: options.camera ?? null, cameraRig: null, grade: null, audio: options.audio ?? null,
+    view: options.view ?? null, lights: 0,
+  }));
+  // Built up front so no shader compiles land mid-fight. No extra point lights: the
+  // duel keeps its own impact light and lighting budget.
+  if (options.recipes) directorFor();
   const capacity = low ? 192 : 480;
   const positions = new Float32Array(capacity * 3);
   const colors = new Float32Array(capacity * 3);
@@ -390,7 +405,14 @@ export function createFX(scene, low) {
     particles.length = write;
     geometry.setDrawRange(0, write);
     for (const name of ['position', 'tint', 'size']) geometry.attributes[name].needsUpdate = true;
+    director?.update(dt);
     return shake;
+  }
+
+  /** Play one routed recipe cue (from src/combat/duel-recipes.mjs or a host's presentation queue). */
+  function recipe(routed) {
+    if (!options.recipes) return;
+    directorFor().play(routed);
   }
 
   function clear() {
@@ -407,7 +429,8 @@ export function createFX(scene, low) {
     }
     effects.length = 0;
     geometry.setDrawRange(0, 0);
+    director?.clear();
   }
 
-  return { cue, update, clear };
+  return { cue, update, clear, recipe, get director() { return director; } };
 }
