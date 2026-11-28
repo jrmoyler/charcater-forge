@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "character-forge/lab-assets/1.0.0",
+  "assets": [
+    {
+      "id": "character:aetherion/oath-01-ninja",
+      "file": "oath-01-ninja.glb",
+      "repo": "jrmoyler/Aetherion-The-Fifteen-Oaths",
+      "commit": "7e80ff06105e58396cb7fe83061502b322e2cbde",
+      "path": "game/public/assets/characters/oath-01-ninja.glb",
+      "sha256": "da80df1bc11f3d0e9cca2dfb2af33c3f91025ad8328d9d0cabd71101a8fdfcbc"
+    },
+    {
+      "id": "character:aetherion/oath-02-ninja",
+      "file": "oath-02-ninja.glb",
+      "repo": "jrmoyler/Aetherion-The-Fifteen-Oaths",
+      "commit": "7e80ff06105e58396cb7fe83061502b322e2cbde",
+      "path": "game/public/assets/characters/oath-02-ninja.glb",
+      "sha256": "c55055d7b570300177c0065245667ba7292e4bb8e111ed59c331c402a51c510e"
+    },
+    {
+      "id": "weapon:arsenal/swords/katana",
+      "file": "katana.glb",
+      "repo": "jrmoyler/Aresenal-Forge",
+      "commit": "651e3802d7f3c8004c0efefece3d25d80ef1ff9b",
+      "path": "public/assets/weapons/swords/katana.glb",
+      "sha256": "7247f67010f355968d27bfb1784bdbe1d900de4c0c3842e57820a7e5fb113ec4"
+    },
+    {
+      "id": "weapon:arsenal/swords/greatsword",
+      "file": "greatsword.glb",
+      "repo": "jrmoyler/Aresenal-Forge",
+      "commit": "651e3802d7f3c8004c0efefece3d25d80ef1ff9b",
+      "path": "public/assets/weapons/swords/greatsword.glb",
+      "sha256": "9bb21a646d60880e5ae79efe708e72adcb9ca44d42a97b1fd9b93a8682a3c59e"
+    }
+  ]
+}

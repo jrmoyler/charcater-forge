@@ -1,0 +1,35 @@
+.brand{text-decoration:none;color:var(--cream)}
+.review{padding-bottom:2rem}
+.review-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;padding:.65rem 0 1.3rem}
+.review-heading h1{font:400 clamp(2.45rem,6vw,5rem)/1 "Instrument Serif",Georgia,serif;margin:0}
+.review-heading>p,.review-label{font:600 .68rem var(--mono);color:var(--sand);letter-spacing:.1em}
+.review-heading>p{letter-spacing:0;text-align:right}
+.review-filters{padding:0 0 .9rem}
+.review-filters select{max-width:min(48vw,18rem)}
+.review-workspace{display:grid;grid-template-columns:minmax(0,2fr) minmax(225px,1fr);border:1px solid var(--line);background:#17171e;min-height:480px}
+.review-render{display:flex;flex-direction:column;min-width:0;position:relative}
+#turntable{width:100%;height:clamp(325px,61svh,620px);position:relative;background:#24232a}
+#turntable canvas{display:block;width:100%;height:100%}
+.review-controls{padding:.8rem;border-top:1px solid var(--line)}
+.review-controls .checkbox{display:flex;flex-direction:row;align-items:center;min-height:2.6rem}
+.review-status{position:absolute;top:.7rem;left:.85rem;pointer-events:none;color:#f1ddc4;font:600 .68rem var(--mono);background:#12121aa8;padding:.4rem}
+.review-details{border-left:1px solid var(--line);padding:1.1rem clamp(.85rem,2vw,1.8rem)}
+.review-details h2,.review-signoff h2{margin:.25rem 0 .7rem;font-size:1.3rem}
+.review-details dl,.review-details p:not(.review-label),.review-signoff p{font-size:.83rem;color:var(--muted)}
+.review-details dl{display:grid;grid-template-columns:max-content 1fr;gap:.5rem}
+.review-details dd{margin:0;overflow-wrap:anywhere}
+.review-details a{color:var(--sand);font-size:.79rem}
+.ref-area{display:grid;gap:.6rem;margin-top:1.1rem}
+.ref-area label,.review-signoff label{display:grid;gap:.36rem;font-size:.72rem;color:var(--muted)}
+.ref-area img{width:100%;max-height:320px;object-fit:contain;background:#1f1d21}
+.ref-area button,.review-signoff button{justify-self:start;font-size:.78rem}
+.review-signoff{border:1px solid var(--line);margin-top:1rem;padding:1rem}
+.review-signoff form{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;max-width:44rem}
+.review-signoff input,.review-signoff textarea{font:inherit;background:#1c1a20;border:1px solid #5a4940;border-radius:3px;padding:.53rem;color:var(--cream);min-width:0}
+.review-notes{grid-column:1/-1}
+@media(max-width:660px){
+  .review-workspace{grid-template-columns:1fr}
+  .review-details{border-left:0;border-top:1px solid var(--line)}
+  .review-heading{display:block}.review-heading>p{text-align:left}
+  #turntable{height:clamp(295px,52svh,480px)}
+}
