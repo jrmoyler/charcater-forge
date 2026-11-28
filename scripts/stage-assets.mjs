@@ -108,6 +108,22 @@ for (const pack of core.packs ?? []) {
   const manifest = listed.find((item) => item.file === pack.manifest.path);
   if (!manifest || manifest.sha256 !== pack.manifest.sha256) throw new Error(`${pack.id}: manifest checksum does not match the pin`);
   manifest.bytes = pack.manifest.bytes;
+  // Remote mode (default on Vercel, opt in locally with ARSENAL_PACK_SOURCE=remote): the ~873 MB pack is
+  // not copied into dist. vercel.json rewrites /arsenal/* to the Arsenal Forge deployment, which serves
+  // the same pinned files. The build still checks that deployment's manifest against the pin, so a
+  // changed or redeployed pack fails the build instead of silently drifting.
+  const source = process.env.ARSENAL_PACK_SOURCE ?? (process.env.VERCEL ? 'remote' : 'bundle');
+  if (source === 'remote') {
+    const origin = process.env.ARSENAL_REMOTE ?? pack.remote;
+    const response = await fetch(new URL(manifest.file, origin));
+    if (!response.ok) throw new Error(`${pack.id}: remote manifest ${response.status} at ${origin}`);
+    const remoteSha = sha256(Buffer.from(await response.arrayBuffer()));
+    if (remoteSha !== pack.manifest.sha256) throw new Error(`${pack.id}: remote manifest at ${origin} is ${remoteSha}, pin is ${pack.manifest.sha256}`);
+    await mkdir(base, { recursive: true });
+    await writeFile(new URL('pack.json', base), `${JSON.stringify({ id: pack.id, repo: pack.repo, commit: pack.commit, checksums: pack.checksums.sha256, files: listed.length, source: 'remote', origin }, null, 2)}\n`);
+    console.log(`Arsenal pack served from ${origin} (manifest verified against pin); ${listed.length} files not bundled.`);
+    continue;
+  }
   // ARSENAL_PACK_EXCLUDE=environment_props,interactive_props,... skips whole asset folders for hosts
   // with an output-size limit. The default stages everything; excluded files are listed in pack.json.
   const excluded = (process.env.ARSENAL_PACK_EXCLUDE ?? '').split(',').map((v) => v.trim()).filter(Boolean);

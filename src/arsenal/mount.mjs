@@ -20,6 +20,15 @@ import { fitArmor, sidesFor, transferWeights } from './fit.mjs';
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
 const loader = new GLTFLoader();
 const cache = new Map();
+/** Arsenal's 18 combat classes → the 10 animation sets in src/lab/animation (unknown → blade). */
+export const ANIMATION_CLASS = Object.freeze({
+  blade: 'blade', 'heavy-blade': 'heavy-blade', dagger: 'blade', dual: 'dual', polearm: 'polearm',
+  blunt: 'blunt', 'heavy-blunt': 'blunt', fist: 'blade', flexible: 'blade', thrown: 'blade',
+  bow: 'bow', crossbow: 'crossbow', firearm: 'firearm', 'heavy-firearm': 'firearm',
+  focus: 'focus', channel: 'focus', shield: 'shield', deployable: 'blade',
+});
+export const animationClassOf = (weaponClass) => ANIMATION_CLASS[weaponClass] ?? 'blade';
+
 /** Load a pack GLB once per URL; callers receive an independent clone of the scene. */
 export function loadPackGLB(entry, level = 0) {
   const url = assetURL(entry, level, BASE);
@@ -382,9 +391,12 @@ export async function loadArmedFighter(definition, loadout = {}) {
   const maskedPropTriangles = loadout.keepHeldProp ? 0 : maskHeldProp(body.scene, rigBody);
   const armorReports = pieces.map((piece, i) => equipArmor(body.scene, piece, armorGLTF[i], { body: rigBody, force: Boolean(loadout.forceArmor) }));
   const prepared = prepareWeapon(weapon, weaponGLTF);
-  // mountFighter reads definition.weapon === 'greatsword' as its two-handed support flag; pass the
-  // registry flag explicitly as well so a future fighter.js can read definition.twoHanded.
-  const mountDefinition = { ...definition, weapon: weapon.handling.twoHanded ? 'greatsword' : weapon.key, twoHanded: weapon.handling.twoHanded, weaponId: weapon.id };
+  // mountFighter reads twoHanded for the support grip, weaponClass for the grip/idle/swing set,
+  // and ranged to fire from the weapon's own vfx.muzzle instead of the left-hand projector.
+  const mountDefinition = {
+    ...definition, weapon: weapon.key, weaponId: weapon.id, twoHanded: weapon.handling.twoHanded,
+    weaponClass: animationClassOf(weapon.weaponClass), ranged: Boolean(weapon.ranged),
+  };
   const view = mountFighter(body, prepared, mountDefinition);
   const offHand = mountOffHandWeapon(body.scene, prepared, weapon, rigBody);
   const attachmentReports = extras.map((entry, i) => attachTo(prepared, weapon, entry, extraGLTF[i], body.scene));

@@ -26,7 +26,7 @@ export function playMove(fighter, moveId, phase01, params = {}) {
   const move = resolveMove(moveId, params);
   const swing = params.weaponClass ? weaponSet(params.weaponClass).swings?.[params.swing ?? 'light'] : null;
   const clip = params.clip ?? swing?.clip ?? move.clip;
-  const time01 = move.fixedTime ?? remapPhase(phase01, move.timing, params.keys);
+  const time01 = move.fixedTime ?? remapPhase(phase01, params.timing ?? move.timing, params.keys);
   controller.request({
     clip, time01, phase01,
     params: { ...params, intensity: (params.intensity ?? 1) * (swing?.windupHold ?? 1) },

@@ -14,6 +14,7 @@ import { commit as sourceCommit, fighterRoster } from './roster-data.js';
 import { installBenchmark } from './lab/benchmark.js';
 // [combat-dynamics] committed duel outcomes on the shared 72-recipe layer
 import { createDuelRecipes } from './combat/duel-recipes.mjs';
+import './lab/animation/wire.js'; // connects polished animation to gauntlet moves and ability casts
 
 const byId = (id) => document.getElementById(id);
 const stage = byId('stage');

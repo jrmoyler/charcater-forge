@@ -57,7 +57,8 @@
         "webp": 595,
         "json": 1
       },
-      "note": "Every file listed in the pinned SHA256SUMS.txt (relative to public/) is staged under public/arsenal/ and verified. The katana and greatsword entries above are the same bytes and remain for the default fighters."
+      "note": "Every file listed in the pinned SHA256SUMS.txt (relative to public/) is staged under public/arsenal/ and verified. The katana and greatsword entries above are the same bytes and remain for the default fighters.",
+      "remote": "https://arsenal-forge-sand.vercel.app/"
     }
   ]
 }

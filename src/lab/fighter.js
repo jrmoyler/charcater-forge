@@ -166,7 +166,7 @@ export function mountFighter(body, weapon, definition = {}) {
   const rigScale = (armL.position.length() + handL.position.length()) / 0.544;
   const weaponClassDefault = definition.weaponClass
     ?? (definition.weapon === 'greatsword' || weapon.scene.getObjectByName('arsenalswordsgreatsword') ? 'heavy-blade' : 'blade');
-  const heavyGrip = weaponClassDefault === 'heavy-blade';
+  const heavyGrip = definition.twoHanded ?? weaponClassDefault === 'heavy-blade';
   const grip = find(weapon.scene, 'grip.primary');
   const secondaryGrip = heavyGrip ? find(weapon.scene, 'grip.secondary') : null;
   const base = find(weapon.scene, 'edge.base');
@@ -237,7 +237,9 @@ export function mountFighter(body, weapon, definition = {}) {
   const target = new Vector3(), pole = new Vector3();
   const handPosition = new Vector3(), socketPosition = new Vector3();
   const scratch = [new Vector3(), new Vector3(), new Vector3()];
-  const anchors = { muzzle: projector.muzzle, hand: leftSocket, handL: leftSocket, handR: socket, chest, head, footL: toeL, footR: toeR };
+  // Ranged Arsenal weapons fire from their own muzzle; the left-hand projector stays for everything else.
+  const weaponMuzzle = definition.ranged ? weapon.scene.getObjectByName('vfxmuzzle') ?? null : null;
+  const anchors = { muzzle: weaponMuzzle ?? projector.muzzle, hand: leftSocket, handL: leftSocket, handR: socket, chest, head, footL: toeL, footR: toeR };
 
   // Procedural offsets are restored before the mixer samples again, including clip tracks
   // shared by fixed-step contact and frame rendering.
@@ -343,7 +345,7 @@ export function mountFighter(body, weapon, definition = {}) {
       handL.rotateZ(-0.18 * aim + 0.25 * reload);
     }
 
-    projector.handle.visible = aim > 0.12;
+    projector.handle.visible = !weaponMuzzle && aim > 0.12;
     if (projector.handle.visible) {
       const aimPoint = state.mode === 'fire' ? state.aim : state.aimPoint;
       const shotYaw = state.mode === 'fire' ? state.yaw : yaw;
