@@ -9,14 +9,16 @@
     "build": "vite build",
     "preview": "vite preview",
     "assets": "node scripts/stage-assets.mjs",
-    "prebuild": "npm run assets",
-    "predev": "npm run assets",
-    "pretest": "npm run assets"
+    "prebuild": "npm run assets && npm run abilities",
+    "predev": "npm run assets && npm run abilities",
+    "pretest": "npm run assets && npm run abilities",
+    "abilities": "node scripts/stage-abilities.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@fontsource-variable/space-grotesk": "5.3.0",
     "@fontsource/instrument-serif": "5.3.0",
+    "lil-gui": "0.21.0",
     "three": "0.180.0"
   },
   "devDependencies": {

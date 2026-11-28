@@ -1,0 +1,43 @@
+/* Ability Codex and hotbar — inherits the Cinder Ring tokens (--ink, --cream, --sand, --mono, --body). */
+.am-hotbar{position:absolute;left:16px;bottom:16px;z-index:4;display:flex;gap:6px;align-items:flex-end}
+.am-hotbar[hidden]{display:none}
+.am-slot{position:relative;width:58px;height:58px;display:grid;place-items:center;padding:0;border:1px solid #5a4a40;background:#15131a;color:var(--cream);cursor:pointer;overflow:hidden;border-radius:3px;box-shadow:0 2px 8px #08070a}
+.am-slot:focus-visible,.am-open:focus-visible,.am-codex button:focus-visible,.am-codex input:focus-visible,.am-codex select:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.am-slot .am-glyph{width:30px;height:30px;color:var(--accent,#e8b383)}
+.am-slot .am-glyph svg{width:100%;height:100%}
+.am-slot kbd{position:absolute;left:4px;top:2px;font:700 .58rem var(--mono);color:#d9c9b2}
+.am-slot .am-name{position:absolute;inset:auto 2px 2px;font:600 .47rem/1.1 var(--mono);color:#e6d7c2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-slot .am-cool{position:absolute;inset:auto 0 0;height:calc(var(--cool,0) * 100%);background:#08070acc;pointer-events:none}
+.am-slot[data-state="loading"]::after{content:'LOADING';position:absolute;inset:0;display:grid;place-items:center;background:#08070ab8;font:700 .48rem var(--mono);letter-spacing:.1em;color:var(--sand)}
+.am-slot[data-state="casting"]{border-color:var(--accent,#e8b383);box-shadow:0 0 0 1px var(--accent,#e8b383),0 2px 8px #08070a}
+.am-slot.am-empty{border-style:dashed;color:#8d8077}
+.am-open{height:58px;padding:0 .7rem;border:1px solid #5a4a40;background:#1e1a20;color:var(--cream);font:700 .6rem var(--mono);letter-spacing:.1em;border-radius:3px;cursor:pointer}
+.am-status{position:absolute;left:16px;bottom:82px;z-index:4;font:600 .58rem var(--mono);color:#ffe0a1;letter-spacing:.06em;text-shadow:0 2px 6px #08070a;pointer-events:none;max-width:60vw}
+.am-flash{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:screen}
+.am-codex{position:absolute;top:58px;right:12px;bottom:12px;z-index:6;width:min(420px,92vw);display:flex;flex-direction:column;background:#121016f2;border:1px solid #4a3e37;border-radius:4px;box-shadow:0 10px 40px #000a;color:var(--cream);font:13px/1.35 var(--body)}
+.am-codex[hidden]{display:none}
+.am-codex header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #3a302b}
+.am-codex h2{margin:0;font:600 1rem var(--body);flex:1}
+.am-codex h2 small{display:block;font:500 .62rem var(--mono);color:var(--muted);letter-spacing:.06em}
+.am-codex .am-close{min-width:44px;min-height:32px;background:none;border:1px solid #4a3e37;color:var(--cream);border-radius:3px;cursor:pointer}
+.am-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px;border-bottom:1px solid #3a302b}
+.am-filters input{grid-column:1/-1}
+.am-filters input,.am-filters select{min-height:34px;background:#1b181e;color:var(--cream);border:1px solid #4a3e37;border-radius:3px;padding:0 8px;font:13px var(--body)}
+.am-list{flex:1;overflow:auto;padding:4px 6px 10px;margin:0;list-style:none}
+.am-item{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:7px 6px;border-bottom:1px solid #2a2326}
+.am-item .am-glyph{width:26px;height:26px;color:var(--accent)}
+.am-item .am-glyph svg{width:100%;height:100%}
+.am-item b{display:block;font-weight:600}
+.am-item span{display:block;font:500 .62rem var(--mono);color:var(--muted);letter-spacing:.03em}
+.am-assign{display:flex;gap:3px}
+.am-assign button{width:32px;height:32px;background:#1f1b21;color:var(--cream);border:1px solid #4a3e37;border-radius:3px;font:700 .7rem var(--mono);cursor:pointer}
+.am-assign button[aria-pressed="true"]{background:var(--sand);color:var(--ink);border-color:var(--sand)}
+.am-codex footer{padding:8px 12px;border-top:1px solid #3a302b;font:500 .6rem var(--mono);color:var(--muted)}
+@media(pointer:coarse),(max-width:660px){
+  .am-hotbar{bottom:184px;left:10px;gap:4px}
+  .am-slot,.am-open{width:46px;height:46px}
+  .am-open{width:auto;padding:0 .45rem;font-size:.5rem}
+  .am-status{bottom:236px}
+  .am-codex{top:8px;bottom:8px;right:4px}
+}
+@media(prefers-reduced-motion:reduce){.am-flash{display:none}}

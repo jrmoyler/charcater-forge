@@ -3,3 +3,6 @@ dist/
 .vercel/
 public/models/*.glb
 public/models/*.part
+public/textures/
+public/hdri/
+public/models/*.part

@@ -1,0 +1,104 @@
+{
+  "format": "forge-ability-assets@1",
+  "repo": "jrmoyler/Ability-Matrix",
+  "commit": "6c0f22f480033aef5cc6077a73e44bf02c36e2a6",
+  "license": "MIT (packs/sandbox/LICENSE); model rights as recorded upstream in packs/SOURCES.txt",
+  "assets": [
+    {
+      "file": "models/amethyst_stones.glb",
+      "path": "packs/sandbox/public/models/amethyst_stones.glb",
+      "bytes": 35080,
+      "sha256": "c91ec4ecede0d1c5bd2f4db78da8784587e96cd11565338dd94dca9b2cb19d72"
+    },
+    {
+      "file": "models/arcane_tome.glb",
+      "path": "packs/sandbox/public/models/arcane_tome.glb",
+      "bytes": 980716,
+      "sha256": "9071b301202753b4b71aee68b9736bb024d37dc2513250b092c822ca3cfecbc0"
+    },
+    {
+      "file": "models/dragon.glb",
+      "path": "packs/sandbox/public/models/dragon.glb",
+      "bytes": 13680600,
+      "sha256": "904fc29f889668ef82204feb0d87849060ae2c7cb486769a35081a415beb4db5"
+    },
+    {
+      "file": "models/drone.glb",
+      "path": "packs/sandbox/public/models/drone.glb",
+      "bytes": 4291820,
+      "sha256": "0a76415a6ea716f5b4524828f51d67a89674c3bb95328a10d2b431d3193b1193"
+    },
+    {
+      "file": "models/magical_gyroscope.glb",
+      "path": "packs/sandbox/public/models/magical_gyroscope.glb",
+      "bytes": 1528100,
+      "sha256": "715905b8213abcd514ed9b6f7bced500c27f9a6abd0f1297b7b289582004938c"
+    },
+    {
+      "file": "models/monowheelArmyBot.glb",
+      "path": "packs/sandbox/public/models/monowheelArmyBot.glb",
+      "bytes": 1712952,
+      "sha256": "5f36fc08b97de1e22ddd0588f83deef9529eb55d94aac8ee4d235d512d087324"
+    },
+    {
+      "file": "models/phoenix_bird.glb",
+      "path": "packs/sandbox/public/models/phoenix_bird.glb",
+      "bytes": 1630364,
+      "sha256": "cb68b7f4827d6f7bee47ca7b8bb882437b9945d00c974338e55a720f53b5d6f0"
+    },
+    {
+      "file": "models/shark.glb",
+      "path": "packs/sandbox/public/models/shark.glb",
+      "bytes": 3068872,
+      "sha256": "744c9715fce8f7859efbcfccf11178b7d5dca552435e290499331ab129bdc05d"
+    },
+    {
+      "file": "models/snake.glb",
+      "path": "packs/sandbox/public/models/snake.glb",
+      "bytes": 1128224,
+      "sha256": "2f77f26510efd3ffa03f8ee5cfb779b4ce0697c5343aa635ea3af32f6904989d"
+    },
+    {
+      "file": "models/wildroot_reliquary.glb",
+      "path": "packs/sandbox/public/models/wildroot_reliquary.glb",
+      "bytes": 1632156,
+      "sha256": "9fe8b09bdfc4482a28e340a14ec037e7089c7db39615bf35be5df81848a5100d"
+    },
+    {
+      "file": "models/wolf.glb",
+      "path": "packs/sandbox/public/models/wolf.glb",
+      "bytes": 3243056,
+      "sha256": "d3f970ddfeefd79d2a2f63beafd541ae9a0d4ba6380bc7072dbdfa14d295dac2"
+    },
+    {
+      "file": "textures/cathedral/ao.jpg",
+      "path": "packs/sandbox/public/textures/cathedral/ao.jpg",
+      "bytes": 568556,
+      "sha256": "405ab1943485560bc01cd0c6c10065195adf7ef9c554f9b24914c3311751dde6"
+    },
+    {
+      "file": "textures/cathedral/color.jpg",
+      "path": "packs/sandbox/public/textures/cathedral/color.jpg",
+      "bytes": 1483352,
+      "sha256": "1dca8a336518ce0adca4b5cbe2ab30819c8769388f1c15278082a99f022c615a"
+    },
+    {
+      "file": "textures/cathedral/normal.jpg",
+      "path": "packs/sandbox/public/textures/cathedral/normal.jpg",
+      "bytes": 2528233,
+      "sha256": "8fd1d22eb6c7b6e4a374196c0de791f724538b8b86eb9c7a946fec1f5834cb94"
+    },
+    {
+      "file": "textures/cathedral/roughness.jpg",
+      "path": "packs/sandbox/public/textures/cathedral/roughness.jpg",
+      "bytes": 669875,
+      "sha256": "f37850f72994458994716d084683d80611528d1685264bde3071569e8ca53489"
+    },
+    {
+      "file": "hdri/spruit_sunrise.hdr",
+      "path": "packs/sandbox/public/hdri/spruit_sunrise.hdr",
+      "bytes": 5934209,
+      "sha256": "be35af1e825dc7506df48bf86568f9c05f8a8552cf57edf36beb16e54534ec57"
+    }
+  ]
+}
