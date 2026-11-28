@@ -3,13 +3,7 @@ import '@fontsource-variable/jetbrains-mono';
 import '@fontsource/instrument-serif/latin-400.css';
 import './style.css';
 import * as T from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createArena } from './lab/arena.js';
+import { createArena, createStageRendering } from './lab/arena.js';
 import { Duel, MAX_AMMO, MAX_POISE, MAX_PRESSURE, combatMoves, poseState, sightHeight } from './lab/duel.mjs';
 import { fighters, loadFighter } from './lab/fighter.js';
 import { createFX } from './lab/fx.js';
@@ -18,6 +12,9 @@ import { RATE, STEP } from './lab/rules.mjs';
 import { groundHeightAt, traceCover } from './lab/traversal.mjs';
 import { commit as sourceCommit, fighterRoster } from './roster-data.js';
 import { installBenchmark } from './lab/benchmark.js';
+// [combat-dynamics] committed duel outcomes on the shared 72-recipe layer
+import { createDuelRecipes } from './combat/duel-recipes.mjs';
+import './lab/animation/wire.js'; // connects polished animation to gauntlet moves and ability casts
 
 const byId = (id) => document.getElementById(id);
 const stage = byId('stage');
@@ -49,6 +46,20 @@ for (const [index, id] of ['player-model', 'rival-model'].entries()) {
   select.value = selected[index].model;
 }
 for (const fighter of selected) byId(`${fighter.id}-name`).textContent = fighter.title;
+// [arsenal] Keep Arsenal loadouts across matchup reloads and open the Armory on demand.
+const loadoutKeys = ['pw', 'pa', 'pat', 'pm', 'rw', 'ra', 'rat', 'rm'];
+for (const name of loadoutKeys.filter((key) => query.get(key))) {
+  const field = Object.assign(document.createElement('input'), { type: 'hidden', name, value: query.get(name) });
+  byId('matchup').append(field);
+}
+let armory;
+byId('armory-open').addEventListener('click', async () => {
+  armory ??= (await import('./arsenal/armory.js')).openArmory({
+    form: byId('matchup'), selects: { p: byId('player-model'), r: byId('rival-model') },
+    sideNames: { p: selected[0].title, r: selected[1].title },
+  });
+  armory.show('p');
+});
 const touch = document.querySelector('.touch');
 const gate = byId('gate');
 const start = byId('start');
@@ -184,10 +195,6 @@ async function boot() {
     return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, low ? 1.3 : 1.65));
-  renderer.shadowMap.enabled = !low;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
   stage.append(renderer.domElement);
   renderer.domElement.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
@@ -196,37 +203,11 @@ async function boot() {
 
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(31, 1, 0.1, 120);
-  const environment = new RoomEnvironment();
-  const pmrem = new T.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(environment, 0.032).texture;
-  scene.environmentIntensity = 0.42;
-  environment.dispose();
-  pmrem.dispose();
   const arena = createArena(scene, low);
-  const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: low ? 0 : 4 }));
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = low ? null : new UnrealBloomPass(new T.Vector2(1, 1), 0.62, 0.55, 0.82);
-  if (bloom) composer.addPass(bloom);
-  composer.addPass(new OutputPass());
-  const grade = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, impact: { value: 0 }, aspect: { value: 1 } },
-    vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float time; uniform float impact; uniform float aspect; varying vec2 vUv;
-      float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-      void main(){
-        vec2 d=vUv-.5; d.x*=aspect;
-        float r=length(d);
-        vec2 shift=d*impact*.012;
-        vec3 c=vec3(texture2D(tDiffuse,vUv+shift).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-shift).b);
-        float luma=dot(c,vec3(.299,.587,.114));
-        c=mix(vec3(luma),c,1.08);
-        c=mix(c*vec3(.93,.97,1.06),c*vec3(1.05,1.,.93),smoothstep(.15,.7,luma));
-        c*=1.-smoothstep(.45,1.15,r)*.55;
-        c+=(hash(vUv*vec2(1920.,1080.)+fract(time))-.5)*.022;
-        gl_FragColor=vec4(c,1.);
-      }`,
-  });
-  composer.addPass(grade);
+  // Renderer, IBL, HDR guard, bloom, tone mapping and grade live with the arena so the
+  // QA pose lab renders through exactly the same pipeline.
+  const rendering = createStageRendering(renderer, scene, camera, { low });
+  const { grade } = rendering;
   const contactTexture = (() => {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 64;
@@ -240,10 +221,32 @@ async function boot() {
     return new T.CanvasTexture(canvas);
   })();
   const contacts = new Map();
-  const fx = createFX(scene, low);
+  // [combat-dynamics] the shared FxDirector rides inside createFX; Foley comes from the shared sound system
+  const duelRecipes = createDuelRecipes();
+  const recipeView = {
+    timeScale: 1, slowMo() {}, fighterView: () => null, renderTick: () => duel?.tick ?? 0,
+    get host() { return { fighters: new Map(), projectiles: [], props: new Map(), alpha: 0, surface: duel.surface.surface }; },
+  };
+  const fx = createFX(scene, low, { recipes: true, camera, audio: sound.foley, view: recipeView });
   const views = new Map();
-  await Promise.all(selected.map(async (fighter) => {
-    const view = await loadFighter(fighter);
+  // [arsenal] Arsenal loadouts load after first paint; any failure keeps the lab weapon and says so.
+  const arsenal = await Promise.all([import('./arsenal/mount.mjs'), import('./arsenal/registry.mjs')]).catch((error) => {
+    console.warn('[arsenal] registry unavailable', error);
+    return null;
+  });
+  async function loadArmed(fighter, index) {
+    const loadout = arsenal?.[1].loadoutFromQuery(query, index === 0 ? 'p' : 'r');
+    if (!arsenal) return loadFighter(fighter);
+    try {
+      return await arsenal[0].loadArmedFighter(fighter, loadout);
+    } catch (error) {
+      console.warn('[arsenal] loadout failed; using the lab weapon', error);
+      byId('gate-copy').textContent += ` Arsenal loadout for ${fighter.title} could not load; using the lab weapon.`;
+      return loadFighter(fighter);
+    }
+  }
+  await Promise.all(selected.map(async (fighter, index) => {
+    const view = await loadArmed(fighter, index);
     scene.add(view.root);
     views.set(fighter.id, view);
     const blob = new T.Mesh(new T.PlaneGeometry(1.25, 1.25), new T.MeshBasicMaterial({ map: contactTexture, transparent: true, depthWrite: false }));
@@ -281,6 +284,7 @@ async function boot() {
   const previous = new Map();
   const cameraLook = new T.Vector3();
   const rendered = new Map();
+  const lookPoints = new Map(selected.map(({ id }) => [id, new T.Vector3()]));
   let last = performance.now();
   let displayTick = -1;
   const benchmark = benchmarkRequested ? installBenchmark({
@@ -289,6 +293,16 @@ async function boot() {
     finishRound() { begin(); },
   }) : null;
   if (benchmark) renderer.info.autoReset = false;
+  // [ability-matrix] Ability Matrix castables (lazy: engines load on first cast or Codex open).
+  let abilityMatrix = null;
+  if (!benchmark) {
+    import('./abilities/index.js').then(({ installAbilityMatrix }) => {
+      abilityMatrix = installAbilityMatrix({
+        renderer, scene, camera, container: byId('viewport'), reduced,
+        getDuel: () => duel, getView: (id) => views.get(id), isActive: () => active,
+      });
+    }).catch((error) => console.error('[ability-matrix]', error));
+  }
 
   function makeRound(options = {}) {
     duel = new Duel({
@@ -317,10 +331,7 @@ async function boot() {
     if (!width || !height) return;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
-    composer.setPixelRatio(renderer.getPixelRatio());
-    composer.setSize(width, height);
-    grade.uniforms.aspect.value = camera.aspect;
+    rendering.setSize(width, height);
   }
   new ResizeObserver(resize).observe(stage);
   resize();
@@ -345,6 +356,10 @@ async function boot() {
       } else fx.cue(event);
     } else fx.cue(event);
     sound.cue(event);
+    // [combat-dynamics] UCSM-committed hits and reactions also play their combat-dynamics recipes (exactly once)
+    if (event.kind === 'hit' || event.kind === 'reaction') {
+      for (const routed of duelRecipes.route(event, duel.tick, duel.surface.sample(event.x ?? event.position?.[0] ?? 0, event.z ?? event.position?.[2] ?? 0))) fx.recipe(routed);
+    }
     if (event.kind === 'reaction') message(event.name.toUpperCase());
     if (event.kind === 'parry') {
       message('PARRY');
@@ -488,7 +503,11 @@ async function boot() {
       const altitude = actor.traversal?.y ?? 0;
       state.y = (from.y ?? altitude) + (altitude - (from.y ?? altitude)) * blend;
       rendered.set(actor.id, state);
-      views.get(actor.id).animate(state, dt);
+      const view = views.get(actor.id);
+      const other = duel.actors.find(({ id }) => id !== actor.id);
+      if (other && view.setLookTarget) view.setLookTarget(lookPoints.get(actor.id).set(other.x, (other.traversal?.y ?? 0) + 1.45, other.z));
+      view.animate(state, dt);
+      abilityMatrix?.afterAnimate(actor.id, view, dt); // [ability-matrix]
       const blob = contacts.get(actor.id);
       const groundY = groundHeightAt(state.x, state.z);
       blob.position.set(state.x, groundY + 0.02, state.z);
@@ -582,14 +601,30 @@ async function boot() {
     arena.followShadows(cameraAnchor, cameraYaw);
     arena.updateSurface(duel.surface, Math.floor(duel.tick / 4));
     arena.updateWeather(duel.climate === 'rain', now / 1000, cameraAnchor);
+    sound.foley.setListener(camera); // [combat-dynamics] spatial Foley follows the duel camera
     updateUI();
     if (benchmark) renderer.info.reset();
-    composer.render(frameDt);
+    for (const view of views.values()) view.arsenal?.updateLOD(camera.position); // [arsenal]
+    abilityMatrix?.frame(dt, frameDt); // [ability-matrix]
+    rendering.render(frameDt);
     benchmark?.frame(now, duel);
   });
 }
 
-boot().catch((error) => {
+// [combat-dynamics] Gauntlet mode: waves of Aetherion foes on the same ring (?mode=gauntlet).
+const gauntletRequested = query.get('mode') === 'gauntlet';
+opponent.add(new Option('Gauntlet (waves)', 'gauntlet'));
+opponent.addEventListener('change', () => {
+  if (opponent.value !== 'gauntlet') return;
+  location.href = `./?${new URLSearchParams({ mode: 'gauntlet', player: selected[0].model })}`;
+}, { capture: true });
+if (gauntletRequested) {
+  document.querySelector('.lab-nav a[aria-current="page"]')?.removeAttribute('aria-current');
+  byId('gauntlet-link')?.setAttribute('aria-current', 'page');
+  import('./combat/gauntlet/boot.js')
+    .then(({ bootGauntlet }) => bootGauntlet({ stage, viewport: byId('viewport'), sound, playerModel: selected[0].model, low, reduced, query }))
+    .catch((error) => { console.error(error); document.body.classList.remove('cd-gauntlet'); failure(error.message || 'Unable to load the gauntlet.'); });
+} else boot().catch((error) => {
   console.error(error);
   failure(error.message || 'Unable to load the arena assets.');
 });

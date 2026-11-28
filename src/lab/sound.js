@@ -47,16 +47,24 @@ function profileFor(event) {
   return profiles[event.kind];
 }
 
+// [combat-dynamics] One sound system for the ring: the duel's cue synth and the
+// combat-dynamics Foley (72-recipe audio layer) share this context, bus and toggle.
+import { Foley } from '../fx/audio/Foley.js';
+
 export function createSound() {
   let context;
   let master;
   let noise;
   let enabled = false;
+  const foley = new Foley();
+  foley.enabled = false;
 
   async function toggle() {
     enabled = !enabled;
+    foley.enabled = enabled;
     if (!enabled) {
       if (master) master.gain.value = 0;
+      foley.stopAll();
       return false;
     }
     const Audio = window.AudioContext ?? window.webkitAudioContext;
@@ -70,11 +78,13 @@ export function createSound() {
         const data = noise.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
       }
+      foley.unlock(context, master);
       await context.resume();
       master.gain.value = enabled ? 0.86 : 0;
     } catch {
       enabled = false;
     }
+    foley.enabled = enabled;
     return enabled;
   }
 
@@ -142,5 +152,5 @@ export function createSound() {
     for (const tone of tones) playTone(tone, time, pan, finish);
   }
 
-  return { toggle, cue };
+  return { toggle, cue, foley, get enabled() { return enabled; } };
 }

@@ -241,7 +241,8 @@ export class Duel {
     }
     constrainTraversal(a, from);
     if (isTraversing(a)) {
-      const cue = stepTraversal(a, a.mode === 'stagger' ? idleInput : { x, z }, friction);
+      // [combat-dynamics] holding aim in the air glides (shared aerial kit in traversal.mjs).
+      const cue = stepTraversal(a, a.mode === 'stagger' ? idleInput : { x, z, glide: aiming }, friction);
       if (cue) this.cues.push(cue);
     }
   }
@@ -436,6 +437,7 @@ export class Duel {
       a.span = impact.stagger;
       interruptTraversal(a);
     }
-    if (impact) this.cues.push({ ...impact, kind: 'hit', targetId: a.id, element: effect.element, damage: effect.amount });
+    // [combat-dynamics] effectId ties the presentation cue to the one UCSM commit it shows.
+    if (impact) this.cues.push({ ...impact, kind: 'hit', targetId: a.id, element: effect.element, damage: effect.amount, effectId: effect.effectId });
   }
 }

@@ -5,7 +5,7 @@ import './style.css';
 import './roster.css';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { applyCharacterArt, characterArtTitle } from './character-art.js';
+import { applyCharacterArt, characterArtTitle, refineCharacterSurface } from './character-art.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { byRosterId, candidates, commit, fighterRoster, githubSource, modelSource, modelURL, rawSource, referenceSource, roster } from './roster-data.js';
 
@@ -238,8 +238,13 @@ function boot() {
       result.scene.updateMatrixWorld(true);
       // Use the source figure for both camera bounds so finish comparisons keep the same scale.
       const bounds = new T.Box3().setFromObject(result.scene);
-      if (finish) applyCharacterArt(result.scene, next.id);
-      result.scene.traverse((node) => { if (node.isMesh) node.castShadow = true; });
+      // The Forge finish also carries the surface pass (atlas padding, specular AA, skin and
+      // cloth response). Source GLB stays exactly as shipped for an honest comparison.
+      if (finish) {
+        applyCharacterArt(result.scene, next.id);
+        refineCharacterSurface(result.scene);
+      }
+      result.scene.traverse((node) => { if (node.isMesh) { node.castShadow = true; node.receiveShadow = Boolean(finish); } });
       const dimension = bounds.getSize(new T.Vector3());
       size = Math.max(dimension.x, dimension.y, dimension.z, 0.1);
       bounds.getCenter(focus);

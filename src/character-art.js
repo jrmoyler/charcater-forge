@@ -1,7 +1,7 @@
 import {
-  BufferGeometry, CatmullRomCurve3, Color, DataTexture, DoubleSide, ExtrudeGeometry,
-  Float32BufferAttribute, Mesh, MeshStandardMaterial, RepeatWrapping, Shape,
-  SphereGeometry, TubeGeometry, Vector3,
+  Box3, BufferGeometry, CatmullRomCurve3, Color, DataTexture, DoubleSide, ExtrudeGeometry,
+  Float32BufferAttribute, LinearMipmapLinearFilter, Mesh, MeshPhysicalMaterial, NoColorSpace, RepeatWrapping, Shape,
+  SphereGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { outfittings } from './character-outfittings.js';
@@ -68,36 +68,95 @@ export function characterArtTitle(id) {
   return designs[id]?.title;
 }
 
-function microSurface() {
-  const width = 64;
-  const data = new Uint8Array(width * width * 4);
-  let seed = 0x73b45f12;
-  for (let y = 0; y < width; y++) {
-    for (let x = 0; x < width; x++) {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      const n = 113 + (seed >>> 27) + (x % 4 < 2 ? 8 : 0) + (y % 5 < 2 ? 5 : 0);
-      data.set([n, n, n, 255], (y * width + x) * 4);
+// ---------------------------------------------------------------------------------
+// Surface detail. The first finish pass used one 64 px noise bump for every material,
+// so lacquer, leather, cloth and brass all read as the same smooth plastic. Each
+// material now gets its own tiling micro-normal: hammered metal, grained leather,
+// woven cloth and a fine fired glaze.
+// ---------------------------------------------------------------------------------
+const detailCache = new Map();
+function hash(x, y, seed) {
+  let h = Math.imul(x * 374761393 + y * 668265263 + seed * 2246822519, 3266489917) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function valueNoise(x, y, period, seed) {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+  const u = fx * fx * (3 - 2 * fx), w = fy * fy * (3 - 2 * fy);
+  const at = (i, j) => hash(((xi + i) % period + period) % period, ((yi + j) % period + period) % period, seed);
+  return (at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - w) + (at(0, 1) * (1 - u) + at(1, 1) * u) * w;
+}
+function heightField(kind, size) {
+  const height = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size, v = y / size;
+      let h = 0;
+      if (kind === 'hammered') {
+        // Worley-style dents: distance to jittered cell centres on a tiling grid.
+        const cells = 9;
+        let nearest = 9;
+        for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+          const cx = Math.floor(u * cells) + i, cy = Math.floor(v * cells) + j;
+          const px = (cx + hash((cx + cells) % cells, (cy + cells) % cells, 7)) / cells;
+          const py = (cy + hash((cx + cells) % cells, (cy + cells) % cells, 11)) / cells;
+          nearest = Math.min(nearest, Math.hypot(u - px, v - py) * cells);
+        }
+        h = Math.min(1, nearest) ** 2 + 0.15 * valueNoise(u * 32, v * 32, 32, 3);
+      } else if (kind === 'leather') {
+        h = 0.6 * valueNoise(u * 24, v * 24, 24, 5) + 0.3 * valueNoise(u * 64, v * 64, 64, 9)
+          + 0.25 * Math.abs(valueNoise(u * 12, v * 12, 12, 13) - 0.5);
+      } else if (kind === 'weave') {
+        const threads = 96;
+        const a = Math.sin(u * threads * Math.PI * 2), b = Math.sin(v * threads * Math.PI * 2);
+        const over = (Math.floor(u * threads) + Math.floor(v * threads)) % 2 ? a : b;
+        h = 0.5 + 0.35 * Math.abs(over) + 0.15 * valueNoise(u * 96, v * 96, 96, 17);
+      } else {
+        h = 0.7 * valueNoise(u * 16, v * 16, 16, 19) + 0.3 * valueNoise(u * 48, v * 48, 48, 23);
+      }
+      height[y * size + x] = h;
     }
   }
-  const map = new DataTexture(data, width, width);
+  return height;
+}
+export function detailNormalMap(kind = 'glaze', size = 128, strength = 2.2) {
+  const key = kind + size;
+  if (detailCache.has(key)) return detailCache.get(key);
+  const h = heightField(kind, size);
+  const data = new Uint8Array(size * size * 4);
+  const at = (x, y) => h[((y + size) % size) * size + ((x + size) % size)];
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (at(x + 1, y) - at(x - 1, y)) * strength, dy = (at(x, y + 1) - at(x, y - 1)) * strength;
+      const l = Math.hypot(dx, dy, 1);
+      data.set([(-dx / l * 0.5 + 0.5) * 255, (-dy / l * 0.5 + 0.5) * 255, (1 / l * 0.5 + 0.5) * 255, 255], (y * size + x) * 4);
+    }
+  }
+  const map = new DataTexture(data, size, size);
   map.wrapS = map.wrapT = RepeatWrapping;
+  map.colorSpace = NoColorSpace;
+  map.generateMipmaps = true;
+  map.minFilter = LinearMipmapLinearFilter;
+  map.anisotropy = 4;
   map.needsUpdate = true;
+  detailCache.set(key, map);
   return map;
 }
 
 function armorMaterials([plate, edge, binding, fabric, inlay]) {
-  const bumpMap = microSurface();
-  const coat = (name, color, roughness, metalness, bumpScale, extras = {}) =>
-    new MeshStandardMaterial({
-      name, color, roughness, metalness, bumpMap, bumpScale, vertexColors: true,
-      envMapIntensity: 1.05, ...extras,
-    });
+  const coat = (name, color, kind, extras) => new MeshPhysicalMaterial({
+    name, color, vertexColors: true, envMapIntensity: 1.1,
+    normalMap: detailNormalMap(kind), normalScale: new Vector2(0.45, 0.45), ...extras,
+  });
+  const sheenTint = new Color(fabric).lerp(new Color(0xffffff), 0.12);
   return {
-    plate: coat('Forge · Finished plates', plate, 0.56, 0.23, 0.014),
-    edge: coat('Forge · Burnished fittings', edge, 0.37, 0.58, 0.008),
-    binding: coat('Forge · Dark binding', binding, 0.81, 0.06, 0.023),
-    fabric: coat('Forge · Woven cloth', fabric, 0.89, 0, 0.027, { side: DoubleSide }),
-    inlay: coat('Forge · Sealed inlay', inlay, 0.32, 0.22, 0.006, { emissive: inlay, emissiveIntensity: 0.12 }),
+    // Fired, lacquered lamellae: a dielectric base under a thin clear coat.
+    plate: coat('Forge · Finished plates', plate, 'glaze', { roughness: 0.5, metalness: 0.08, clearcoat: 0.45, clearcoatRoughness: 0.32 }),
+    // Fittings are real metal: colour lives in the specular, roughness carries the hammering.
+    edge: coat('Forge · Burnished fittings', edge, 'hammered', { roughness: 0.34, metalness: 0.86, normalScale: new Vector2(0.6, 0.6) }),
+    binding: coat('Forge · Dark binding', binding, 'leather', { roughness: 0.66, metalness: 0, sheen: 0.25, sheenRoughness: 0.6, sheenColor: new Color(binding).lerp(new Color(0xffffff), 0.2) }),
+    fabric: coat('Forge · Woven cloth', fabric, 'weave', { roughness: 0.86, metalness: 0, sheen: 0.55, sheenRoughness: 0.75, sheenColor: sheenTint, side: DoubleSide, normalScale: new Vector2(0.28, 0.28) }),
+    inlay: coat('Forge · Sealed inlay', inlay, 'glaze', { roughness: 0.24, metalness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.12, emissive: inlay, emissiveIntensity: 0.16 }),
   };
 }
 
@@ -110,14 +169,20 @@ function rigParts(scene) {
 
 function wear(geometry, origin, scale) {
   const position = geometry.attributes.position;
+  if (!geometry.attributes.uv) geometry.setAttribute('uv', new Float32BufferAttribute(new Float32Array(position.count * 2), 2));
   const uv = geometry.attributes.uv;
   const colors = new Float32Array(position.count * 3);
   const tone = new Color();
+  const edge = geometry.userData.edgeWear;
+  const cavity = geometry.userData.cavity;
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
     const waviness = Math.sin(29 * x + 17 * z) * Math.cos(45 * y - 31 * z);
     const mottling = Math.cos(138 * x + 50 * y - 83 * z);
-    const brightness = 0.84 + waviness * 0.10 + mottling * 0.035;
+    // Worn bevels catch light; recessed faces and undersides hold grime.
+    const worn = edge ? edge[i] * (0.65 + 0.35 * Math.max(0, mottling)) : 0;
+    const grime = cavity ? cavity[i] : 0;
+    const brightness = (0.86 + waviness * 0.07 + mottling * 0.03) * (1 + 0.22 * worn) * (1 - 0.28 * grime);
     tone.setRGB(brightness, brightness * 0.985, brightness * 0.975);
     tone.toArray(colors, i * 3);
     uv.setXY(i, (x - origin.x + 0.38 * z) / scale * 7, (y - origin.y + 0.25 * z) / scale * 7);
@@ -136,12 +201,12 @@ function author(scene, bones, colors) {
   function place(bone, offset) {
     return locations[bone].clone().addScaledVector(v(offset), scale);
   }
-  function add(bone, geometry, material) {
+  function add(bone, geometry, material, sway = null) {
     wear(geometry, locations[bone], scale);
     const local = bones[bone].matrixWorld.clone().invert().multiply(scene.matrixWorld);
     geometry.applyMatrix4(local);
-    const key = bone + '/' + material;
-    if (!bins.has(key)) bins.set(key, { bone, material, geometries: [] });
+    const key = bone + '/' + material + (sway ? '/' + sway : '');
+    if (!bins.has(key)) bins.set(key, { bone, material, sway, geometries: [] });
     bins.get(key).geometries.push(geometry);
   }
   function plate(bone, centre, profile, material, thickness = 0.014, bevel = 0.004, bend = 0.32, side = 1) {
@@ -150,8 +215,8 @@ function author(scene, bones, colors) {
     for (const [x, y] of profile.slice(1)) shape.lineTo(x * scale, y * scale);
     shape.closePath();
     const geometry = new ExtrudeGeometry(shape, {
-      depth: thickness * scale, bevelEnabled: true, bevelSize: scale * bevel,
-      bevelThickness: scale * bevel, bevelSegments: 2, steps: 1,
+      depth: thickness * scale, bevelEnabled: true, bevelSize: scale * bevel * 1.25,
+      bevelThickness: scale * bevel * 1.1, bevelSegments: 4, steps: 1, curveSegments: 6,
     });
     const positions = geometry.attributes.position;
     for (let i = 0; i < positions.count; i++) {
@@ -171,12 +236,82 @@ function author(scene, bones, colors) {
       }
     }
     geometry.computeVertexNormals();
+    // Bevel and side faces (normals away from the plate axis) wear bright; the back darkens.
+    const normals = geometry.attributes.normal;
+    geometry.userData.edgeWear = new Float32Array(normals.count);
+    geometry.userData.cavity = new Float32Array(normals.count);
+    for (let i = 0; i < normals.count; i++) {
+      const facing = normals.getZ(i) * side;
+      geometry.userData.edgeWear[i] = Math.max(0, 1 - Math.abs(facing) * 1.15);
+      geometry.userData.cavity[i] = Math.max(0, -facing);
+    }
     geometry.translate(...place(bone, centre));
     add(bone, geometry, material);
   }
   function tube(bone, route, radius, material) {
-    const path = new CatmullRomCurve3(route.map((point) => place(bone, point)));
-    add(bone, new TubeGeometry(path, Math.max(5, route.length * 3), radius * scale, 6, false).toNonIndexed(), material);
+    const points = route.map((point) => place(bone, point));
+    // Fine lacing stays round. Anything thicker is a strap: a flat band with rounded
+    // edges and real thickness, laid on the body, instead of a drawn line.
+    if (radius < 0.0035 || points.length < 2) {
+      const path = new CatmullRomCurve3(points);
+      add(bone, new TubeGeometry(path, Math.max(8, route.length * 4), radius * scale, 8, false).toNonIndexed(), material);
+      return;
+    }
+    add(bone, strap(points, locations[bone], radius * 3.1 * scale, radius * 1.15 * scale), material);
+  }
+  function strap(points, centre, width, thickness) {
+    const path = new CatmullRomCurve3(points);
+    const segments = Math.max(10, points.length * 6);
+    const profile = [];
+    const corners = 3;
+    // Rounded-rectangle cross-section: u across the band, v through its thickness.
+    for (const [cx, cy, start] of [[0.5, 0.5, 0], [-0.5, 0.5, 0.5], [-0.5, -0.5, 1], [0.5, -0.5, 1.5]]) {
+      for (let k = 0; k <= corners; k++) {
+        const a = (start + k / corners * 0.5) * Math.PI;
+        const r = thickness * 0.45;
+        profile.push([cx * (width - 2 * r) + Math.cos(a) * r, cy * (thickness - 2 * r) + Math.sin(a) * r, Math.abs(Math.cos(a))]);
+      }
+    }
+    const ring = profile.length;
+    const positions = [], uvs = [], faces = [];
+    const edge = [];
+    const tangent = new Vector3(), out = new Vector3(), across = new Vector3(), point = new Vector3();
+    let travelled = 0;
+    let previous = null;
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments;
+      path.getPointAt(t, point);
+      path.getTangentAt(t, tangent);
+      if (previous) travelled += previous.distanceTo(point);
+      previous = point.clone();
+      // Lay the band flat against the body: its face points away from the bone.
+      out.copy(point).sub(centre);
+      out.addScaledVector(tangent, -out.dot(tangent));
+      if (out.lengthSq() < 1e-10) out.set(0, 0, 1);
+      out.normalize();
+      across.crossVectors(tangent, out).normalize();
+      for (const [u, v, rim] of profile) {
+        positions.push(point.x + across.x * u + out.x * (v + thickness * 0.5), point.y + across.y * u + out.y * (v + thickness * 0.5), point.z + across.z * u + out.z * (v + thickness * 0.5));
+        uvs.push(u / width, travelled / width);
+        edge.push(rim);
+      }
+      if (i) {
+        for (let k = 0; k < ring; k++) {
+          const a = (i - 1) * ring + k, b = (i - 1) * ring + (k + 1) % ring, c = i * ring + k, d = i * ring + (k + 1) % ring;
+          faces.push(a, c, b, b, c, d);
+        }
+      }
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(faces);
+    geometry.computeVertexNormals();
+    const flat = geometry.toNonIndexed();
+    const index = faces;
+    flat.userData.edgeWear = Float32Array.from(index, (vertex) => edge[vertex]);
+    geometry.dispose();
+    return flat;
   }
   function stud(bone, centre, radii, material) {
     const geometry = new SphereGeometry(1, 9, 7).toNonIndexed();
@@ -203,13 +338,48 @@ function author(scene, bones, colors) {
         if (row && j) faces.push(get(row - 1, j - 1), get(row, j - 1), get(row, j), get(row - 1, j - 1), get(row, j), get(row - 1, j));
       }
     });
+    const geometry = solidify(positions, texcoords, faces, rows.length, widthSteps + 1, 0.006 * scale);
+    const back = rows.reduce((sum, row) => sum + row[2], 0) < 0;
+    add(bone, geometry, lining, back ? 'back' : 'front');
+  }
+  // Give a cloth sheet real thickness: a back layer plus side walls, with a heavier hem.
+  function solidify(positions, texcoords, faces, rowCount, columns, thickness) {
+    const sheet = new BufferGeometry();
+    sheet.setAttribute('position', new Float32BufferAttribute(positions, 3));
+    sheet.setIndex(faces);
+    sheet.computeVertexNormals();
+    const normal = sheet.attributes.normal;
+    const count = positions.length / 3;
+    const all = positions.slice(), uv = texcoords.slice(), index = faces.slice();
+    const edgeWear = new Array(count).fill(0);
+    for (let i = 0; i < count; i++) {
+      const row = Math.floor(i / columns);
+      const hem = row === rowCount - 1 ? 1.8 : 1;
+      all.push(positions[i * 3] - normal.getX(i) * thickness * hem, positions[i * 3 + 1] - normal.getY(i) * thickness * hem, positions[i * 3 + 2] - normal.getZ(i) * thickness * hem);
+      uv.push(texcoords[i * 2], texcoords[i * 2 + 1]);
+      edgeWear.push(0);
+    }
+    for (let f = 0; f < faces.length; f += 3) index.push(faces[f] + count, faces[f + 2] + count, faces[f + 1] + count);
+    const border = [];
+    for (let j = 0; j < columns; j++) border.push(j);
+    for (let r = 1; r < rowCount; r++) border.push(r * columns + columns - 1);
+    for (let j = columns - 2; j >= 0; j--) border.push((rowCount - 1) * columns + j);
+    for (let r = rowCount - 2; r > 0; r--) border.push(r * columns);
+    for (let k = 0; k < border.length; k++) {
+      const a = border[k], b = border[(k + 1) % border.length];
+      index.push(a, b, a + count, b, b + count, a + count);
+      edgeWear[a] = edgeWear[b] = 0.8;
+    }
+    sheet.dispose();
     const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('uv', new Float32BufferAttribute(texcoords, 2));
-    geometry.setIndex(faces);
+    geometry.setAttribute('position', new Float32BufferAttribute(all, 3));
+    geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+    geometry.setIndex(index);
     geometry.computeVertexNormals();
-    add(bone, geometry.toNonIndexed(), lining);
+    const flat = geometry.toNonIndexed();
+    flat.userData.edgeWear = Float32Array.from(index, (vertex) => edgeWear[vertex] ?? 0);
     geometry.dispose();
+    return flat;
   }
   function hood(bone, rings, material, facets = 32) {
     const positions = [], texcoords = [], faces = [];
@@ -236,12 +406,24 @@ function author(scene, bones, colors) {
     geometry.dispose();
   }
   function finish(title) {
-    for (const { bone, material, geometries } of bins.values()) {
+    for (const { bone, material, sway, geometries } of bins.values()) {
+      for (const g of geometries) {
+        for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(name)) g.deleteAttribute(name);
+        g.userData = {};
+      }
       const geometry = mergeGeometries(geometries);
       const mesh = new Mesh(geometry, materials[material]);
-      mesh.name = title + ' / ' + bone + ' / ' + material;
+      mesh.name = title + ' / ' + bone + ' / ' + material + (sway ? ' / ' + sway : '');
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      if (sway) {
+        // Hang cloth from its top edge so the fighter's secondary-motion springs swing it.
+        const box = new Box3().setFromBufferAttribute(geometry.attributes.position);
+        const pivot = new Vector3((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2);
+        geometry.translate(-pivot.x, -pivot.y, -pivot.z);
+        mesh.position.copy(pivot);
+        mesh.userData.forgeSway = sway;
+      }
       bones[bone].add(mesh);
       for (const source of geometries) source.dispose();
     }
@@ -519,4 +701,188 @@ function theatre(art) {
     art.plate(bone, [x, -0.079, 0.068], scaled(caseBody, side * 0.84, 0.87), 'plate', 0.009);
     art.tube(bone, [[x - side * 0.022, -0.047, 0.082], [x + side * 0.007, -0.073, 0.087], [x + side * 0.027, -0.104, 0.083]], 0.004, 'edge');
   }
+}
+
+// ---------------------------------------------------------------------------------
+// Source surface refinement (used for the shipped look, never for "Source GLB" review).
+// ---------------------------------------------------------------------------------
+
+/**
+ * The Aetherion textures are baked into hundreds of small atlas islands on a black
+ * background. Trilinear mips average those islands with the background, which draws a
+ * dark outline round every island at arena distance: the hand-inked look. Push-pull
+ * padding fills the background from each island's own colour so mips stay clean.
+ */
+export function padAtlas(pixels, width, height, isEmpty) {
+  const levels = [];
+  let w = width, h = height;
+  let color = new Float32Array(w * h * 4), weight = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    const valid = isEmpty(i) ? 0 : 1;
+    weight[i] = valid;
+    for (let c = 0; c < 4; c++) color[i * 4 + c] = pixels[i * 4 + c] * valid;
+  }
+  levels.push({ w, h, color, weight });
+  while (w > 1 || h > 1) {
+    const nw = Math.max(1, w >> 1), nh = Math.max(1, h >> 1);
+    const nc = new Float32Array(nw * nh * 4), nwgt = new Float32Array(nw * nh);
+    for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
+      const o = y * nw + x;
+      for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+        const sx = Math.min(w - 1, x * 2 + dx), sy = Math.min(h - 1, y * 2 + dy), i = sy * w + sx;
+        nwgt[o] += weight[i];
+        for (let c = 0; c < 4; c++) nc[o * 4 + c] += color[i * 4 + c];
+      }
+    }
+    w = nw; h = nh; color = nc; weight = nwgt;
+    levels.push({ w, h, color, weight });
+  }
+  // Pull: from the coarsest level down, every texel becomes an average, and empty texels
+  // take the average of the coarser texel above them.
+  const top = levels[levels.length - 1];
+  for (let o = 0; o < top.w * top.h; o++) {
+    const wgt = top.weight[o] || 1;
+    for (let k = 0; k < 4; k++) top.color[o * 4 + k] /= wgt;
+  }
+  for (let l = levels.length - 2; l >= 0; l--) {
+    const fine = levels[l], coarse = levels[l + 1];
+    for (let y = 0; y < fine.h; y++) for (let x = 0; x < fine.w; x++) {
+      const o = y * fine.w + x;
+      const wgt = fine.weight[o];
+      if (wgt > 0) {
+        for (let k = 0; k < 4; k++) fine.color[o * 4 + k] /= wgt;
+      } else {
+        const c = Math.min(coarse.h - 1, y >> 1) * coarse.w + Math.min(coarse.w - 1, x >> 1);
+        for (let k = 0; k < 4; k++) fine.color[o * 4 + k] = coarse.color[c * 4 + k];
+      }
+    }
+  }
+  const out = new Uint8ClampedArray(width * height * 4);
+  const base = levels[0];
+  for (let i = 0; i < width * height; i++) for (let k = 0; k < 4; k++) out[i * 4 + k] = base.color[i * 4 + k];
+  return out;
+}
+
+function readPixels(image) {
+  if (typeof document === 'undefined' || !image?.width) return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(image, 0, 0);
+  return { canvas, ctx, data: ctx.getImageData(0, 0, image.width, image.height) };
+}
+
+const paddedSources = new WeakMap();
+function padTextures(material) {
+  const orm = material.roughnessMap ?? material.metalnessMap ?? material.aoMap;
+  const reference = readPixels(orm?.image ?? material.map?.image);
+  if (!reference) return false;
+  const { width, height } = reference.data;
+  const ref = reference.data.data;
+  // The atlas background is the colour in the corner texel of the ORM map.
+  const bg = [ref[0], ref[1], ref[2]];
+  const empty = (i) => Math.abs(ref[i * 4] - bg[0]) + Math.abs(ref[i * 4 + 1] - bg[1]) + Math.abs(ref[i * 4 + 2] - bg[2]) < 10;
+  for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
+    const texture = material[key];
+    if (!texture?.image || paddedSources.has(texture)) continue;
+    if (paddedSources.has(texture.image)) {
+      texture.image = paddedSources.get(texture.image);
+      texture.needsUpdate = true;
+      paddedSources.set(texture, true);
+      continue;
+    }
+    const original = texture.image;
+    const pixels = readPixels(texture.image);
+    if (!pixels || pixels.data.width !== width || pixels.data.height !== height) continue;
+    const padded = padAtlas(pixels.data.data, width, height, empty);
+    pixels.data.data.set(padded);
+    pixels.ctx.putImageData(pixels.data, 0, 0);
+    texture.image = pixels.canvas;
+    texture.needsUpdate = true;
+    paddedSources.set(texture, true);
+    if (typeof original === 'object') paddedSources.set(original, pixels.canvas);
+  }
+  return true;
+}
+
+const SURFACE_SHADER_KEY = 'forge-surface-v1';
+/**
+ * Material response for the baked character atlas: specular anti-aliasing against
+ * sparkling normal-map edges, a warm wrap term on skin so faces and hands are not grey
+ * plastic, and a soft sheen on rough cloth.
+ */
+function refineMaterial(material) {
+  if (material.userData.forgeSurface) return;
+  material.userData.forgeSurface = true;
+  for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
+    if (material[key]) material[key].anisotropy = 8;
+  }
+  material.aoMapIntensity = 1;
+  material.envMapIntensity = 1.2;
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        {
+          // Geometric specular AA: widen roughness where the normal changes fast on screen.
+          vec3 dN = max(abs(dFdx(normal)), abs(dFdy(normal)));
+          float variance = max(dN.x, max(dN.y, dN.z));
+          roughnessFactor = max(roughnessFactor, min(0.7, sqrt(variance) * 0.55));
+        }`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        {
+          vec3 albedo = diffuseColor.rgb;
+          float lum = dot(albedo, vec3(0.299, 0.587, 0.114));
+          float warm = albedo.r - albedo.b;
+          float skin = smoothstep(0.035, 0.12, warm) * smoothstep(0.05, 0.12, albedo.g - albedo.b * 0.75)
+            * smoothstep(0.02, 0.08, lum) * (1.0 - smoothstep(0.55, 0.8, lum)) * (1.0 - metalnessFactor);
+          vec3 viewDir = normalize(vViewPosition);
+          float facing = saturate(dot(normal, viewDir));
+          // Subsurface stand-in: blood-warm light in the terminator and shadow side.
+          vec3 scatter = albedo * vec3(1.0, 0.42, 0.28) * (reflectedLight.indirectDiffuse + reflectedLight.directDiffuse * 0.35);
+          reflectedLight.indirectDiffuse += skin * scatter * 0.55;
+          // Cloth sheen: rough non-metals glow softly at grazing angles.
+          float cloth = smoothstep(0.62, 0.85, roughnessFactor) * (1.0 - metalnessFactor) * (1.0 - skin);
+          reflectedLight.indirectSpecular += cloth * pow(1.0 - facing, 4.0) * (albedo * 0.6 + 0.04) * (reflectedLight.indirectDiffuse * 2.0 + 0.02);
+        }`);
+  };
+  material.customProgramCacheKey = () => SURFACE_SHADER_KEY;
+  material.needsUpdate = true;
+}
+
+function refineWeapon(scene) {
+  scene.traverse((node) => {
+    if (!node.isMesh) return;
+    const geometry = node.geometry;
+    for (const material of [node.material].flat()) {
+      // Anisotropic GGX on meshes without tangents produced NaN pixels that bloom blew
+      // into white squares. Build tangents where possible; otherwise drop anisotropy.
+      if (material.anisotropy > 0) {
+        if (geometry.index && geometry.attributes.uv && geometry.attributes.normal && !geometry.attributes.tangent) {
+          try { geometry.computeTangents(); } catch { /* keep going without tangents */ }
+        }
+        if (!geometry.attributes.tangent) material.anisotropy = 0;
+        material.roughness = Math.max(material.roughness, 0.2);
+        material.needsUpdate = true;
+      }
+      for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) if (material[key]) material[key].anisotropy = 8;
+    }
+  });
+}
+
+/** Rendering-side refinement of a loaded fighter (and its weapon). Idempotent. */
+export function refineCharacterSurface(scene, { weapon } = {}) {
+  if (scene.userData.forgeSurface) return false;
+  scene.userData.forgeSurface = true;
+  const materials = new Set();
+  scene.traverse((node) => {
+    if (!node.isSkinnedMesh) return;
+    for (const material of [node.material].flat()) if (material?.isMeshStandardMaterial) materials.add(material);
+  });
+  for (const material of materials) {
+    padTextures(material);
+    refineMaterial(material);
+  }
+  if (weapon) refineWeapon(weapon);
+  return true;
 }

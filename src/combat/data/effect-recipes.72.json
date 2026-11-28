@@ -1,0 +1,4466 @@
+[
+  {
+    "id": "fx:contact-impact/steel-clash",
+    "name": "steel-clash",
+    "family": "contact-impact",
+    "state": "production-required",
+    "triggerTags": [
+      "contact-impact",
+      "steel-clash"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:contact-impact/pierce-metal",
+    "name": "pierce-metal",
+    "family": "contact-impact",
+    "state": "production-required",
+    "triggerTags": [
+      "contact-impact",
+      "pierce-metal"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:contact-impact/blunt-stone",
+    "name": "blunt-stone",
+    "family": "contact-impact",
+    "state": "production-required",
+    "triggerTags": [
+      "contact-impact",
+      "blunt-stone"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:contact-impact/wood-splinter",
+    "name": "wood-splinter",
+    "family": "contact-impact",
+    "state": "production-required",
+    "triggerTags": [
+      "contact-impact",
+      "wood-splinter"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:contact-impact/flesh-impact",
+    "name": "flesh-impact",
+    "family": "contact-impact",
+    "state": "production-required",
+    "triggerTags": [
+      "contact-impact",
+      "flesh-impact"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:contact-impact/shield-rebound",
+    "name": "shield-rebound",
+    "family": "contact-impact",
+    "state": "production-required",
+    "triggerTags": [
+      "contact-impact",
+      "shield-rebound"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:weapon-trails/blade-sweep",
+    "name": "blade-sweep",
+    "family": "weapon-trails",
+    "state": "production-required",
+    "triggerTags": [
+      "weapon-trails",
+      "blade-sweep"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:weapon-trails/greatblade-arc",
+    "name": "greatblade-arc",
+    "family": "weapon-trails",
+    "state": "production-required",
+    "triggerTags": [
+      "weapon-trails",
+      "greatblade-arc"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:weapon-trails/dagger-streak",
+    "name": "dagger-streak",
+    "family": "weapon-trails",
+    "state": "production-required",
+    "triggerTags": [
+      "weapon-trails",
+      "dagger-streak"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:weapon-trails/polearm-thrust",
+    "name": "polearm-thrust",
+    "family": "weapon-trails",
+    "state": "production-required",
+    "triggerTags": [
+      "weapon-trails",
+      "polearm-thrust"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:weapon-trails/whip-ribbon",
+    "name": "whip-ribbon",
+    "family": "weapon-trails",
+    "state": "production-required",
+    "triggerTags": [
+      "weapon-trails",
+      "whip-ribbon"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:weapon-trails/kinetic-trail",
+    "name": "kinetic-trail",
+    "family": "weapon-trails",
+    "state": "production-required",
+    "triggerTags": [
+      "weapon-trails",
+      "kinetic-trail"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:projectiles/bolt-flight",
+    "name": "bolt-flight",
+    "family": "projectiles",
+    "state": "production-required",
+    "triggerTags": [
+      "projectiles",
+      "bolt-flight"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:projectiles/beam",
+    "name": "beam",
+    "family": "projectiles",
+    "state": "production-required",
+    "triggerTags": [
+      "projectiles",
+      "beam"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:projectiles/missile",
+    "name": "missile",
+    "family": "projectiles",
+    "state": "production-required",
+    "triggerTags": [
+      "projectiles",
+      "missile"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:projectiles/fragment",
+    "name": "fragment",
+    "family": "projectiles",
+    "state": "production-required",
+    "triggerTags": [
+      "projectiles",
+      "fragment"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:projectiles/ricochet",
+    "name": "ricochet",
+    "family": "projectiles",
+    "state": "production-required",
+    "triggerTags": [
+      "projectiles",
+      "ricochet"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:projectiles/ground-penetration",
+    "name": "ground-penetration",
+    "family": "projectiles",
+    "state": "production-required",
+    "triggerTags": [
+      "projectiles",
+      "ground-penetration"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:blocks-counters/parry-perfect",
+    "name": "parry-perfect",
+    "family": "blocks-counters",
+    "state": "production-required",
+    "triggerTags": [
+      "blocks-counters",
+      "parry-perfect"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:blocks-counters/parry-partial",
+    "name": "parry-partial",
+    "family": "blocks-counters",
+    "state": "production-required",
+    "triggerTags": [
+      "blocks-counters",
+      "parry-partial"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:blocks-counters/guard-crush",
+    "name": "guard-crush",
+    "family": "blocks-counters",
+    "state": "production-required",
+    "triggerTags": [
+      "blocks-counters",
+      "guard-crush"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:blocks-counters/shield-ripple",
+    "name": "shield-ripple",
+    "family": "blocks-counters",
+    "state": "production-required",
+    "triggerTags": [
+      "blocks-counters",
+      "shield-ripple"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:blocks-counters/deflection",
+    "name": "deflection",
+    "family": "blocks-counters",
+    "state": "production-required",
+    "triggerTags": [
+      "blocks-counters",
+      "deflection"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:blocks-counters/counter-window",
+    "name": "counter-window",
+    "family": "blocks-counters",
+    "state": "production-required",
+    "triggerTags": [
+      "blocks-counters",
+      "counter-window"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:destruction/stone-fracture",
+    "name": "stone-fracture",
+    "family": "destruction",
+    "state": "production-required",
+    "triggerTags": [
+      "destruction",
+      "stone-fracture"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:destruction/crystal-shatter",
+    "name": "crystal-shatter",
+    "family": "destruction",
+    "state": "production-required",
+    "triggerTags": [
+      "destruction",
+      "crystal-shatter"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:destruction/charred-wood",
+    "name": "charred-wood",
+    "family": "destruction",
+    "state": "production-required",
+    "triggerTags": [
+      "destruction",
+      "charred-wood"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:destruction/armor-break",
+    "name": "armor-break",
+    "family": "destruction",
+    "state": "production-required",
+    "triggerTags": [
+      "destruction",
+      "armor-break"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:destruction/structural-debris",
+    "name": "structural-debris",
+    "family": "destruction",
+    "state": "production-required",
+    "triggerTags": [
+      "destruction",
+      "structural-debris"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:destruction/scorch-decal",
+    "name": "scorch-decal",
+    "family": "destruction",
+    "state": "production-required",
+    "triggerTags": [
+      "destruction",
+      "scorch-decal"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:character-reactions/light-stagger",
+    "name": "light-stagger",
+    "family": "character-reactions",
+    "state": "production-required",
+    "triggerTags": [
+      "character-reactions",
+      "light-stagger"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:character-reactions/heavy-stagger",
+    "name": "heavy-stagger",
+    "family": "character-reactions",
+    "state": "production-required",
+    "triggerTags": [
+      "character-reactions",
+      "heavy-stagger"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:character-reactions/knockback",
+    "name": "knockback",
+    "family": "character-reactions",
+    "state": "production-required",
+    "triggerTags": [
+      "character-reactions",
+      "knockback"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:character-reactions/knockdown",
+    "name": "knockdown",
+    "family": "character-reactions",
+    "state": "production-required",
+    "triggerTags": [
+      "character-reactions",
+      "knockdown"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:character-reactions/air-juggle",
+    "name": "air-juggle",
+    "family": "character-reactions",
+    "state": "production-required",
+    "triggerTags": [
+      "character-reactions",
+      "air-juggle"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:character-reactions/recovery",
+    "name": "recovery",
+    "family": "character-reactions",
+    "state": "production-required",
+    "triggerTags": [
+      "character-reactions",
+      "recovery"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:transformation/stance-start",
+    "name": "stance-start",
+    "family": "transformation",
+    "state": "production-required",
+    "triggerTags": [
+      "transformation",
+      "stance-start"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:transformation/stance-loop",
+    "name": "stance-loop",
+    "family": "transformation",
+    "state": "production-required",
+    "triggerTags": [
+      "transformation",
+      "stance-loop"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:transformation/stance-end",
+    "name": "stance-end",
+    "family": "transformation",
+    "state": "production-required",
+    "triggerTags": [
+      "transformation",
+      "stance-end"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:transformation/armor-materialize",
+    "name": "armor-materialize",
+    "family": "transformation",
+    "state": "production-required",
+    "triggerTags": [
+      "transformation",
+      "armor-materialize"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:transformation/weapon-summon",
+    "name": "weapon-summon",
+    "family": "transformation",
+    "state": "production-required",
+    "triggerTags": [
+      "transformation",
+      "weapon-summon"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:transformation/instability",
+    "name": "instability",
+    "family": "transformation",
+    "state": "production-required",
+    "triggerTags": [
+      "transformation",
+      "instability"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:formations/anchor-spawn",
+    "name": "anchor-spawn",
+    "family": "formations",
+    "state": "production-required",
+    "triggerTags": [
+      "formations",
+      "anchor-spawn"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:formations/conduit",
+    "name": "conduit",
+    "family": "formations",
+    "state": "production-required",
+    "triggerTags": [
+      "formations",
+      "conduit"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:formations/triangle-field",
+    "name": "triangle-field",
+    "family": "formations",
+    "state": "production-required",
+    "triggerTags": [
+      "formations",
+      "triangle-field"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:formations/trigger-cross",
+    "name": "trigger-cross",
+    "family": "formations",
+    "state": "production-required",
+    "triggerTags": [
+      "formations",
+      "trigger-cross"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:formations/overload",
+    "name": "overload",
+    "family": "formations",
+    "state": "production-required",
+    "triggerTags": [
+      "formations",
+      "overload"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:formations/anchor-break",
+    "name": "anchor-break",
+    "family": "formations",
+    "state": "production-required",
+    "triggerTags": [
+      "formations",
+      "anchor-break"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:elemental-reactions/steam-cloud",
+    "name": "steam-cloud",
+    "family": "elemental-reactions",
+    "state": "production-required",
+    "triggerTags": [
+      "elemental-reactions",
+      "steam-cloud"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:elemental-reactions/ice-shatter",
+    "name": "ice-shatter",
+    "family": "elemental-reactions",
+    "state": "production-required",
+    "triggerTags": [
+      "elemental-reactions",
+      "ice-shatter"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:elemental-reactions/conductive-arc",
+    "name": "conductive-arc",
+    "family": "elemental-reactions",
+    "state": "production-required",
+    "triggerTags": [
+      "elemental-reactions",
+      "conductive-arc"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:elemental-reactions/burning-spread",
+    "name": "burning-spread",
+    "family": "elemental-reactions",
+    "state": "production-required",
+    "triggerTags": [
+      "elemental-reactions",
+      "burning-spread"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:elemental-reactions/resonance-fracture",
+    "name": "resonance-fracture",
+    "family": "elemental-reactions",
+    "state": "production-required",
+    "triggerTags": [
+      "elemental-reactions",
+      "resonance-fracture"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:elemental-reactions/orbital-well",
+    "name": "orbital-well",
+    "family": "elemental-reactions",
+    "state": "production-required",
+    "triggerTags": [
+      "elemental-reactions",
+      "orbital-well"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:terrain-contacts/footstep-snow",
+    "name": "footstep-snow",
+    "family": "terrain-contacts",
+    "state": "production-required",
+    "triggerTags": [
+      "terrain-contacts",
+      "footstep-snow"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:terrain-contacts/water-splash",
+    "name": "water-splash",
+    "family": "terrain-contacts",
+    "state": "production-required",
+    "triggerTags": [
+      "terrain-contacts",
+      "water-splash"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:terrain-contacts/dust-impact",
+    "name": "dust-impact",
+    "family": "terrain-contacts",
+    "state": "production-required",
+    "triggerTags": [
+      "terrain-contacts",
+      "dust-impact"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:terrain-contacts/ash-scatter",
+    "name": "ash-scatter",
+    "family": "terrain-contacts",
+    "state": "production-required",
+    "triggerTags": [
+      "terrain-contacts",
+      "ash-scatter"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:terrain-contacts/ice-footprint",
+    "name": "ice-footprint",
+    "family": "terrain-contacts",
+    "state": "production-required",
+    "triggerTags": [
+      "terrain-contacts",
+      "ice-footprint"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:terrain-contacts/mud-imprint",
+    "name": "mud-imprint",
+    "family": "terrain-contacts",
+    "state": "production-required",
+    "triggerTags": [
+      "terrain-contacts",
+      "mud-imprint"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:camera-cinematic/hit-stop",
+    "name": "hit-stop",
+    "family": "camera-cinematic",
+    "state": "production-required",
+    "triggerTags": [
+      "camera-cinematic",
+      "hit-stop"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:camera-cinematic/directional-shake",
+    "name": "directional-shake",
+    "family": "camera-cinematic",
+    "state": "production-required",
+    "triggerTags": [
+      "camera-cinematic",
+      "directional-shake"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:camera-cinematic/telegraph",
+    "name": "telegraph",
+    "family": "camera-cinematic",
+    "state": "production-required",
+    "triggerTags": [
+      "camera-cinematic",
+      "telegraph"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:camera-cinematic/finisher",
+    "name": "finisher",
+    "family": "camera-cinematic",
+    "state": "production-required",
+    "triggerTags": [
+      "camera-cinematic",
+      "finisher"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:camera-cinematic/slow-motion",
+    "name": "slow-motion",
+    "family": "camera-cinematic",
+    "state": "production-required",
+    "triggerTags": [
+      "camera-cinematic",
+      "slow-motion"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:camera-cinematic/focus-shift",
+    "name": "focus-shift",
+    "family": "camera-cinematic",
+    "state": "production-required",
+    "triggerTags": [
+      "camera-cinematic",
+      "focus-shift"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:audio-feedback/blade-contact",
+    "name": "blade-contact",
+    "family": "audio-feedback",
+    "state": "production-required",
+    "triggerTags": [
+      "audio-feedback",
+      "blade-contact"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:audio-feedback/heavy-recoil",
+    "name": "heavy-recoil",
+    "family": "audio-feedback",
+    "state": "production-required",
+    "triggerTags": [
+      "audio-feedback",
+      "heavy-recoil"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:audio-feedback/counter-cue",
+    "name": "counter-cue",
+    "family": "audio-feedback",
+    "state": "production-required",
+    "triggerTags": [
+      "audio-feedback",
+      "counter-cue"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:audio-feedback/elemental-loop",
+    "name": "elemental-loop",
+    "family": "audio-feedback",
+    "state": "production-required",
+    "triggerTags": [
+      "audio-feedback",
+      "elemental-loop"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:audio-feedback/terrain-response",
+    "name": "terrain-response",
+    "family": "audio-feedback",
+    "state": "production-required",
+    "triggerTags": [
+      "audio-feedback",
+      "terrain-response"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  },
+  {
+    "id": "fx:audio-feedback/spatial-impact",
+    "name": "spatial-impact",
+    "family": "audio-feedback",
+    "state": "production-required",
+    "triggerTags": [
+      "audio-feedback",
+      "spatial-impact"
+    ],
+    "layers": {
+      "geometry": "author mesh/ribbon/instanced particles by actual trigger scale",
+      "shader": "physically coherent emissive and opacity budget, no generic dome",
+      "decal": "material-aware; omit where inappropriate",
+      "audio": "named authentic/recorded layers with spatial attenuation",
+      "camera": "limited and accessibility-toggleable"
+    },
+    "phases": [
+      {
+        "name": "anticipation",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "onset",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "impact",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "decay",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      },
+      {
+        "name": "cleanup",
+        "timingSeconds": null,
+        "note": "author shot- and animation-derived values"
+      }
+    ],
+    "performance": {
+      "pooling": true,
+      "maxInstances": "profile and choose per quality tier",
+      "lifecycle": "all GPU/DOM/audio resources disposed"
+    },
+    "integration": {
+      "input": "presentation cue from UCSM or verified host contact; never authoritative damage",
+      "surfaceQuery": "biome material/environment properties when contact-based",
+      "characterSocket": "Character Forge socket provider",
+      "weaponSocket": "Arsenal Forge weapon socket provider"
+    },
+    "acceptance": [
+      "actual synchronized collision footage",
+      "before/after frame breakdown",
+      "fast/balanced/ultra quality screenshots",
+      "no doubled event damage",
+      "repeated soak tests"
+    ]
+  }
+]

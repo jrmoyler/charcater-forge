@@ -1,0 +1,486 @@
+{
+ "times": [
+  0.2,
+  0.5,
+  0.9,
+  1.6,
+  2.6
+ ],
+ "report": [
+  {
+   "uid": "codex/solarlash",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "codex__solarlash-t0.20.png",
+    "codex__solarlash-t0.50.png",
+    "codex__solarlash-t0.90.png",
+    "codex__solarlash-t1.60.png",
+    "codex__solarlash-t2.60.png"
+   ],
+   "seconds": 59
+  },
+  {
+   "uid": "linear/ice",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "linear__ice-t0.20.png",
+    "linear__ice-t0.50.png",
+    "linear__ice-t0.90.png",
+    "linear__ice-t1.60.png",
+    "linear__ice-t2.60.png"
+   ],
+   "seconds": 83
+  },
+  {
+   "uid": "codex/balllightning",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "codex__balllightning-t0.20.png",
+    "codex__balllightning-t0.50.png",
+    "codex__balllightning-t0.90.png",
+    "codex__balllightning-t1.60.png",
+    "codex__balllightning-t2.60.png"
+   ],
+   "seconds": 58
+  },
+  {
+   "uid": "codex/maelstrom",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "codex__maelstrom-t0.20.png",
+    "codex__maelstrom-t0.50.png",
+    "codex__maelstrom-t0.90.png",
+    "codex__maelstrom-t1.60.png",
+    "codex__maelstrom-t2.60.png"
+   ],
+   "seconds": 61
+  },
+  {
+   "uid": "codex/basalt",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "codex__basalt-t0.20.png",
+    "codex__basalt-t0.50.png",
+    "codex__basalt-t0.90.png",
+    "codex__basalt-t1.60.png",
+    "codex__basalt-t2.60.png"
+   ],
+   "seconds": 69
+  },
+  {
+   "uid": "matrix-new/geode",
+   "ok": true,
+   "reason": null,
+   "hits": 0,
+   "types": [
+    "cast-start",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "matrix-new__geode-t0.20.png",
+    "matrix-new__geode-t0.50.png",
+    "matrix-new__geode-t0.90.png",
+    "matrix-new__geode-t1.60.png",
+    "matrix-new__geode-t2.60.png"
+   ],
+   "seconds": 62
+  },
+  {
+   "uid": "codex/zephyr",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "codex__zephyr-t0.20.png",
+    "codex__zephyr-t0.50.png",
+    "codex__zephyr-t0.90.png",
+    "codex__zephyr-t1.60.png",
+    "codex__zephyr-t2.60.png"
+   ],
+   "seconds": 58
+  },
+  {
+   "uid": "collective/sonic",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "collective__sonic-t0.20.png",
+    "collective__sonic-t0.50.png",
+    "collective__sonic-t0.90.png",
+    "collective__sonic-t1.60.png",
+    "collective__sonic-t2.60.png"
+   ],
+   "seconds": 73
+  },
+  {
+   "uid": "casting/reliquary",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "casting__reliquary-t0.20.png",
+    "casting__reliquary-t0.50.png",
+    "casting__reliquary-t0.90.png",
+    "casting__reliquary-t1.60.png",
+    "casting__reliquary-t2.60.png"
+   ],
+   "seconds": 80
+  },
+  {
+   "uid": "linear-extended/venom",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "linear-extended__venom-t0.20.png",
+    "linear-extended__venom-t0.50.png",
+    "linear-extended__venom-t0.90.png",
+    "linear-extended__venom-t1.60.png",
+    "linear-extended__venom-t2.60.png"
+   ],
+   "seconds": 89
+  },
+  {
+   "uid": "linear/beam",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "linear__beam-t0.20.png",
+    "linear__beam-t0.50.png",
+    "linear__beam-t0.90.png",
+    "linear__beam-t1.60.png",
+    "linear__beam-t2.60.png"
+   ],
+   "seconds": 70
+  },
+  {
+   "uid": "codex/seraph",
+   "ok": true,
+   "reason": null,
+   "hits": 0,
+   "types": [
+    "cast-start",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "codex__seraph-t0.20.png",
+    "codex__seraph-t0.50.png",
+    "codex__seraph-t0.90.png",
+    "codex__seraph-t1.60.png",
+    "codex__seraph-t2.60.png"
+   ],
+   "seconds": 52
+  },
+  {
+   "uid": "casting/tome",
+   "ok": true,
+   "reason": null,
+   "hits": 0,
+   "types": [
+    "cast-start",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "casting__tome-t0.20.png",
+    "casting__tome-t0.50.png",
+    "casting__tome-t0.90.png",
+    "casting__tome-t1.60.png",
+    "casting__tome-t2.60.png"
+   ],
+   "seconds": 54
+  },
+  {
+   "uid": "collective/graviton",
+   "ok": true,
+   "reason": null,
+   "hits": 0,
+   "types": [
+    "cast-start",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "collective__graviton-t0.20.png",
+    "collective__graviton-t0.50.png",
+    "collective__graviton-t0.90.png",
+    "collective__graviton-t1.60.png",
+    "collective__graviton-t2.60.png"
+   ],
+   "seconds": 57
+  },
+  {
+   "uid": "codex/nightfall",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "codex__nightfall-t0.20.png",
+    "codex__nightfall-t0.50.png",
+    "codex__nightfall-t0.90.png",
+    "codex__nightfall-t1.60.png",
+    "codex__nightfall-t2.60.png"
+   ],
+   "seconds": 66
+  },
+  {
+   "uid": "handcast/voidslash",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "handcast__voidslash-t0.20.png",
+    "handcast__voidslash-t0.50.png",
+    "handcast__voidslash-t0.90.png",
+    "handcast__voidslash-t1.60.png",
+    "handcast__voidslash-t2.60.png"
+   ],
+   "seconds": 68
+  },
+  {
+   "uid": "collective/crimson",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "collective__crimson-t0.20.png",
+    "collective__crimson-t0.50.png",
+    "collective__crimson-t0.90.png",
+    "collective__crimson-t1.60.png",
+    "collective__crimson-t2.60.png"
+   ],
+   "seconds": 66
+  },
+  {
+   "uid": "codex/glyphs",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "codex__glyphs-t0.20.png",
+    "codex__glyphs-t0.50.png",
+    "codex__glyphs-t0.90.png",
+    "codex__glyphs-t1.60.png",
+    "codex__glyphs-t2.60.png"
+   ],
+   "seconds": 66
+  },
+  {
+   "uid": "codex/prismlie",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "codex__prismlie-t0.20.png",
+    "codex__prismlie-t0.50.png",
+    "codex__prismlie-t0.90.png",
+    "codex__prismlie-t1.60.png",
+    "codex__prismlie-t2.60.png"
+   ],
+   "seconds": 61
+  },
+  {
+   "uid": "atlas/stillpoint",
+   "ok": true,
+   "reason": null,
+   "hits": 0,
+   "types": [
+    "cast-start",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "atlas__stillpoint-t0.20.png",
+    "atlas__stillpoint-t0.50.png",
+    "atlas__stillpoint-t0.90.png",
+    "atlas__stillpoint-t1.60.png",
+    "atlas__stillpoint-t2.60.png"
+   ],
+   "seconds": 64
+  },
+  {
+   "uid": "collective/blink",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "collective__blink-t0.20.png",
+    "collective__blink-t0.50.png",
+    "collective__blink-t0.90.png",
+    "collective__blink-t1.60.png",
+    "collective__blink-t2.60.png"
+   ],
+   "seconds": 61
+  },
+  {
+   "uid": "handcast/drone",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "handcast__drone-t0.20.png",
+    "handcast__drone-t0.50.png",
+    "handcast__drone-t0.90.png",
+    "handcast__drone-t1.60.png",
+    "handcast__drone-t2.60.png"
+   ],
+   "seconds": 59
+  },
+  {
+   "uid": "codex/impulse",
+   "ok": true,
+   "reason": null,
+   "hits": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "codex__impulse-t0.20.png",
+    "codex__impulse-t0.50.png",
+    "codex__impulse-t0.90.png",
+    "codex__impulse-t1.60.png",
+    "codex__impulse-t2.60.png"
+   ],
+   "seconds": 63
+  },
+  {
+   "uid": "linear-ext/fire",
+   "ok": true,
+   "reason": null,
+   "hits": 0,
+   "types": [
+    "cast-start",
+    "status"
+   ],
+   "diagnostics": [],
+   "shots": [
+    "linear-ext__fire-t0.20.png",
+    "linear-ext__fire-t0.50.png",
+    "linear-ext__fire-t0.90.png",
+    "linear-ext__fire-t1.60.png",
+    "linear-ext__fire-t2.60.png"
+   ],
+   "seconds": 56
+  }
+ ],
+ "errors": [],
+ "note": "Browser run (vite preview, SwiftShader, 760x560). Frames are the viewport at t+T after the cast was issued; the release frame follows the archetype anticipation. hits counts UCSM-committed hits up to the last frame (t+2.6 s): slower zone casts (geode, seraph, tome, graviton, stillpoint) land after that window; the 9 s headless run (headless-run.json) records their hits. Software rendering proves neither frame rate nor GPU-specific shader behaviour."
+}
