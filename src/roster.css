@@ -33,3 +33,4 @@
   .review-heading{display:block}.review-heading>p{text-align:left}
   #turntable{height:clamp(295px,52svh,480px)}
 }
+.review-controls .checkbox[hidden]{display:none}

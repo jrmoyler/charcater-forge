@@ -32,8 +32,9 @@ export function bladeContact(previous, current, target) {
   // Four subdivisions cover between-tick weapon motion. Each intermediate edge is tested
   // against the standing torso capsule, including a vertical rejection step.
   const height = (target.height ?? 1.8) / 1.8;
-  const hips = 0.45 * height;
-  const shoulders = 1.65 * height;
+  const elevation = target.traversal?.y ?? target.y ?? 0;
+  const hips = elevation + 0.45 * height;
+  const shoulders = elevation + 1.65 * height;
   for (let index = 0; index <= 4; index++) {
     const t = index / 4;
     const base = previous.base.map((value, axis) => value + (current.base[axis] - value) * t);

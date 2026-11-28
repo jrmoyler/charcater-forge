@@ -28,6 +28,7 @@
       <div class="review-controls tools">
         <label>View<select id="angle"><option value="quarter">Three-quarter</option><option value="front">Front</option><option value="side">Side</option><option value="rear">Rear</option></select></label>
         <label>Animation<select id="clip" disabled></select></label>
+        <label id="finish-control" class="checkbox" hidden><input id="source-finish" type="checkbox"> Source GLB</label>
         <label class="checkbox"><input id="rotate" type="checkbox"> Turntable</label>
         <button type="button" id="capture" disabled>Capture four views</button>
       </div>
@@ -49,7 +50,7 @@
   </section>
   <section class="review-signoff">
     <h2>Visual verdict</h2>
-    <p>Review silhouette, materials, deformation and contact against the exact asset revision. Export a verdict with the GLB checksum to retain it alongside the evidence.</p>
+    <p>Review silhouette, materials, deformation and contact against the exact asset revision. Export a verdict with the source GLB checksum and the selected finish to retain it alongside the evidence.</p>
     <form id="review-form">
       <label>Reviewer<input id="reviewer" required maxlength="100" autocomplete="name"></label>
       <label>Verdict<select id="verdict" required><option value="">Select verdict</option><option value="revise">Revision required</option><option value="approved">Approved</option></select></label>
