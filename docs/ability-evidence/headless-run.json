@@ -1,0 +1,5082 @@
+{
+ "source": "jrmoyler/Ability-Matrix@6c0f22f",
+ "castables": 279,
+ "ran": 279,
+ "committedHit": 271,
+ "buffStatus": 3,
+ "conditional": [
+  {
+   "uid": "atlas/sanctuary",
+   "reason": "support zone: heals allies, deals no damage"
+  },
+  {
+   "uid": "matrix-expansion/thunderhead-parasite",
+   "reason": "shocks only when the attached target attacks"
+  },
+  {
+   "uid": "matrix-expansion/predatory-canopy",
+   "reason": "lashes the first target that enters its roots"
+  },
+  {
+   "uid": "matrix-expansion/nightshade-inheritance",
+   "reason": "strikes on the marked enemy's defeat"
+  },
+  {
+   "uid": "matrix-expansion/pulse-covenant",
+   "reason": "needs two different casts landed on its beat"
+  }
+ ],
+ "offsetAim": [
+  {
+   "uid": "casting/dragon",
+   "aim": [
+    2.2,
+    0
+   ]
+  },
+  {
+   "uid": "atlas/echoes",
+   "aim": [
+    2.2,
+    0
+   ]
+  },
+  {
+   "uid": "codex/darkwell",
+   "aim": [
+    1.2,
+    0
+   ]
+  },
+  {
+   "uid": "codex/pendulum",
+   "aim": [
+    1.2,
+    0
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "uid": "linear/ice",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear/thunder",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear/meteor",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear/beam",
+   "archetype": "beam-hold",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear/snare",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear/glacier",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-ext/pyre",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-ext/kraken",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-ext/electrical",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-ext/earth",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-ext/portal",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-ext/aether",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-ext/firePortal",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-ext/boost",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 0,
+   "perTarget": {},
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "status"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-ext/magic",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 0,
+   "perTarget": {},
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "status"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-ext/fire",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 0,
+   "perTarget": {},
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "status"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-extended/ward",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-extended/acid",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-extended/growth",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-extended/cyber",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-extended/venom",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-extended/quake",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-extended/ink",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-extended/astral",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-extended/cascade",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "linear-extended/rend",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "handcast/flux",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "handcast/voidslash",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "handcast/glacial",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "handcast/shard",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "handcast/frost",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "handcast/toxic",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "handcast/phoenix",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "handcast/monowheel",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 12,
+   "perTarget": {
+    "rime": 12
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "handcast/drone",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 10,
+   "perTarget": {
+    "rime": 10
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "casting/shark",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "casting/chains",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "casting/dragon",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": [
+    2.2,
+    0
+   ],
+   "conditional": null
+  },
+  {
+   "uid": "casting/gyro",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "casting/amethyst",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "casting/tome",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "casting/reliquary",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "casting/lance",
+   "archetype": "beam-hold",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "casting/wolf",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "collective/tempest",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "collective/dune",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "collective/prism",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "collective/chain",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "collective/graviton",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "collective/blink",
+   "archetype": "dash-strike",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "collective/sonic",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "collective/crimson",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "collective/swarm",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "collective/aegis",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "collective/spore",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "collective/chrono",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-new/gale",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-new/emberveil",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-new/umbra",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-new/geode",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-new/aetherblade",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-new/mirage",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-new/bloodroot",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-new/ionstorm",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-new/obsidianwall",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-new/starfall",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-new/voidstep",
+   "archetype": "dash-strike",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-new/crystallineheart",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "atlas/relay",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "atlas/recall",
+   "archetype": "dash-strike",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "atlas/parallax",
+   "archetype": "dash-strike",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "atlas/sanctuary",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 0,
+   "perTarget": {},
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": "support zone: heals allies, deals no damage"
+  },
+  {
+   "uid": "atlas/polarity",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "atlas/echoes",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": [
+    2.2,
+    0
+   ],
+   "conditional": null
+  },
+  {
+   "uid": "atlas/chakram",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "atlas/reversal",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "atlas/stillpoint",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "atlas/refractor",
+   "archetype": "beam-hold",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/solarlash",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/permafrost",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/avalanche",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/maelstrom",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/riptide",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/zephyr",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/downburst",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/pollen",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/seedstorm",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/plague",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/miasma",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/nebula",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/nightfall",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/wraiths",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/sanguine",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/glyphs",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/hourglass",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/basalt",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/seraph",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/balllightning",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/railgun",
+   "archetype": "beam-hold",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/orbital",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/hoarfrost",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/rimehalo",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/whiteout",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/calving",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/fulgur",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/brine",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/glasstide",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/undertow",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/pearltempest",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/faultchoir",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/quartzspire",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/sirennote",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/vortexbell",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/shearwall",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/dustmarch",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/harmonic",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/briar",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/mycelium",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/thornvolley",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/bloomcrown",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/acidchoir",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/bilelance",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/sporecoffin",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/noxioushalo",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/vitriol",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/haloguillotine",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/reliquarydawn",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/horizon",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/pulsar",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/darkwell",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": [
+    1.2,
+    0
+   ],
+   "conditional": null
+  },
+  {
+   "uid": "codex/cometharpoon",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/orbitlock",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/umbral",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/voidbloom",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/shadepuppet",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/eclipseneedle",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/hemorrhage",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/clotarmor",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/arterial",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/baptism",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/heartstake",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/veinlattice",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/sigilgate",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/prismlie",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/runemeteor",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/mindlattice",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/secondself",
+   "archetype": "dash-strike",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/rewindsnare",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/pendulum",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": [
+    1.2,
+    0
+   ],
+   "conditional": null
+  },
+  {
+   "uid": "codex/stasisbell",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/scarp",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/sinter",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/loess",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/keystone",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/prismfault",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/geodecage",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/shardchoir",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/lensewell",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/facetvolley",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/needleglass",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/katabatic",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/rotor",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/venturi",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/crosscut",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/subtone",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/clangor",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/overtone",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/whisperwell",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/cadence",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/glissando",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/caustic",
+   "archetype": "beam-hold",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/aureole",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/photonwell",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/filament",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/noonblade",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/latticeflare",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/censers",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/reliclash",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/vowcage",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/hymnwell",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/redshift",
+   "archetype": "beam-hold",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/magnetar",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/zodiac",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/quarkspire",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/slingwell",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/tidebar",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/perigee",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/masslance",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/shearorbit",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/plumbswing",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/penumbra",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/duskspire",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/mournhalo",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/nullwell",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/eventcage",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/absence",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/hollowvolley",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/riftpendulum",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/quietus",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/unspire",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/bindrune",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/leywhip",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/manawell",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/sigilvolley",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/doppel",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/falsefloor",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/mirrorhalo",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/feintcage",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/glamour",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/afterimage",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/latebolt",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/chronowell",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/tickcage",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/vectorlance",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/slingvolley",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/shearstep",
+   "archetype": "dash-strike",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/orbitpendulum",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/kinethalo",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/presscage",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/surgewell",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/servopylon",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/raster",
+   "archetype": "beam-hold",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/gimbal",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/hardpoint",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/impulse",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/tensor",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/vectorhalo",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/shearforce",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/moment",
+   "archetype": "whip-lash",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "codex/presslance",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/ashen-doppelganger",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/absolute-zero-thread",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/fulminant-relay",
+   "archetype": "throw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/thunderhead-parasite",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 0,
+   "perTarget": {},
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": "shocks only when the attached target attacks"
+  },
+  {
+   "uid": "matrix-expansion/tidal-memory",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/faultwake-bastion",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/prism-choir",
+   "archetype": "palm-thrust",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/pressure-inversion",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/overtone-spiral",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/predatory-canopy",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 0,
+   "perTarget": {},
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": "lashes the first target that enters its roots"
+  },
+  {
+   "uid": "matrix-expansion/celestial-cartography",
+   "archetype": "skyward-call",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/toxin-evolution",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 3,
+   "perTarget": {
+    "rime": 3
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/nightshade-inheritance",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 0,
+   "perTarget": {},
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "status",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": "strikes on the marked enemy's defeat"
+  },
+  {
+   "uid": "matrix-expansion/heliostat-verdict",
+   "archetype": "beam-hold",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/vigil-of-embers",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 4,
+   "perTarget": {
+    "rime": 4
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/mass-weft",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 4,
+   "perTarget": {
+    "rime": 4
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/hollow-meridian",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/pulse-covenant",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 0,
+   "perTarget": {},
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": "needs two different casts landed on its beat"
+  },
+  {
+   "uid": "matrix-expansion/spellwrights-gambit",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/mirage-procession",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/borrowed-tomorrow",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/momentum-ledger",
+   "archetype": "dash-strike",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/adaptive-fabricator",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 6,
+   "perTarget": {
+    "rime": 6
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/vector-breakwater",
+   "archetype": "ground-sweep",
+   "ok": true,
+   "error": null,
+   "hits": 3,
+   "perTarget": {
+    "rime": 3
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/combustion-debt",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "status",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/winters-borrowed-breath",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 2,
+   "perTarget": {
+    "rime": 2
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/synaptic-override",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "status",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/hydraulic-marionette",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 2,
+   "perTarget": {
+    "rime": 2
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit",
+    "status",
+    "spawn"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/strata-exchange",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/refraction-tribunal",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/skyhook-draft",
+   "archetype": "dash-strike",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "status",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/resonance-theft",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "status",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/symbiotic-exchange",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 4,
+   "perTarget": {
+    "rime": 4
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "status",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/venom-mimicry",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "status",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/photon-doppel",
+   "archetype": "summon-kneel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "status",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/martyrs-accord",
+   "archetype": "self-charge",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/vacuum-genesis",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 2,
+   "perTarget": {
+    "rime": 2
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "status",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/equivalence-engine",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/umbra-exchange",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/existence-tax",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "status",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/hematite-arsenal",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 12,
+   "perTarget": {
+    "rime": 12
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/countermand-sigil",
+   "archetype": "sigil-draw",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/false-victory",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "status",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/temporal-mortgage",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit",
+    "status"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/impact-dividend",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/trajectory-hijack",
+   "archetype": "dash-strike",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/signal-jack",
+   "archetype": "two-hand-channel",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "status",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/cinder-crown",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 2,
+   "perTarget": {
+    "rime": 2
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "hit",
+    "terrain-impact"
+   ],
+   "aim": null,
+   "conditional": null
+  },
+  {
+   "uid": "matrix-expansion/glacier-bell",
+   "archetype": "overhead-slam",
+   "ok": true,
+   "error": null,
+   "hits": 1,
+   "perTarget": {
+    "rime": 1
+   },
+   "starts": 1,
+   "types": [
+    "cast-start",
+    "terrain-impact",
+    "hit"
+   ],
+   "aim": null,
+   "conditional": null
+  }
+ ]
+}

@@ -292,6 +292,16 @@ async function boot() {
     finishRound() { begin(); },
   }) : null;
   if (benchmark) renderer.info.autoReset = false;
+  // [ability-matrix] Ability Matrix castables (lazy: engines load on first cast or Codex open).
+  let abilityMatrix = null;
+  if (!benchmark) {
+    import('./abilities/index.js').then(({ installAbilityMatrix }) => {
+      abilityMatrix = installAbilityMatrix({
+        renderer, scene, camera, container: byId('viewport'), reduced,
+        getDuel: () => duel, getView: (id) => views.get(id), isActive: () => active,
+      });
+    }).catch((error) => console.error('[ability-matrix]', error));
+  }
 
   function makeRound(options = {}) {
     duel = new Duel({
@@ -496,6 +506,7 @@ async function boot() {
       const other = duel.actors.find(({ id }) => id !== actor.id);
       if (other && view.setLookTarget) view.setLookTarget(lookPoints.get(actor.id).set(other.x, (other.traversal?.y ?? 0) + 1.45, other.z));
       view.animate(state, dt);
+      abilityMatrix?.afterAnimate(actor.id, view, dt); // [ability-matrix]
       const blob = contacts.get(actor.id);
       const groundY = groundHeightAt(state.x, state.z);
       blob.position.set(state.x, groundY + 0.02, state.z);
@@ -593,6 +604,7 @@ async function boot() {
     updateUI();
     if (benchmark) renderer.info.reset();
     for (const view of views.values()) view.arsenal?.updateLOD(camera.position); // [arsenal]
+    abilityMatrix?.frame(dt, frameDt); // [ability-matrix]
     rendering.render(frameDt);
     benchmark?.frame(now, duel);
   });

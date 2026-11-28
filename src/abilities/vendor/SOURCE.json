@@ -1,0 +1,22 @@
+{
+  "format": "forge-vendor-source@1",
+  "repo": "jrmoyler/Ability-Matrix",
+  "commit": "6c0f22f480033aef5cc6077a73e44bf02c36e2a6",
+  "license": "MIT — see sandbox/LICENSE (packs/sandbox/LICENSE upstream); upstream source packs and model provenance in SOURCES.txt",
+  "trees": {
+    "sandbox/src": {
+      "upstream": "packs/sandbox/src",
+      "excluded": ["archive", "dev"],
+      "note": "Byte-for-byte copy. archive/ holds the 7 archived (unreachable) effects; dev/ is the expansion authoring harness. Neither is reachable from the hosted castables.",
+      "files": 1571,
+      "digest": "11d72997b66cea38e584463e88ce33dd54ab3596575ba1c77d4613d2a42a203a"
+    }
+  },
+  "files": {
+    "presets/catalog.json": { "upstream": "presets/catalog.json", "sha256": "8bceabe20d36cf4c51a108582db3d23b35e63c876d8f4ddec9975c34863cc175" },
+    "presets/library.json": { "upstream": "presets/library.json", "sha256": "966140db1c676a6584f635c3c7be8c0bfd0d8c64f68499c4fd71d7739bd4bfc2" },
+    "presets/expansion/catalog.json": { "upstream": "presets/expansion/catalog.json", "sha256": "ce0111f0c7c68fbfc5b0604edc23d90c349fafeb34e347ffa13e590bb569f298" },
+    "sandbox/LICENSE": { "upstream": "packs/sandbox/LICENSE", "sha256": "de0205a4245c21d41c5ef20dc9262b1c85e4e97096c2f62272677472b4ca5233" }
+  },
+  "digestAlgorithm": "sha256 over sorted lines '<relative path>\\0<sha256 of file>\\n' (scripts/vendor-digest.mjs)"
+}
