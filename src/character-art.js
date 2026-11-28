@@ -107,7 +107,7 @@ function heightField(kind, size) {
         h = 0.6 * valueNoise(u * 24, v * 24, 24, 5) + 0.3 * valueNoise(u * 64, v * 64, 64, 9)
           + 0.25 * Math.abs(valueNoise(u * 12, v * 12, 12, 13) - 0.5);
       } else if (kind === 'weave') {
-        const threads = 48;
+        const threads = 96;
         const a = Math.sin(u * threads * Math.PI * 2), b = Math.sin(v * threads * Math.PI * 2);
         const over = (Math.floor(u * threads) + Math.floor(v * threads)) % 2 ? a : b;
         h = 0.5 + 0.35 * Math.abs(over) + 0.15 * valueNoise(u * 96, v * 96, 96, 17);
@@ -148,14 +148,14 @@ function armorMaterials([plate, edge, binding, fabric, inlay]) {
     name, color, vertexColors: true, envMapIntensity: 1.1,
     normalMap: detailNormalMap(kind), normalScale: new Vector2(0.45, 0.45), ...extras,
   });
-  const sheenTint = new Color(fabric).lerp(new Color(0xffffff), 0.35);
+  const sheenTint = new Color(fabric).lerp(new Color(0xffffff), 0.12);
   return {
     // Fired, lacquered lamellae: a dielectric base under a thin clear coat.
     plate: coat('Forge · Finished plates', plate, 'glaze', { roughness: 0.5, metalness: 0.08, clearcoat: 0.45, clearcoatRoughness: 0.32 }),
     // Fittings are real metal: colour lives in the specular, roughness carries the hammering.
     edge: coat('Forge · Burnished fittings', edge, 'hammered', { roughness: 0.34, metalness: 0.86, normalScale: new Vector2(0.6, 0.6) }),
     binding: coat('Forge · Dark binding', binding, 'leather', { roughness: 0.66, metalness: 0, sheen: 0.25, sheenRoughness: 0.6, sheenColor: new Color(binding).lerp(new Color(0xffffff), 0.2) }),
-    fabric: coat('Forge · Woven cloth', fabric, 'weave', { roughness: 0.88, metalness: 0, sheen: 0.85, sheenRoughness: 0.72, sheenColor: sheenTint, side: DoubleSide, normalScale: new Vector2(0.7, 0.7) }),
+    fabric: coat('Forge · Woven cloth', fabric, 'weave', { roughness: 0.86, metalness: 0, sheen: 0.55, sheenRoughness: 0.75, sheenColor: sheenTint, side: DoubleSide, normalScale: new Vector2(0.28, 0.28) }),
     inlay: coat('Forge · Sealed inlay', inlay, 'glaze', { roughness: 0.24, metalness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.12, emissive: inlay, emissiveIntensity: 0.16 }),
   };
 }
@@ -862,7 +862,7 @@ function refineWeapon(scene) {
           try { geometry.computeTangents(); } catch { /* keep going without tangents */ }
         }
         if (!geometry.attributes.tangent) material.anisotropy = 0;
-        material.roughness = Math.max(material.roughness, 0.16);
+        material.roughness = Math.max(material.roughness, 0.2);
         material.needsUpdate = true;
       }
       for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) if (material[key]) material[key].anisotropy = 8;

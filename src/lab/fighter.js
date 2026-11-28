@@ -541,7 +541,7 @@ export function mountFighter(body, weapon, definition = {}) {
     view.moving = damp(view.moving, movingTarget, movingTarget > view.moving ? 12 : 7, dt);
     if (plan.cadence > 0) view.phase = (view.phase + plan.cadence * dt) % 1;
     view.idleTime += dt;
-    for (const key of Object.keys(gaitWeights)) gaitWeights[key] = damp(gaitWeights[key], plan.weights[key] ?? 0, 9, dt);
+    for (const key in gaitWeights) gaitWeights[key] = damp(gaitWeights[key], plan.weights[key] ?? 0, 9, dt);
 
     const reentered = state.action !== view.action || (state.age ?? 0) < view.age;
     if (motion && motion === view.mode && reentered) view.slot ^= 1;
@@ -601,11 +601,11 @@ export function mountFighter(body, weapon, definition = {}) {
 
     const idleWeight = 1 - view.moving;
     let gaitTotal = 0;
-    for (const key of Object.keys(gaitWeights)) gaitTotal += gaitWeights[key];
+    for (const key in gaitWeights) gaitTotal += gaitWeights[key];
     const gaitScale = gaitTotal > 1e-4 ? view.moving / gaitTotal : 0;
     loco.idle.action.time = view.idleTime % loco.idle.duration;
     loco.idle.action.setEffectiveWeight(idleWeight * locoShare * (1 - authority) + (gaitTotal <= 1e-4 ? view.moving * locoShare * (1 - authority) : 0));
-    for (const key of Object.keys(gaitWeights)) {
+    for (const key in gaitWeights) {
       const entry = loco[key];
       const fast = key === 'run' || key === 'sprint';
       entry.action.time = gaitTime(gaits[key], view.phase, fast && plan.reversed) * entry.duration;
@@ -727,15 +727,20 @@ export function mountFighter(body, weapon, definition = {}) {
   }
 
   const footWorld = new Vector3(), rootWorld = new Vector3(), knee = new Vector3();
+  const travelDir = { x: 0, z: 0 }, meanWorld = { x: 0, z: 0 }, stanceAxis = { x: 0, z: 0 }, warped = { x: 0, z: 0 };
   function solveFeet(state, dt, traversal, motion, presentation, speed) {
     const airborne = traversal && (traversal.phase === 'vault' || traversal.grounded === false);
     const ikWeight = ragdoll.active ? 0 : airborne ? 0 : motion === 'skid' ? 0.5 : 1;
     root.getWorldPosition(rootWorld);
     const rootY = rootWorld.y;
     // Stride warping geometry in world space.
-    const travel = speed > 0.05 ? { x: view.vx / Math.hypot(view.vx, view.vz), z: view.vz / Math.hypot(view.vx, view.vz) } : { x: 0, z: 0 };
+    const planar = Math.hypot(view.vx, view.vz);
+    travelDir.x = speed > 0.05 ? -view.vx / planar : 0;
+    travelDir.z = speed > 0.05 ? -view.vz / planar : 0;
     const yaw = view.yaw;
-    const gaitWeightSum = Object.values(gaitWeights).reduce((a, b) => a + b, 0) || 1;
+    let gaitWeightSum = 0;
+    for (const key in gaitWeights) gaitWeightSum += gaitWeights[key];
+    gaitWeightSum ||= 1;
     for (const leg of legs) {
       // Plant and warp the toe (the ball of the foot carries the stance through heel-off);
       // the ankle goal follows the toe by the clip's own ankle-to-toe offset.
@@ -743,7 +748,8 @@ export function mountFighter(body, weapon, definition = {}) {
       leg.foot.getWorldPosition(leg.ankle);
       leg.free.copy(footWorld);
       let mx = 0, mz = 0, axX = 0, axZ = 0, plant = 0;
-      for (const [key, weight] of Object.entries(gaitWeights)) {
+      for (const key in gaitWeights) {
+        const weight = gaitWeights[key];
         if (weight < 1e-3) continue;
         const gait = gaits[key];
         const share = weight / gaitWeightSum;
@@ -755,14 +761,16 @@ export function mountFighter(body, weapon, definition = {}) {
       }
       const lowerYaw = yaw - warpSpring.value * presentation;
       const s = Math.sin(lowerYaw), c = Math.cos(lowerYaw);
-      const meanWorld = { x: rootWorld.x + mx * c + mz * s, z: rootWorld.z - mx * s + mz * c };
+      meanWorld.x = rootWorld.x + mx * c + mz * s;
+      meanWorld.z = rootWorld.z - mx * s + mz * c;
       const axisLen = Math.hypot(axX, axZ) || 1;
-      const axis = { x: (axX * c + axZ * s) / axisLen, z: (-axX * s + axZ * c) / axisLen };
+      stanceAxis.x = -(axX * c + axZ * s) / axisLen;
+      stanceAxis.z = -(-axX * s + axZ * c) / axisLen;
       const stepWeight = view.moving * view.locoShare * ikWeight;
       if (stepWeight > 1e-3 && speed > 0.05) {
         // Stance moves back at the clip's speed along the clip axis; redirect it along the
         // actual travel and scale it to ground speed.
-        const offset = warpStride({ x: footWorld.x, z: footWorld.z }, meanWorld, { x: -axis.x, z: -axis.z }, { x: -travel.x, z: -travel.z }, plan.strideScale);
+        const offset = warpStride(footWorld, meanWorld, stanceAxis, travelDir, plan.strideScale, warped);
         leg.free.x = MathUtils.lerp(footWorld.x, offset.x, stepWeight);
         leg.free.z = MathUtils.lerp(footWorld.z, offset.z, stepWeight);
       }

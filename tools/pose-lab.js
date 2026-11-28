@@ -52,6 +52,9 @@ const toward = (a, b, speed = 1) => {
 // Scripts return the player's input for one 30 Hz tick.
 const scripts = {
   idle: () => ({ x: 0, z: 0 }),
+  portrait: () => ({ x: 0, z: 0 }),
+  back: () => ({ x: 0, z: 0 }),
+  'portrait-rival': () => ({ x: 0, z: 0 }),
   run: (t) => ({ x: t < 70 ? 1 : 0, z: 0 }),
   strafe: (t) => ({ x: 0, z: t < 70 ? 1 : 0 }),
   turn: (t) => ({ x: t < 28 ? 1 : t < 56 ? -1 : 0, z: 0 }),
@@ -122,6 +125,11 @@ function place() {
     focus = new T.Vector3(mid.x, 0.95, mid.z);
     eye = new T.Vector3(mid.x + 1.2, 1.55, mid.z + 4.6);
     if (name === 'hit') { focus.set(r.x, 1.05, r.z); eye.set(r.x - 1.3, 1.45, r.z + 2.9); }
+  } else if (name === 'portrait' || name === 'back' || name === 'portrait-rival') {
+    const who = name === 'portrait-rival' ? r : p;
+    const side = name === 'portrait-rival' ? -1 : 1;
+    focus = new T.Vector3(who.x, 1.28, who.z);
+    eye = name === 'back' ? new T.Vector3(who.x - 1.05, 1.55, who.z - 0.95) : new T.Vector3(who.x + side * 1.15, 1.5, who.z + 0.95);
   } else if (name === 'idle') {
     focus = new T.Vector3(p.x, 0.95, p.z);
     eye = new T.Vector3(p.x + 1.9, 1.45, p.z + 2.6);

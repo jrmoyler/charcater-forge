@@ -357,7 +357,7 @@ export function createStageRendering(renderer, scene, camera, { low = false } = 
   // Guard the HDR buffer before bloom: one non-finite or extreme texel (a grazing
   // highlight on a polished edge) otherwise blooms into a hard white square.
   const sanitize = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, ceiling: { value: 24 } },
+    uniforms: { tDiffuse: { value: null }, ceiling: { value: 12 } },
     vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform sampler2D tDiffuse; uniform float ceiling; varying vec2 vUv;
       void main(){

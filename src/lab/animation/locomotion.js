@@ -200,9 +200,11 @@ export function planLocomotion(localVelocity, gaits, { sprint = 0, maxWarp = 1.0
  * the stance foot moves backwards at exactly ground speed along the travel direction.
  * offset/mean/axis/travel are {x, z} in world space; returns a new {x, z}.
  */
-export function warpStride(offset, mean, clipAxis, travel, scale) {
+export function warpStride(offset, mean, clipAxis, travel, scale, out = { x: 0, z: 0 }) {
   const dx = offset.x - mean.x, dz = offset.z - mean.z;
   const along = dx * clipAxis.x + dz * clipAxis.z;
   const px = dx - along * clipAxis.x, pz = dz - along * clipAxis.z;
-  return { x: mean.x + px + along * scale * travel.x, z: mean.z + pz + along * scale * travel.z };
+  out.x = mean.x + px + along * scale * travel.x;
+  out.z = mean.z + pz + along * scale * travel.z;
+  return out;
 }
