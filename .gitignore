@@ -3,3 +3,5 @@ dist/
 .vercel/
 public/models/*.glb
 public/models/*.part
+public/arsenal/
+.scratch/

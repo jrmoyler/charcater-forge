@@ -33,5 +33,31 @@
       "path": "public/assets/weapons/swords/greatsword.glb",
       "sha256": "9bb21a646d60880e5ae79efe708e72adcb9ca44d42a97b1fd9b93a8682a3c59e"
     }
+  ],
+  "packs": [
+    {
+      "id": "pack:arsenal-forge",
+      "repo": "jrmoyler/Aresenal-Forge",
+      "commit": "651e3802d7f3c8004c0efefece3d25d80ef1ff9b",
+      "artworkRevision": "forge-high-detail-2026-10",
+      "root": "public/",
+      "destination": "arsenal/",
+      "manifest": {
+        "path": "assets/manifest.json",
+        "sha256": "f0c3c91f225ad1fa9c2b93e4d216e969f3b31bc0eab1215a01b227351491b51e",
+        "bytes": 1585536
+      },
+      "checksums": {
+        "path": "docs/SHA256SUMS.txt",
+        "sha256": "1d503f70629036b447b3225c19cdd7fa81c0cdeefd99c414076e89aadee7760d"
+      },
+      "expect": {
+        "glb": 745,
+        "png": 300,
+        "webp": 595,
+        "json": 1
+      },
+      "note": "Every file listed in the pinned SHA256SUMS.txt (relative to public/) is staged under public/arsenal/ and verified. The katana and greatsword entries above are the same bytes and remain for the default fighters."
+    }
   ]
 }
