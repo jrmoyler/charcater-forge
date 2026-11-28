@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { Euler, Vector3 } from 'three';
 import source from '../src/abilities/vendor/SOURCE.json' with { type: 'json' };
 import library from '../src/abilities/vendor/presets/library.json' with { type: 'json' };
@@ -145,8 +146,8 @@ test('headless: every castable resolves, performs its archetype, fires from the 
     if (entry.kind === 'buff') assert.ok(commits.some((c) => c.type === 'status' && c.targetIds.includes('kiln')), `${entry.uid} status`);
     else if (!CONDITIONAL[entry.uid]) assert.ok(r.hits >= 1, `${entry.uid} committed no hit on the rival`);
   }
-  // The evidence: what ran, and what it committed.
-  const dir = new URL('docs/ability-evidence/', root);
+  // The evidence: what ran, and what it committed (refresh with WRITE_ABILITY_EVIDENCE=1).
+  const dir = process.env.WRITE_ABILITY_EVIDENCE ? new URL('docs/ability-evidence/', root) : new URL(`file://${tmpdir()}/forge-ability-evidence/`);
   mkdirSync(dir, { recursive: true });
   const summary = {
     source: 'jrmoyler/Ability-Matrix@6c0f22f', castables: rows.length,

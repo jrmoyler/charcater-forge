@@ -138,6 +138,15 @@ export async function makeHarness() {
  * Returns what UCSM committed for that cast.
  */
 export async function runCast(harness, uid, { seconds = 9, offset = null } = {}) {
+  // Casts scatter with Math.random; seed it per uid and aim so every run is reproducible.
+  let seed = [...`${uid}:${offset}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0, 2166136261);
+  Math.random = () => {
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   const duel = harness.newDuel();
   harness.host.clear();
   harness.host.cooldowns.clear();
