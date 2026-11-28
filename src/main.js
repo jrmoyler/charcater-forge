@@ -49,6 +49,20 @@ for (const [index, id] of ['player-model', 'rival-model'].entries()) {
   select.value = selected[index].model;
 }
 for (const fighter of selected) byId(`${fighter.id}-name`).textContent = fighter.title;
+// [arsenal] Keep Arsenal loadouts across matchup reloads and open the Armory on demand.
+const loadoutKeys = ['pw', 'pa', 'pat', 'pm', 'rw', 'ra', 'rat', 'rm'];
+for (const name of loadoutKeys.filter((key) => query.get(key))) {
+  const field = Object.assign(document.createElement('input'), { type: 'hidden', name, value: query.get(name) });
+  byId('matchup').append(field);
+}
+let armory;
+byId('armory-open').addEventListener('click', async () => {
+  armory ??= (await import('./arsenal/armory.js')).openArmory({
+    form: byId('matchup'), selects: { p: byId('player-model'), r: byId('rival-model') },
+    sideNames: { p: selected[0].title, r: selected[1].title },
+  });
+  armory.show('p');
+});
 const touch = document.querySelector('.touch');
 const gate = byId('gate');
 const start = byId('start');
@@ -242,8 +256,24 @@ async function boot() {
   const contacts = new Map();
   const fx = createFX(scene, low);
   const views = new Map();
-  await Promise.all(selected.map(async (fighter) => {
-    const view = await loadFighter(fighter);
+  // [arsenal] Arsenal loadouts load after first paint; any failure keeps the lab weapon and says so.
+  const arsenal = await Promise.all([import('./arsenal/mount.mjs'), import('./arsenal/registry.mjs')]).catch((error) => {
+    console.warn('[arsenal] registry unavailable', error);
+    return null;
+  });
+  async function loadArmed(fighter, index) {
+    const loadout = arsenal?.[1].loadoutFromQuery(query, index === 0 ? 'p' : 'r');
+    if (!arsenal) return loadFighter(fighter);
+    try {
+      return await arsenal[0].loadArmedFighter(fighter, loadout);
+    } catch (error) {
+      console.warn('[arsenal] loadout failed; using the lab weapon', error);
+      byId('gate-copy').textContent += ` Arsenal loadout for ${fighter.title} could not load; using the lab weapon.`;
+      return loadFighter(fighter);
+    }
+  }
+  await Promise.all(selected.map(async (fighter, index) => {
+    const view = await loadArmed(fighter, index);
     scene.add(view.root);
     views.set(fighter.id, view);
     const blob = new T.Mesh(new T.PlaneGeometry(1.25, 1.25), new T.MeshBasicMaterial({ map: contactTexture, transparent: true, depthWrite: false }));
@@ -584,6 +614,7 @@ async function boot() {
     arena.updateWeather(duel.climate === 'rain', now / 1000, cameraAnchor);
     updateUI();
     if (benchmark) renderer.info.reset();
+    for (const view of views.values()) view.arsenal?.updateLOD(camera.position); // [arsenal]
     composer.render(frameDt);
     benchmark?.frame(now, duel);
   });
