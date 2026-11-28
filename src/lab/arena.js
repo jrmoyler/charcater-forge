@@ -1,5 +1,11 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { COVER } from './traversal.mjs';
 
 function random(seed = 73) {
@@ -113,7 +119,8 @@ export function createArena(scene, low) {
       }`,
   }));
   scene.add(sky);
-  scene.add(new T.HemisphereLight(0xc3d2ed, 0x9a6352, 1.7));
+  // A lower hemisphere fill lets the key, rims and IBL model the figures instead of flattening them.
+  scene.add(new T.HemisphereLight(0xc3d2ed, 0x6e4a3e, 1.05));
   const key = new T.DirectionalLight(0xffd9ad, 3.05);
   key.position.set(-7, 10, -6);
   key.castShadow = !low;
@@ -123,9 +130,11 @@ export function createArena(scene, low) {
   key.shadow.camera.near = 1;
   key.shadow.camera.far = 32;
   key.shadow.mapSize.set(2048, 2048);
-  key.shadow.normalBias = 0.03;
-  key.shadow.bias = -0.0004;
-  key.shadow.radius = 3;
+  // Skinned self-shadowing needs a little normal offset; a small constant bias keeps
+  // contact under the feet without peter-panning.
+  key.shadow.normalBias = 0.022;
+  key.shadow.bias = -0.00025;
+  key.shadow.radius = 2.5;
   scene.add(key);
   scene.add(key.target);
   // Rim lights sit behind the fighters relative to the camera to separate silhouettes.
@@ -327,5 +336,74 @@ export function createArena(scene, low) {
       groundCells.instanceMatrix.needsUpdate = true;
       if (groundCells.instanceColor) groundCells.instanceColor.needsUpdate = true;
     },
+  };
+}
+
+/** Renderer, environment and post chain shared by the ring and the QA pose lab. */
+export function createStageRendering(renderer, scene, camera, { low = false } = {}) {
+  renderer.shadowMap.enabled = !low;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  const environment = new RoomEnvironment();
+  const pmrem = new T.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(environment, 0.032).texture;
+  // Image-based light carries more of the fill so the hemisphere can drop and forms model.
+  scene.environmentIntensity = 0.62;
+  environment.dispose();
+  pmrem.dispose();
+  const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: low ? 0 : 4 }));
+  composer.addPass(new RenderPass(scene, camera));
+  // Guard the HDR buffer before bloom: one non-finite or extreme texel (a grazing
+  // highlight on a polished edge) otherwise blooms into a hard white square.
+  const sanitize = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, ceiling: { value: 24 } },
+    vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float ceiling; varying vec2 vUv;
+      void main(){
+        vec4 c=texture2D(tDiffuse,vUv);
+        bool bad=any(isnan(c.rgb))||any(isinf(c.rgb));
+        c.rgb=bad?vec3(0.):c.rgb;
+        float peak=max(c.r,max(c.g,c.b));
+        c.rgb*=peak>ceiling?ceiling/peak:1.;
+        gl_FragColor=vec4(max(c.rgb,vec3(0.)),1.);
+      }`,
+  });
+  // Low-power devices run without bloom, so a stray texel cannot spread: skip the pass.
+  if (!low) composer.addPass(sanitize);
+  const bloom = low ? null : new UnrealBloomPass(new T.Vector2(1, 1), 0.5, 0.5, 0.86);
+  if (bloom) composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  const grade = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, impact: { value: 0 }, aspect: { value: 1 } },
+    vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float time; uniform float impact; uniform float aspect; varying vec2 vUv;
+      float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+      void main(){
+        vec2 d=vUv-.5; d.x*=aspect;
+        float r=length(d);
+        vec2 shift=d*impact*.012;
+        vec3 c=vec3(texture2D(tDiffuse,vUv+shift).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-shift).b);
+        float luma=dot(c,vec3(.299,.587,.114));
+        // Gentle S-curve around mid grey: deeper blacks without crushing the painted midtones.
+        c=mix(c,c*c*(3.-2.*c),.22);
+        c=mix(vec3(luma),c,1.06);
+        // Split tone: cool shadows, warm highlights (the cinder ring's fire key).
+        c=mix(c*vec3(.94,.98,1.05),c*vec3(1.04,1.,.94),smoothstep(.12,.72,luma));
+        c*=1.-smoothstep(.5,1.2,r)*.5;
+        c+=(hash(vUv*vec2(1920.,1080.)+fract(time))-.5)*.018;
+        gl_FragColor=vec4(c,1.);
+      }`,
+  });
+  composer.addPass(grade);
+  return {
+    composer, grade, bloom, sanitize,
+    setSize(width, height) {
+      renderer.setSize(width, height, false);
+      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(width, height);
+      grade.uniforms.aspect.value = width / height;
+    },
+    render(dt) { composer.render(dt); },
   };
 }
