@@ -4,7 +4,8 @@ import '@fontsource/instrument-serif/latin-400.css';
 import './style.css';
 import * as T from 'three';
 import { createArena, createStageRendering } from './lab/arena.js';
-import { Duel, MAX_AMMO, MAX_POISE, MAX_PRESSURE, combatMoves, poseState, sightHeight } from './lab/duel.mjs';
+import { ResolutionGovernor } from './lab/quality.mjs';
+import { Duel, MAX_AMMO, MAX_POISE, MAX_PRESSURE, combatMoves, handlingFromWeapon, poseState, sightHeight } from './lab/duel.mjs';
 import { fighters, loadFighter } from './lab/fighter.js';
 import { createFX } from './lab/fx.js';
 import { createSound } from './lab/sound.js';
@@ -309,6 +310,7 @@ async function boot() {
       opponent: options.opponent ?? opponent.value,
       climate: options.climate ?? climate.value,
       heights: selected.map(({ height }) => height),
+      handling: selected.map(({ id }) => views.get(id)?.arsenal ? handlingFromWeapon(views.get(id).arsenal.weapon) : null),
       sampleBlade(id, state) {
         const view = views.get(id);
         view.pose(state);
@@ -335,6 +337,8 @@ async function boot() {
   }
   new ResizeObserver(resize).observe(stage);
   resize();
+  // ?quality=fixed keeps the starting pixel ratio for captures and comparisons.
+  const governor = query.get('quality') === 'fixed' ? null : new ResolutionGovernor({ base: renderer.getPixelRatio() });
   makeRound();
 
   function message(text) {
@@ -368,7 +372,8 @@ async function boot() {
     if (event.kind === 'empty' && event.owner === selected[0].id) message('RELOAD');
     if (event.kind === 'shot' && event.cover) message('COVER BLOCKED');
     if (event.kind === 'hit') {
-      if (!reduced) hitStop = Math.max(hitStop, event.guard ? 0.03 : event.heavy ? 0.11 : 0.06);
+      // Heavier weapons hold the impact longer (weapon hitStopScale through the duel's frame data).
+      if (!reduced) hitStop = Math.max(hitStop, (event.guard ? 0.03 : event.heavy ? 0.11 : 0.06) * (event.hitStop ?? 1));
       if (!reduced) punch = Math.max(punch, event.guard ? 0.25 : event.heavy ? 1 : 0.55);
       const attacker = duel.actors.find((a) => a.id !== event.targetId);
       views.get(event.targetId)?.impact(event.guard ? 0.25 : event.heavy ? 1.15 : 0.7, attacker.x, attacker.z);
@@ -587,7 +592,7 @@ async function boot() {
       reticle.style.top = `${y * 100}%`;
     }
     const windup = active && ['fire', 'heavy', 'cast'].includes(rb.mode)
-      && rb.age < combatMoves[rb.mode].startup;
+      && rb.age < (rb.frames ?? combatMoves)[rb.mode].startup;
     const settlingShot = active && rb.aiming && rb.aimCharge > 0.35 && rb.mode !== 'fire';
     threat.hidden = !windup && !settlingShot;
     if (!threat.hidden) {
@@ -608,6 +613,9 @@ async function boot() {
     abilityMatrix?.frame(dt, frameDt); // [ability-matrix]
     rendering.render(frameDt);
     benchmark?.frame(now, duel);
+    // Adaptive resolution (src/lab/quality.mjs). Off during the benchmark, which measures a fixed setup.
+    const ratio = !benchmark && governor ? governor.sample(frameDt * 1000) : null;
+    if (ratio) { renderer.setPixelRatio(ratio); resize(); }
   });
 }
 

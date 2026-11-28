@@ -83,3 +83,59 @@ export function shotContact({ from, to, charge }, target) {
   }
   return enter <= exit ? enter : null;
 }
+
+// ---------------------------------------------------------------- weapon handling → frame data
+// The reference weapon is the lab katana (1.1 kg, 0.854 m reach): its frame data is combatMoves.
+export const REFERENCE_HANDLING = Object.freeze({
+  startupScale: 1, activeScale: 1, recoveryScale: 1, hitStopScale: 1, reach: 0.854, kg: 1.1, weaponClass: 'blade', twoHanded: false,
+});
+const SWING_MODES = ['light', 'heavy', 'riposte'];
+const clampTo = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+/** Handling for a registry weapon entry (src/arsenal/registry.mjs): timing scales, reach and mass. */
+export function handlingFromWeapon(weapon) {
+  if (!weapon?.timing) return REFERENCE_HANDLING;
+  return Object.freeze({
+    startupScale: weapon.timing.startupScale, activeScale: weapon.timing.activeScale,
+    recoveryScale: weapon.timing.recoveryScale, hitStopScale: weapon.timing.hitStopScale,
+    reach: weapon.reach ?? REFERENCE_HANDLING.reach, kg: weapon.weight?.kg ?? REFERENCE_HANDLING.kg,
+    weaponClass: weapon.weaponClass ?? 'blade', twoHanded: Boolean(weapon.handling?.twoHanded),
+  });
+}
+
+/**
+ * Per-fighter frame data. Swings take the weapon's startup / active / recovery scales (whole frames
+ * at 30 Hz, never shorter than 2 / 2 / 3), stamina cost and poise damage follow mass, and reach sets
+ * how far the lunge closes and where the AI engages. Shields guard better and parry a frame wider.
+ */
+export function frameData(handling = REFERENCE_HANDLING) {
+  const h = { ...REFERENCE_HANDLING, ...handling };
+  const mass = clampTo((h.kg / REFERENCE_HANDLING.kg) ** 0.25, 0.8, 1.45);
+  const frames = { ...combatMoves };
+  for (const mode of SWING_MODES) {
+    const base = combatMoves[mode];
+    frames[mode] = Object.freeze({
+      ...base,
+      startup: Math.max(2, Math.round(base.startup * h.startupScale)),
+      active: Math.max(2, Math.round(base.active * h.activeScale)),
+      recovery: Math.max(3, Math.round(base.recovery * h.recoveryScale)),
+      cost: Math.round(base.cost * mass),
+      stagger: Math.round(base.stagger * clampTo(h.hitStopScale, 0.75, 1.5)),
+    });
+  }
+  const extra = h.reach - REFERENCE_HANDLING.reach;
+  const shield = h.weaponClass === 'shield';
+  return Object.freeze({
+    ...frames,
+    handling: Object.freeze(h),
+    poise: clampTo(h.hitStopScale, 0.7, 1.6),
+    hitStop: clampTo(h.hitStopScale, 0.6, 1.8),
+    // Lunge stops this far from the target's centre; AI swings from inside `engage`.
+    lungeStop: clampTo(0.89 + 0.6 * extra, 0.72, 1.7),
+    engage: clampTo(1.45 + 0.85 * extra, 1.15, 2.6),
+    threat: clampTo(1.9 + Math.max(0, extra), 1.9, 3),
+    guard: shield ? 0.6 : 1,
+    parryBonus: shield ? 1 : 0,
+  });
+}
+export const REFERENCE_FRAMES = frameData();

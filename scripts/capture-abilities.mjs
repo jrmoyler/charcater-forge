@@ -24,7 +24,7 @@ await page.addInitScript(() => {
   window.requestAnimationFrame = (cb) => raf(() => { if (t / 1000 < window.__limit - 1e-6) t += 1000 / 30; cb(t); });
   try { localStorage.clear(); } catch {}
 });
-await page.goto(`http://127.0.0.1:5183/?player=${process.env.PLAYER ?? 'oath-01-ninja'}&rival=${process.env.RIVAL ?? 'oath-02-ninja'}`);
+await page.goto(`http://127.0.0.1:5183/?quality=fixed&player=${process.env.PLAYER ?? 'oath-01-ninja'}&rival=${process.env.RIVAL ?? 'oath-02-ninja'}`);
 await page.waitForFunction(() => !document.getElementById('start').disabled && document.getElementById('start').textContent.includes('Enter'));
 await page.selectOption('#opponent', 'dummy');
 await page.click('#start');

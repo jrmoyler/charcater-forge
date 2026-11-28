@@ -47,6 +47,10 @@ Touch controls include the same traversal, stance, guard, counter, and combat ac
 - **Ability Codex** (B, keys 1–4) runs all 279 Ability Matrix castables from the selected fighter, each committed to UCSM exactly once, with a full-body cast performance. The sandbox and its engines are vendored byte-for-byte at Ability Matrix 6c0f22f.
 - **Animation** (`src/lab/animation/`): clips are resampled to 60 Hz, locomotion is speed-matched with toe-planted foot IK, and spring layers add weight shift, directional hit reactions, look-at and secondary motion. Knockdowns use a powered ragdoll that recovers. Gauntlet moves, ability casts and Arsenal weapon classes all play through this system (`src/lab/animation/wire.js`).
 
+## Finish pass
+
+See [the finish pass notes](docs/FINISH_PASS.md). Armor now conforms over the body and tucks hair, calves and cuffs underneath, raising clean fighter-and-armor combinations from 439 to 1,502 of 1,800. Weapon weight and reach now set duel frame data. Shields have a dedicated block pose. Gauntlet foes carry real Arsenal weapons and the player's guns are visible in hand, with full touch controls. A highlight shoulder keeps bright VFX from washing out to white. An adaptive resolution governor protects frame pacing on fill-limited GPUs; use `?quality=fixed` to disable it.
+
 ## Roster review and performance
 
 **Roster** opens all 30 combat rigs and 128 named character, creature and manifestation candidates. Filter by name, ID, Oath or collection. The turntable provides four angles, source-image links, animation playback, a Source GLB comparison toggle for playable Forge finishes, and verdict export tied to the source checksum and presentation build. The [acceptance record and render sheets](docs/ROSTER_ACCEPTANCE.md) document the available revisions, visual findings and device test procedure.

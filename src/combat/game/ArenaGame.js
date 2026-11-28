@@ -176,7 +176,7 @@ export class ArenaGame {
     // ---------- stance, weapon mode, abilities ----------
     if (inp.stance && P.mode === 'melee') { const i = STANCE_ORDER.indexOf(P.stance); P.stance = STANCE_ORDER[(i + 1) % STANCE_ORDER.length]; this.emit('stance', { stance: P.stance, flux: !!(P.pulse && t >= P.pulse.perfect[0] && t <= P.pulse.perfect[1]) }); }
     if (inp.swap) this._setMode(P.mode === 'melee' ? 'gun' : 'melee');
-    if (inp.cycle) { const i = GUN_ORDER.indexOf(P.gun); P.gun = GUN_ORDER[(i + (inp.cycle > 0 ? 1 : GUN_ORDER.length - 1)) % GUN_ORDER.length]; P.reloadUntil = -1; this._setMode('gun'); this.emit('gun', { gun: P.gun }); }
+    if (inp.cycle) { const i = GUN_ORDER.indexOf(P.gun); P.gun = GUN_ORDER[(i + (inp.cycle > 0 ? 1 : GUN_ORDER.length - 1)) % GUN_ORDER.length]; P.reloadUntil = -1; this._setMode('gun'); this.player.weapon = P.gun; this.emit('gun', { gun: P.gun }); }
     for (let i = 0; i < 4; i++) if (inp.ability?.[i]) this._ability(i, t, inp);
     if (inp.finisher && !this._tryFinisher(t) && P.mode === 'gun') { this._setMode('melee'); P.buffer = { kind: 'L', tick: t }; }
 
