@@ -23,11 +23,11 @@ export function createFX(scene, low) {
   scene.add(motes);
   const particles = [];
   const effects = [];
-  const previous = new Map();
   const rings = new T.RingGeometry(0.94, 1, 64, 1);
   const glyphs = new T.RingGeometry(0.78, 0.79, 6);
   const material = (color, opacity) => new T.MeshBasicMaterial({ color, opacity, transparent: true, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending });
   let shake = 0;
+  let clock = 0;
 
   function burst(x, y, z, element, count, power) {
     const color = new T.Color(colorOf(element));
@@ -47,18 +47,127 @@ export function createFX(scene, low) {
     effects.push({ mesh, life, max: life, radius, glyph });
   }
 
-  function trail(cue) {
-    const old = previous.get(cue.owner);
-    previous.set(cue.owner, { ...cue.edge, age: 0 });
-    if (!old || old.age > 0.12) return;
-    const { base, tip } = cue.edge;
-    const strip = new T.BufferGeometry();
-    strip.setAttribute('position', new T.Float32BufferAttribute([...old.base, ...old.tip, ...tip, ...base], 3));
-    strip.setIndex([0, 1, 2, 0, 2, 3]);
-    const mesh = new T.Mesh(strip, material(cue.heavy ? 0xff8e43 : 0xffc07a, 0.6));
+  // Blade ribbons: each owner keeps a short history of edge samples. The strip is rebuilt
+  // every frame with Catmull-Rom subdivision so 30 Hz samples read as one smooth arc.
+  const SUB = 5;
+  const MAX_SAMPLES = 14;
+  const ribbonMaterial = new T.ShaderMaterial({
+    transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
+    vertexShader: `attribute float fade; attribute float span; varying float vFade; varying float vSpan;
+      void main(){vFade=fade;vSpan=span;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `uniform vec3 core; uniform vec3 glow; varying float vFade; varying float vSpan;
+      void main(){float edge=smoothstep(0.,.85,vSpan);float hot=pow(vSpan,6.);
+      vec3 c=mix(glow,core,hot)*(1.2+2.6*hot);gl_FragColor=vec4(c,vFade*edge*.95);}`,
+    uniforms: { core: { value: new T.Color(0xfff3dc) }, glow: { value: new T.Color(0xff9a4d) } },
+  });
+  const ribbons = new Map();
+  function ribbonFor(owner) {
+    let ribbon = ribbons.get(owner);
+    if (ribbon) return ribbon;
+    const rows = (MAX_SAMPLES - 1) * SUB + 1;
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(rows * 6), 3).setUsage(T.DynamicDrawUsage));
+    geometry.setAttribute('fade', new T.BufferAttribute(new Float32Array(rows * 2), 1).setUsage(T.DynamicDrawUsage));
+    const span = new Float32Array(rows * 2);
+    for (let i = 0; i < rows; i++) { span[i * 2] = 0; span[i * 2 + 1] = 1; }
+    geometry.setAttribute('span', new T.BufferAttribute(span, 1));
+    const index = [];
+    for (let i = 0; i < rows - 1; i++) {
+      const a = i * 2;
+      index.push(a, a + 1, a + 3, a, a + 3, a + 2);
+    }
+    geometry.setIndex(index);
+    const material = ribbonMaterial.clone();
+    const mesh = new T.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 2;
     scene.add(mesh);
-    const lifespan = cue.heavy ? 0.25 : 0.17;
-    effects.push({ mesh, life: lifespan, max: lifespan, disposable: true });
+    ribbon = { mesh, geometry, material, samples: [], life: 0.2, lastAction: null };
+    ribbons.set(owner, ribbon);
+    return ribbon;
+  }
+  const catmull = (p0, p1, p2, p3, t) => {
+    const t2 = t * t, t3 = t2 * t;
+    return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+  };
+  function trail(cue) {
+    const ribbon = ribbonFor(cue.owner);
+    if (ribbon.samples.length && clock - ribbon.samples.at(-1).time > 0.09) ribbon.samples.length = 0;
+    ribbon.samples.push({ base: cue.edge.base, tip: cue.edge.tip, time: clock });
+    if (ribbon.samples.length > MAX_SAMPLES) ribbon.samples.shift();
+    ribbon.life = cue.heavy ? 0.3 : 0.2;
+    ribbon.material.uniforms.glow.value.set(cue.heavy ? 0xff6a2a : 0xffa860);
+  }
+  function updateRibbons() {
+    for (const ribbon of ribbons.values()) {
+      const { samples, geometry } = ribbon;
+      while (samples.length && clock - samples[0].time > ribbon.life) samples.shift();
+      if (samples.length < 2) { geometry.setDrawRange(0, 0); continue; }
+      const position = geometry.attributes.position.array;
+      const fade = geometry.attributes.fade.array;
+      let row = 0;
+      for (let s = 0; s < samples.length - 1; s++) {
+        const p0 = samples[Math.max(0, s - 1)], p1 = samples[s], p2 = samples[s + 1], p3 = samples[Math.min(samples.length - 1, s + 2)];
+        const last = s === samples.length - 2;
+        for (let k = 0; k < (last ? SUB + 1 : SUB); k++) {
+          const t = k / SUB;
+          const time = p1.time + (p2.time - p1.time) * t;
+          const age = Math.max(0, Math.min(1, (clock - time) / ribbon.life));
+          const o = row * 6;
+          for (let axis = 0; axis < 3; axis++) {
+            const b = catmull(p0.base[axis], p1.base[axis], p2.base[axis], p3.base[axis], t);
+            const tp = catmull(p0.tip[axis], p1.tip[axis], p2.tip[axis], p3.tip[axis], t);
+            // Keep the inner edge narrow: the glow lives on the outer third of the blade.
+            position[o + axis] = b + (tp - b) * 0.35;
+            position[o + 3 + axis] = tp;
+          }
+          const a = (1 - age) ** 1.6;
+          fade[row * 2] = a;
+          fade[row * 2 + 1] = a;
+          row++;
+        }
+      }
+      geometry.attributes.position.needsUpdate = true;
+      geometry.attributes.fade.needsUpdate = true;
+      geometry.setDrawRange(0, (row - 1) * 6);
+    }
+  }
+
+  // Impact flashes: additive billboards plus one pooled light for local bounce.
+  const flashTexture = (() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gradient.addColorStop(0, 'rgba(255,255,255,1)');
+    gradient.addColorStop(0.18, 'rgba(255,240,220,.85)');
+    gradient.addColorStop(0.45, 'rgba(255,170,90,.25)');
+    gradient.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 128, 128);
+    const texture = new T.CanvasTexture(canvas);
+    texture.colorSpace = T.SRGBColorSpace;
+    return texture;
+  })();
+  const flashes = [];
+  function flash(x, y, z, element, size, life) {
+    const sprite = new T.Sprite(new T.SpriteMaterial({
+      map: flashTexture, color: new T.Color(colorOf(element)).lerp(new T.Color(0xffffff), 0.35).multiplyScalar(2.4),
+      transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    }));
+    sprite.position.set(x, y, z);
+    sprite.renderOrder = 3;
+    scene.add(sprite);
+    flashes.push({ sprite, life, max: life, size });
+  }
+  const impactLight = new T.PointLight(0xffb070, 0, 6, 2);
+  impactLight.position.set(0, 1.2, 0);
+  scene.add(impactLight);
+  let lightEnergy = 0;
+  function bounce(x, y, z, element, energy) {
+    impactLight.position.set(x, y, z);
+    impactLight.color.set(colorOf(element));
+    lightEnergy = Math.max(lightEnergy, energy);
   }
 
   function cue(cue) {
@@ -70,16 +179,22 @@ export function createFX(scene, low) {
     if (cue.kind === 'burst') {
       ring(cue, 1.9, 0.46);
       burst(cue.x, 0.11, cue.z, cue.element, 65, 4.7);
+      flash(cue.x, 0.4, cue.z, cue.element, 3.4, 0.32);
+      bounce(cue.x, 0.8, cue.z, cue.element, 34);
       shake = Math.max(shake, 0.08);
     }
     if (cue.kind === 'hit') {
       burst(cue.x, 1.05, cue.z, cue.guard ? 'frost' : cue.element, cue.heavy ? 51 : 29, cue.heavy ? 5.4 : 3);
+      flash(cue.x, 1.15, cue.z, cue.guard ? 'frost' : cue.element, cue.heavy ? 2.6 : 1.7, cue.heavy ? 0.2 : 0.14);
+      bounce(cue.x, 1.2, cue.z, cue.guard ? 'frost' : cue.element, cue.heavy ? 26 : 14);
       shake = Math.max(shake, cue.guard ? 0.035 : cue.heavy ? 0.135 : 0.072);
     }
     if (cue.kind === 'reaction') {
       const [x, , z] = cue.position;
       const element = cue.elements[1];
       burst(x, 0.6, z, element, 78, 5.9);
+      flash(x, 0.7, z, element, 4.6, 0.42);
+      bounce(x, 1, z, element, 48);
       ring({ x, z, element }, Math.min(3, cue.radius), 0.56, true);
       ring({ x, z, element }, Math.min(3, cue.radius), 0.57);
       shake = Math.max(shake, 0.11);
@@ -88,8 +203,24 @@ export function createFX(scene, low) {
   }
 
   function update(dt) {
+    clock += dt;
     shake *= Math.exp(-dt * 13);
-    for (const edge of previous.values()) edge.age += dt;
+    updateRibbons();
+    lightEnergy *= Math.exp(-dt * 16);
+    impactLight.intensity = lightEnergy;
+    for (let i = flashes.length - 1; i >= 0; i--) {
+      const f = flashes[i];
+      f.life -= dt;
+      if (f.life <= 0) {
+        scene.remove(f.sprite);
+        f.sprite.material.dispose();
+        flashes.splice(i, 1);
+        continue;
+      }
+      const p = 1 - f.life / f.max;
+      f.sprite.scale.setScalar(f.size * (0.45 + 0.75 * (1 - (1 - p) ** 3)));
+      f.sprite.material.opacity = (1 - p) ** 2;
+    }
     for (let i = effects.length - 1; i >= 0; i--) {
       const fx = effects[i];
       fx.life -= dt;
@@ -135,7 +266,11 @@ export function createFX(scene, low) {
 
   function clear() {
     particles.length = 0;
-    previous.clear();
+    for (const ribbon of ribbons.values()) { ribbon.samples.length = 0; ribbon.geometry.setDrawRange(0, 0); }
+    for (const f of flashes) { scene.remove(f.sprite); f.sprite.material.dispose(); }
+    flashes.length = 0;
+    lightEnergy = 0;
+    impactLight.intensity = 0;
     shake = 0;
     for (const fx of effects) {
       scene.remove(fx.mesh);

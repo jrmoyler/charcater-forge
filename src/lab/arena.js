@@ -56,17 +56,26 @@ export function createArena(scene, low) {
       }`,
   }));
   scene.add(sky);
-  scene.add(new T.HemisphereLight(0xc3d2ed, 0x9a6352, 2.45));
+  scene.add(new T.HemisphereLight(0xc3d2ed, 0x9a6352, 1.7));
   const key = new T.DirectionalLight(0xffd9ad, 3.05);
   key.position.set(-7, 10, -6);
   key.castShadow = !low;
-  key.shadow.camera.left = key.shadow.camera.bottom = -12;
-  key.shadow.camera.right = key.shadow.camera.top = 12;
-  key.shadow.camera.far = 39;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.normalBias = 0.045;
+  // A tight shadow frustum that follows the fighters keeps contact shadows crisp.
+  key.shadow.camera.left = key.shadow.camera.bottom = -6.5;
+  key.shadow.camera.right = key.shadow.camera.top = 6.5;
+  key.shadow.camera.near = 1;
+  key.shadow.camera.far = 32;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.normalBias = 0.03;
+  key.shadow.bias = -0.0004;
+  key.shadow.radius = 3;
   scene.add(key);
-  const fill = new T.DirectionalLight(0xc3dcff, 2.15);
+  scene.add(key.target);
+  // Rim lights sit behind the fighters relative to the camera to separate silhouettes.
+  const rimWarm = new T.DirectionalLight(0xff9a5c, 3.4);
+  const rimCool = new T.DirectionalLight(0x7fb8ff, 2.6);
+  for (const rim of [rimWarm, rimCool]) { scene.add(rim); scene.add(rim.target); }
+  const fill = new T.DirectionalLight(0xc3dcff, 1.35);
   fill.position.set(4, 6, 10);
   scene.add(fill);
 
@@ -208,7 +217,17 @@ export function createArena(scene, low) {
   const winter = new T.Color(0x80b6da);
   const wet = new T.Color(0x10212f);
   const char = new T.Color(0x0c0909);
+  const keyOffset = new T.Vector3(-7, 10, -6);
   return {
+    followShadows(center, cameraYaw = 0) {
+      key.target.position.set(center.x, 0, center.z);
+      key.position.copy(key.target.position).add(keyOffset);
+      const back = cameraYaw + Math.PI;
+      for (const [rim, side] of [[rimWarm, -0.9], [rimCool, 0.9]]) {
+        rim.target.position.set(center.x, 1, center.z);
+        rim.position.set(center.x + Math.sin(back + side) * 6, 4.2, center.z + Math.cos(back + side) * 6);
+      }
+    },
     updateWeather(isRaining, seconds, center) {
       rain.visible = isRaining;
       emberMaterial.uniforms.time.value = seconds;
