@@ -1,0 +1,102 @@
+{
+  "schema": "character-forge/combat-dynamics-port@1",
+  "generated": "2026-11-28",
+  "port": {
+    "repo": "jrmoyler/combat-dynamics",
+    "commit": "3e82488",
+    "change": "30dc540 Arena mode"
+  },
+  "note": "Character Forge and combat-dynamics vendor byte-identical copies of these files; the port reuses Character Forge's copies.",
+  "entries": [
+    {
+      "repo": "jrmoyler/Ability-Matrix",
+      "commit": "6c0f22f",
+      "license": "MIT (packs/sandbox/LICENSE)",
+      "upstream": "packs/sandbox/src/combat/ucsm/ontology.js",
+      "local": "src/ability-matrix/combat/ucsm/ontology.js",
+      "role": "UCSM (combat authority)",
+      "sha256": "4d66e9163264273be0e3042c655719e33b0d5629f0daf1b0024865b4f103b2d6",
+      "combatDynamicsLocal": "src/core/vendor/ability-matrix/combat/ucsm/ontology.js"
+    },
+    {
+      "repo": "jrmoyler/Ability-Matrix",
+      "commit": "6c0f22f",
+      "license": "MIT (packs/sandbox/LICENSE)",
+      "upstream": "packs/sandbox/src/combat/ucsm/reactions.js",
+      "local": "src/ability-matrix/combat/ucsm/reactions.js",
+      "role": "UCSM (combat authority)",
+      "sha256": "2eb5f0f01aee82851f84be34f364bc78442afc055d15608c9ff4e138c9b5628f",
+      "combatDynamicsLocal": "src/core/vendor/ability-matrix/combat/ucsm/reactions.js"
+    },
+    {
+      "repo": "jrmoyler/Ability-Matrix",
+      "commit": "6c0f22f",
+      "license": "MIT (packs/sandbox/LICENSE)",
+      "upstream": "packs/sandbox/src/combat/ucsm/CombatStateManager.js",
+      "local": "src/ability-matrix/combat/ucsm/CombatStateManager.js",
+      "role": "UCSM (combat authority)",
+      "sha256": "0a907c6f2d105af11279770b19ef3417c673c496837a0756df96d3e29cdb1785",
+      "combatDynamicsLocal": "src/core/vendor/ability-matrix/combat/ucsm/CombatStateManager.js"
+    },
+    {
+      "repo": "jrmoyler/Ability-Matrix",
+      "commit": "6c0f22f",
+      "license": "MIT (packs/sandbox/LICENSE)",
+      "upstream": "packs/sandbox/src/abilities/expansion-2026/ImpactForce.js",
+      "local": "src/ability-matrix/abilities/expansion-2026/ImpactForce.js",
+      "role": "UCSM dependency",
+      "sha256": "a5e2fa160953c121410ebe5904e947b2f809c1cdaedbadb2697d66dc3fe62115",
+      "combatDynamicsLocal": "src/core/vendor/ability-matrix/abilities/expansion-2026/ImpactForce.js"
+    },
+    {
+      "repo": "jrmoyler/biome-triad",
+      "commit": "6ef756e",
+      "license": "see upstream",
+      "upstream": "extensions/surface-state/src/SurfaceStateManager.mjs",
+      "local": "src/vendor/surface/SurfaceStateManager.mjs",
+      "role": "Biome surface state",
+      "sha256": "64d94b8a4e9b0fe582fc8848556f0240fe341ce00b31890f4d789381d0310b4c",
+      "combatDynamicsLocal": "src/core/vendor/biome-triad/surface-state/SurfaceStateManager.mjs"
+    },
+    {
+      "repo": "jrmoyler/biome-triad",
+      "commit": "6ef756e",
+      "license": "see upstream",
+      "upstream": "extensions/surface-state/src/biome-adapter.mjs",
+      "local": "src/vendor/surface/biome-adapter.mjs",
+      "role": "Biome surface state",
+      "sha256": "2701b3b7bab0363e31e1a2a7f0637e67d206873078608009b775ca1e419bc232",
+      "combatDynamicsLocal": "src/core/vendor/biome-triad/surface-state/biome-adapter.mjs"
+    },
+    {
+      "repo": "jrmoyler/biome-triad",
+      "commit": "6ef756e",
+      "license": "see upstream",
+      "upstream": "extensions/surface-state/src/materials.mjs",
+      "local": "src/vendor/surface/materials.mjs",
+      "role": "Biome surface state",
+      "sha256": "71f54bdddd6541eade76d3a49158c2ddb1883f3591a013b014374ecf9554b8a7",
+      "combatDynamicsLocal": "src/core/vendor/biome-triad/surface-state/materials.mjs"
+    },
+    {
+      "repo": "jrmoyler/biome-triad",
+      "commit": "6ef756e",
+      "license": "see upstream",
+      "upstream": "extensions/surface-state/src/ucsm-bridge.mjs",
+      "local": "src/vendor/surface/ucsm-bridge.mjs",
+      "role": "Biome surface state",
+      "sha256": "4d14a83896520e04a83d5868609f87b4c92ab7ec2fbd465a7d637b79fcde4559",
+      "combatDynamicsLocal": "src/core/vendor/biome-triad/surface-state/ucsm-bridge.mjs"
+    },
+    {
+      "repo": "jrmoyler/biome-triad",
+      "commit": "6ef756e",
+      "license": "see upstream",
+      "upstream": "extensions/surface-state/src/index.mjs",
+      "local": "src/vendor/surface/index.mjs",
+      "role": "Biome surface state",
+      "sha256": "bba8c2ba8d23603bac09da7cc2d819c34de4b4f398b294f0200a82bfdf8ad7bd",
+      "combatDynamicsLocal": "src/core/vendor/biome-triad/surface-state/index.mjs"
+    }
+  ]
+}

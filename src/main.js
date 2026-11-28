@@ -12,6 +12,8 @@ import { RATE, STEP } from './lab/rules.mjs';
 import { groundHeightAt, traceCover } from './lab/traversal.mjs';
 import { commit as sourceCommit, fighterRoster } from './roster-data.js';
 import { installBenchmark } from './lab/benchmark.js';
+// [combat-dynamics] committed duel outcomes on the shared 72-recipe layer
+import { createDuelRecipes } from './combat/duel-recipes.mjs';
 
 const byId = (id) => document.getElementById(id);
 const stage = byId('stage');
@@ -204,7 +206,13 @@ async function boot() {
     return new T.CanvasTexture(canvas);
   })();
   const contacts = new Map();
-  const fx = createFX(scene, low);
+  // [combat-dynamics] the shared FxDirector rides inside createFX; Foley comes from the shared sound system
+  const duelRecipes = createDuelRecipes();
+  const recipeView = {
+    timeScale: 1, slowMo() {}, fighterView: () => null, renderTick: () => duel?.tick ?? 0,
+    get host() { return { fighters: new Map(), projectiles: [], props: new Map(), alpha: 0, surface: duel.surface.surface }; },
+  };
+  const fx = createFX(scene, low, { recipes: true, camera, audio: sound.foley, view: recipeView });
   const views = new Map();
   await Promise.all(selected.map(async (fighter) => {
     const view = await loadFighter(fighter);
@@ -307,6 +315,10 @@ async function boot() {
       } else fx.cue(event);
     } else fx.cue(event);
     sound.cue(event);
+    // [combat-dynamics] UCSM-committed hits and reactions also play their combat-dynamics recipes (exactly once)
+    if (event.kind === 'hit' || event.kind === 'reaction') {
+      for (const routed of duelRecipes.route(event, duel.tick, duel.surface.sample(event.x ?? event.position?.[0] ?? 0, event.z ?? event.position?.[2] ?? 0))) fx.recipe(routed);
+    }
     if (event.kind === 'reaction') message(event.name.toUpperCase());
     if (event.kind === 'parry') {
       message('PARRY');
@@ -547,6 +559,7 @@ async function boot() {
     arena.followShadows(cameraAnchor, cameraYaw);
     arena.updateSurface(duel.surface, Math.floor(duel.tick / 4));
     arena.updateWeather(duel.climate === 'rain', now / 1000, cameraAnchor);
+    sound.foley.setListener(camera); // [combat-dynamics] spatial Foley follows the duel camera
     updateUI();
     if (benchmark) renderer.info.reset();
     rendering.render(frameDt);
@@ -554,7 +567,20 @@ async function boot() {
   });
 }
 
-boot().catch((error) => {
+// [combat-dynamics] Gauntlet mode: waves of Aetherion foes on the same ring (?mode=gauntlet).
+const gauntletRequested = query.get('mode') === 'gauntlet';
+opponent.add(new Option('Gauntlet (waves)', 'gauntlet'));
+opponent.addEventListener('change', () => {
+  if (opponent.value !== 'gauntlet') return;
+  location.href = `./?${new URLSearchParams({ mode: 'gauntlet', player: selected[0].model })}`;
+}, { capture: true });
+if (gauntletRequested) {
+  document.querySelector('.lab-nav a[aria-current="page"]')?.removeAttribute('aria-current');
+  byId('gauntlet-link')?.setAttribute('aria-current', 'page');
+  import('./combat/gauntlet/boot.js')
+    .then(({ bootGauntlet }) => bootGauntlet({ stage, viewport: byId('viewport'), sound, playerModel: selected[0].model, low, reduced, query }))
+    .catch((error) => { console.error(error); document.body.classList.remove('cd-gauntlet'); failure(error.message || 'Unable to load the gauntlet.'); });
+} else boot().catch((error) => {
   console.error(error);
   failure(error.message || 'Unable to load the arena assets.');
 });

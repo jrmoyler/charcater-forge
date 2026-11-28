@@ -6,6 +6,17 @@ export const TRAVERSAL_MOVES = Object.freeze({
   surge: { cost: 21, span: 7 },
 });
 
+// [combat-dynamics] Aerial kit shared by the duel and the gauntlet (ported from
+// combat-dynamics@3e82488 PLAYER tuning). A vault started from a fast slide is the
+// bullet jump; Space in the air is one double jump per airtime (separate from the
+// air surge); holding aim while falling glides for a limited budget of frames.
+export const AERIAL = Object.freeze({
+  doubleJump: { cost: 10, vy: 6.6, steer: 4.2 },
+  glide: { gravity: 0.16, maxFall: -1.6, frames: 48 },
+  bulletJump: { up: 9.5, forward: 13 },
+  jump: 7.6,
+});
+
 export const COVER = Object.freeze([
   { x: -2.85, z: 3.1, width: 2.32, depth: 1.24, height: 1.12 },
   { x: 2.85, z: -3.1, width: 2.32, depth: 1.24, height: 1.12 },
@@ -19,7 +30,8 @@ const grip = (friction) => clamp(friction ?? 1, 0.45, 1.15);
 export function createTraversal() {
   return {
     y: 0, vy: 0, vx: 0, vz: 0, dx: 0, dz: 0,
-    grounded: true, airDash: false, phase: 'ground', frames: 0, span: 0, progress: 0,
+    grounded: true, airDash: false, doubleJump: false, glide: AERIAL.glide.frames, gliding: false,
+    phase: 'ground', frames: 0, span: 0, progress: 0,
   };
 }
 
@@ -52,10 +64,11 @@ function makeCue(actor, kind) {
 export function startTraversal(actor, { action, x = 0, z = 0 }, friction) {
   if (!Object.hasOwn(TRAVERSAL_MOVES, action)) return null;
   const move = TRAVERSAL_MOVES[action];
-  if (actor.stamina < move.cost) return null;
-
   const state = actor.traversal;
   const airborne = !state.grounded;
+  if (action === 'vault' && airborne) return doubleJump(actor, x, z);
+  if (actor.stamina < move.cost) return null;
+
   const skidding = state.phase === 'skid';
   const movingSpeed = Math.hypot(state.vx, state.vz);
   if (action !== 'surge' && airborne) return null;
@@ -94,7 +107,25 @@ export function startTraversal(actor, { action, x = 0, z = 0 }, friction) {
     }
     setPhase(state, action, move.span);
   }
-  return { ...makeCue(actor, action), chained };
+  return { ...makeCue(actor, action), chained, bullet: chained };
+}
+
+/** One extra hop per airtime. Steering input redirects the carried momentum. */
+function doubleJump(actor, x, z) {
+  const state = actor.traversal;
+  const { cost, vy, steer } = AERIAL.doubleJump;
+  if (state.doubleJump || actor.stamina < cost || state.phase === 'surge') return null;
+  actor.stamina -= cost;
+  state.doubleJump = true;
+  state.vy = Math.max(state.vy, vy);
+  const length = Math.hypot(x, z);
+  if (length > 0.01) {
+    const speed = Math.max(steer, Math.hypot(state.vx, state.vz) * 0.8);
+    state.vx = (x / length) * speed;
+    state.vz = (z / length) * speed;
+  }
+  setPhase(state, 'vault', TRAVERSAL_MOVES.vault.span);
+  return { ...makeCue(actor, 'double-jump'), chained: false };
 }
 
 export function interruptTraversal(actor) {
@@ -197,7 +228,7 @@ export function constrainTraversal(actor, from = actor) {
   }
 }
 
-export function stepTraversal(actor, { x = 0, z = 0 } = {}, friction) {
+export function stepTraversal(actor, { x = 0, z = 0, glide = false } = {}, friction) {
   const state = actor.traversal;
   if (state.phase === 'ground') return null;
   state.frames++;
@@ -232,7 +263,12 @@ export function stepTraversal(actor, { x = 0, z = 0 } = {}, friction) {
   constrainTraversal(actor, from);
 
   if (!state.grounded) {
-    state.vy -= GRAVITY * STEP * (phase === 'surge' ? 0.35 : 1);
+    // Aim-glide: a falling body that holds aim sinks slowly while its budget lasts.
+    state.gliding = Boolean(glide) && state.vy < 0 && state.glide > 0 && phase !== 'surge';
+    if (state.gliding) state.glide--;
+    const lift = state.gliding ? AERIAL.glide.gravity : phase === 'surge' ? 0.35 : 1;
+    state.vy -= GRAVITY * STEP * lift;
+    if (state.gliding) state.vy = Math.max(state.vy, AERIAL.glide.maxFall);
     state.y += state.vy * STEP;
     const floor = groundHeightAt(actor.x, actor.z);
     if (state.vy <= 0 && state.y <= floor) {
@@ -241,6 +277,9 @@ export function stepTraversal(actor, { x = 0, z = 0 } = {}, friction) {
       state.vy = 0;
       state.grounded = true;
       state.airDash = false;
+      state.doubleJump = false;
+      state.gliding = false;
+      state.glide = AERIAL.glide.frames;
       setPhase(state, 'land', 4);
       return { ...makeCue(actor, 'land'), strength };
     }
