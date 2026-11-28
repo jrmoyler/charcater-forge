@@ -10,16 +10,16 @@
 <body>
 <header class="mast">
   <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div>CHARACTER FORGE<span>COLLECTIVE AI INC.</span></div></div>
-  <div class="title">Combat Dynamics Lab</div>
+  <nav class="lab-nav" aria-label="Character Forge"><a aria-current="page" href="./">Combat</a><a href="./roster.html">Roster</a><a id="benchmark-link" href="./?benchmark=1">Performance</a></nav>
   <button id="audio" aria-pressed="false" type="button">Sound off</button>
 </header>
 <main>
   <section class="viewport" aria-label="Combat arena">
     <div id="stage"></div>
     <div class="hud">
-      <div class="fighter kiln"><div class="fighter-name"><span>Kiln Ninja</span><b id="kiln-hp">60</b></div><progress id="kiln-health" aria-label="Kiln health" max="60" value="60"></progress><progress class="stamina" id="kiln-stamina" aria-label="Kiln stamina" max="100" value="100"></progress><div id="kiln-state" class="state">READY</div></div>
+      <div class="fighter kiln"><div class="fighter-name"><span id="kiln-name">Kiln Ninja</span><b id="kiln-hp">60</b></div><progress id="kiln-health" aria-label="Kiln health" max="60" value="60"></progress><progress class="stamina" id="kiln-stamina" aria-label="Kiln stamina" max="100" value="100"></progress><div id="kiln-state" class="state">READY</div></div>
       <div class="round"><span>THE CINDER RING</span><strong id="clock">00:00</strong></div>
-      <div class="fighter rime"><div class="fighter-name"><span>Rime Ninja</span><b id="rime-hp">60</b></div><progress id="rime-health" aria-label="Rime health" max="60" value="60"></progress><progress class="stamina" id="rime-stamina" aria-label="Rime stamina" max="100" value="100"></progress><div id="rime-state" class="state">READY</div></div>
+      <div class="fighter rime"><div class="fighter-name"><span id="rime-name">Rime Ninja</span><b id="rime-hp">60</b></div><progress id="rime-health" aria-label="Rime health" max="60" value="60"></progress><progress class="stamina" id="rime-stamina" aria-label="Rime stamina" max="100" value="100"></progress><div id="rime-state" class="state">READY</div></div>
     </div>
     <div id="callout" class="callout" aria-live="polite"></div>
     <div id="gate" class="gate">
@@ -43,6 +43,11 @@
     <div id="damage" aria-hidden="true"></div>
   </section>
   <div class="deck">
+    <form id="matchup" class="tools matchup" method="get" aria-label="Select fighters">
+      <label>Fighter<select id="player-model" name="player"></select></label>
+      <label>Rival<select id="rival-model" name="rival"></select></label>
+      <button type="submit">Load matchup</button>
+    </form>
     <div class="tools" aria-label="Duel settings">
       <label>Opponent<select id="opponent"><option value="duel">Sparring AI</option><option value="dummy">Training dummy</option><option value="guard">Guard dummy</option></select></label>
       <label>Weather<select id="climate"><option value="dry">Dry stone</option><option value="rain">Rain</option></select></label>
@@ -54,6 +59,16 @@
       <dl><div><dt>WASD</dt><dd>Move</dd></div><div><dt>J</dt><dd>Quick cut</dd></div><div><dt>K</dt><dd>Breaker</dd></div><div><dt>L</dt><dd>Seal</dd></div><div><dt>Q</dt><dd>Guard</dd></div><div><dt>Space</dt><dd>Evade</dd></div></dl>
     </details>
   </div>
+  <section class="benchmark" id="benchmark" hidden aria-labelledby="benchmark-title">
+    <div><h2 id="benchmark-title">Device benchmark</h2><p>Run a 60-second scripted duel of blade attacks and seals in rain. Keep the page visible and use the device's normal power settings.</p></div>
+    <form id="benchmark-form" class="tools">
+      <label>Device model<input id="device-model" required maxlength="100" placeholder="Samsung Galaxy A15"></label>
+      <label>Power mode<input id="device-power" required maxlength="80" placeholder="Battery, balanced"></label>
+      <button id="benchmark-run" type="submit" disabled>Run benchmark</button>
+      <button id="benchmark-export" type="button" hidden>Download results</button>
+    </form>
+    <output id="benchmark-state" aria-live="polite">Waiting for the arena.</output>
+  </section>
   <footer><span id="telemetry">Connecting simulation</span><span id="surface">Stone</span></footer>
 </main>
 <script type="module" src="/src/main.js"></script>

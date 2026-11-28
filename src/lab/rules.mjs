@@ -31,14 +31,17 @@ function segmentDistanceSquared(point, start, end) {
 export function bladeContact(previous, current, target) {
   // Four subdivisions cover between-tick weapon motion. Each intermediate edge is tested
   // against the standing torso capsule, including a vertical rejection step.
+  const height = (target.height ?? 1.8) / 1.8;
+  const hips = 0.45 * height;
+  const shoulders = 1.65 * height;
   for (let index = 0; index <= 4; index++) {
     const t = index / 4;
     const base = previous.base.map((value, axis) => value + (current.base[axis] - value) * t);
     const tip = previous.tip.map((value, axis) => value + (current.tip[axis] - value) * t);
     const dy = tip[1] - base[1];
-    const entry = dy ? (0.45 - base[1]) / dy : 0;
-    const exit = dy ? (1.65 - base[1]) / dy : 1;
-    if (!dy && (base[1] < 0.45 || base[1] > 1.65)) continue;
+    const entry = dy ? (hips - base[1]) / dy : 0;
+    const exit = dy ? (shoulders - base[1]) / dy : 1;
+    if (!dy && (base[1] < hips || base[1] > shoulders)) continue;
     const from = Math.max(0, Math.min(entry, exit));
     const to = Math.min(1, Math.max(entry, exit));
     if (from > to) continue;

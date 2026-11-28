@@ -70,3 +70,18 @@ footer{display:flex;justify-content:space-between;padding:11px 0 14px;color:var(
 }
 @media(max-width:470px){.round span{display:none}.round strong{margin-top:0}.gate p{font-size:.77rem}.gate{bottom:7%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.lab-nav{display:flex;gap:clamp(9px,2vw,26px);align-items:center}
+.lab-nav a{color:var(--muted);font-size:.82rem;text-decoration:none;padding:.35rem 0}
+.lab-nav a[aria-current=page]{color:var(--cream);border-bottom:1px solid var(--sand)}
+.lab-nav a:hover,.lab-nav a:focus-visible{color:var(--sand)}
+.matchup select{max-width:14rem}
+.benchmark{margin:1rem 0;border:1px solid var(--line);padding:1rem}
+.benchmark h2{margin:0;font-size:1.12rem}
+.benchmark p,.benchmark output{color:var(--muted);font-size:.85rem}
+.benchmark output{display:block;margin-top:1rem}
+.tools input{max-width:11rem;background:#1c1a20;border:1px solid #5a4940;padding:.42rem;border-radius:3px;color:var(--cream);font:550 .72rem var(--body)}
+@media(max-width:530px){
+  .mast{gap:10px}.brand{font-size:.59rem;letter-spacing:.07em;gap:6px}.brand-mark{width:12px;height:12px;flex:none}
+  .brand span:not(.brand-mark){display:none}.lab-nav a{font-size:.71rem}
+  #audio{padding:.35rem;font-size:.61rem}.matchup select{max-width:39vw}
+}
