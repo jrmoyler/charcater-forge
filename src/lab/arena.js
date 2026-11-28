@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { COVER } from './traversal.mjs';
 
 function random(seed = 73) {
   return () => {
@@ -33,6 +35,61 @@ function stoneTexture() {
   texture.wrapS = texture.wrapT = T.RepeatWrapping;
   texture.anisotropy = 4;
   return texture;
+}
+
+function addCover(scene, texture, low) {
+  const ceramic = new T.MeshStandardMaterial({
+    color: 0x575653, map: texture, bumpMap: texture, bumpScale: 0.035, roughness: 0.78,
+  });
+  const housing = new T.MeshStandardMaterial({ color: 0x343d43, metalness: 0.76, roughness: 0.43 });
+  const inlay = new T.MeshStandardMaterial({ color: 0x809298, metalness: 0.6, roughness: 0.45 });
+  const { width, depth, height } = COVER[0];
+  const foot = new RoundedBoxGeometry(width - 0.1, 0.12, depth - 0.08, 2, 0.04);
+  const body = new RoundedBoxGeometry(width - 0.09, height - 0.26, depth - 0.08, 2, 0.105);
+  const deck = new RoundedBoxGeometry(width, 0.16, depth, 3, 0.055);
+  const fastener = new T.CylinderGeometry(0.055, 0.055, 0.012, 6);
+  const seam = new T.BoxGeometry(0.56, 0.024, 0.018);
+  const legs = new T.InstancedMesh(foot, housing, COVER.length);
+  const shells = new T.InstancedMesh(body, ceramic, COVER.length);
+  const decks = new T.InstancedMesh(deck, housing, COVER.length);
+  const bolts = new T.InstancedMesh(fastener, inlay, COVER.length * 4);
+  const transform = new T.Object3D();
+
+  for (const [index, box] of COVER.entries()) {
+    transform.position.set(box.x, 0.06, box.z);
+    transform.updateMatrix();
+    legs.setMatrixAt(index, transform.matrix);
+    transform.position.y = (height - 0.26) / 2 + 0.1;
+    transform.updateMatrix();
+    shells.setMatrixAt(index, transform.matrix);
+    transform.position.y = height - 0.08;
+    transform.updateMatrix();
+    decks.setMatrixAt(index, transform.matrix);
+    let bolt = index * 4;
+    for (const side of [-1, 1]) {
+      for (const edge of [-1, 1]) {
+        transform.position.set(box.x + edge * (width / 2 - 0.14), height - 0.003, box.z + side * (depth / 2 - 0.14));
+        transform.updateMatrix();
+        bolts.setMatrixAt(bolt++, transform.matrix);
+      }
+    }
+
+    const color = index === 0 ? 0xe7ab62 : 0x77c1d5;
+    const signal = new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.72, roughness: 0.5 });
+    const seams = new T.InstancedMesh(seam, signal, 4);
+    let slot = 0;
+    for (const side of [-1, 1]) {
+      for (const edge of [-1, 1]) {
+        transform.position.set(box.x + edge * 0.37, height - 0.138, box.z + side * (depth / 2 - 0.006));
+        transform.updateMatrix();
+        seams.setMatrixAt(slot++, transform.matrix);
+      }
+    }
+    scene.add(seams);
+  }
+  legs.receiveShadow = shells.receiveShadow = decks.receiveShadow = true;
+  shells.castShadow = decks.castShadow = !low;
+  scene.add(legs, shells, decks, bolts);
 }
 
 export function createArena(scene, low) {
@@ -108,6 +165,7 @@ export function createArena(scene, low) {
   plates.count = tile;
   plates.receiveShadow = true;
   scene.add(plates);
+  addCover(scene, texture, low);
 
   const brass = new T.MeshStandardMaterial({ color: 0xb08053, metalness: 0.65, roughness: 0.68 });
   for (const [inner, outer] of [[6.09, 6.145], [7.98, 8.02], [0.77, 0.8], [1.25, 1.27]]) {

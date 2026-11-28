@@ -9,6 +9,7 @@ export function createFX(scene, low) {
   const colors = new Float32Array(capacity * 3);
   const sizes = new Float32Array(capacity);
   const geometry = new T.BufferGeometry();
+  geometry.setDrawRange(0, 0);
   for (const [name, data, stride] of [['position', positions, 3], ['tint', colors, 3], ['size', sizes, 1]]) {
     geometry.setAttribute(name, new T.BufferAttribute(data, stride).setUsage(T.DynamicDrawUsage));
   }
@@ -25,6 +26,17 @@ export function createFX(scene, low) {
   const effects = [];
   const rings = new T.RingGeometry(0.94, 1, 64, 1);
   const glyphs = new T.RingGeometry(0.78, 0.79, 6);
+  const sweep = new T.RingGeometry(0.86, 1, 32, 1, -1.2, 2.4);
+  const tube = new T.CylinderGeometry(1, 1, 1, 6, 1, true);
+  const up = new T.Vector3(0, 1, 0);
+  const white = new T.Color(0xffffff);
+  const signal = {
+    ray: new T.Color(0x72dfff),
+    kinetic: new T.Color(0xffbc61),
+    parry: new T.Color(0xa8f7ff),
+    counter: new T.Color(0xffe6a1),
+    traversal: new T.Color(0x80bec6),
+  };
   const material = (color, opacity) => new T.MeshBasicMaterial({ color, opacity, transparent: true, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending });
   let shake = 0;
   let clock = 0;
@@ -39,12 +51,40 @@ export function createFX(scene, low) {
     }
   }
 
+  function sparks(point, direction, color, { count, speed, spread, gravity = 10, life = 0.3 }) {
+    const limit = low ? Math.ceil(count * 0.55) : count;
+    for (let i = 0; i < limit && particles.length < capacity; i++) {
+      const velocity = 0.35 + Math.random() * 0.95;
+      const duration = life * (0.48 + Math.random() * 0.85);
+      particles.push({
+        x: point.x, y: point.y, z: point.z,
+        vx: (direction.x + (Math.random() - 0.5) * spread) * speed * velocity,
+        vy: (direction.y + (Math.random() - 0.15) * spread) * speed * velocity,
+        vz: (direction.z + (Math.random() - 0.5) * spread) * speed * velocity,
+        color, life: duration, max: duration, gravity, size: 0.22 + Math.random() * 0.44,
+      });
+    }
+  }
+
+  function transient(shape, color, life, animate) {
+    const mesh = new T.Mesh(shape, material(color, 0));
+    mesh.material.toneMapped = false;
+    mesh.renderOrder = 2;
+    animate(mesh, 0, 0);
+    scene.add(mesh);
+    effects.push({ mesh, life, max: life, animate });
+    return mesh;
+  }
+
   function ring(cue, radius, life, glyph = false) {
-    const mesh = new T.Mesh(glyph ? glyphs : rings, material(colorOf(cue.element), 0.93));
+    const fixed = cue.kind === 'telegraph';
+    const mesh = transient(glyph ? glyphs : rings, colorOf(cue.element), life, (mesh, progress, dt) => {
+      mesh.material.opacity = (1 - progress) ** 1.2 * 0.95;
+      mesh.scale.setScalar(radius * (fixed ? 1 : 0.54 + progress * 0.69));
+      if (glyph) mesh.rotation.z += dt * 1.8;
+    });
     mesh.position.set(cue.x, 0.035, cue.z);
     mesh.rotation.x = -Math.PI / 2;
-    scene.add(mesh);
-    effects.push({ mesh, life, max: life, radius, glyph });
   }
 
   // Blade ribbons: each owner keeps a short history of edge samples. The strip is rebuilt
@@ -170,8 +210,99 @@ export function createFX(scene, low) {
     lightEnergy = Math.max(lightEnergy, energy);
   }
 
+  function streak(origin, direction, length, width, color, life, opacity, travel = 0) {
+    const mesh = transient(tube, color, life, (mesh, progress) => {
+      const remaining = 1 - progress;
+      const span = length * (1 - progress * (travel ? 0.62 : 0.14));
+      mesh.position.copy(origin).addScaledVector(direction, span / 2 + travel * progress);
+      mesh.scale.set(width * remaining + 0.002, span, width * remaining + 0.002);
+      mesh.material.opacity = opacity * remaining ** 1.5;
+    });
+    mesh.quaternion.setFromUnitVectors(up, direction);
+  }
+
+  function shot(cue) {
+    if (!cue.from || !cue.to) return;
+    const origin = new T.Vector3().fromArray(cue.from);
+    const endpoint = new T.Vector3().fromArray(cue.to);
+    const direction = endpoint.clone().sub(origin);
+    const distance = direction.length();
+    if (distance < 0.02) return;
+    direction.divideScalar(distance);
+    const kinetic = cue.weapon === 'kinetic';
+    const color = kinetic ? signal.kinetic : signal.ray;
+    const element = kinetic ? 'force' : 'frost';
+    if (kinetic) {
+      const span = Math.min(distance, Math.max(0.6, distance * 0.48));
+      streak(origin, direction, span, 0.026, color, 0.09, 0.95, distance - span);
+      streak(origin, direction, Math.min(distance, 0.42), 0.07, white, 0.06, 0.86);
+      sparks(origin, direction, color, { count: 10, speed: 6, spread: 0.5, life: 0.24 });
+    } else {
+      streak(origin, direction, distance, 0.018, white, 0.115, 0.96);
+      streak(origin, direction, distance, 0.059, color, 0.185, 0.78);
+      if (!low) streak(origin, direction, distance, 0.115, color, 0.22, 0.2);
+      sparks(origin, direction, color, { count: 12, speed: 4, spread: 0.65, gravity: 2, life: 0.24 });
+    }
+    flash(origin.x, origin.y, origin.z, element, kinetic ? 1.08 : 0.76, kinetic ? 0.115 : 0.145);
+    bounce(origin.x, origin.y, origin.z, element, 9);
+    if (cue.cover) {
+      flash(endpoint.x, endpoint.y, endpoint.z, 'force', kinetic ? 1.28 : 1.03, 0.16);
+      sparks(endpoint, direction.clone().negate(), signal.kinetic, { count: 19, speed: 4.3, spread: 1.65, life: 0.26 });
+    }
+    shake = Math.max(shake, kinetic ? 0.041 : 0.027);
+  }
+
+  function defense(cue, counter) {
+    const point = new T.Vector3(cue.x, cue.y ?? 1.02, cue.z);
+    const color = counter ? signal.counter : signal.parry;
+    const element = counter ? 'force' : 'frost';
+    const shape = counter ? glyphs : rings;
+    const pulse = transient(shape, color, counter ? 0.31 : 0.38, (mesh, progress) => {
+      mesh.scale.setScalar((counter ? 0.7 : 0.49) + progress * (counter ? 0.77 : 1.54));
+      mesh.material.opacity = (1 - progress) ** 1.55;
+    });
+    pulse.position.copy(point);
+    pulse.rotation.set(-0.34, 0, counter ? Math.PI / 6 : 0);
+    const normal = new T.Vector3(cue.dx ?? 0, 0, cue.dz ?? 0);
+    if (cue.from?.length === 3) normal.set(cue.from[0] - point.x, 0, cue.from[2] - point.z);
+    if (normal.lengthSq() > 0.01) pulse.rotation.y = Math.atan2(normal.x, normal.z);
+    ring({ x: point.x, z: point.z, element }, counter ? 1.05 : 1.46, 0.31, counter);
+    flash(point.x, point.y, point.z, element, counter ? 1.5 : 2.1, 0.18);
+    bounce(point.x, point.y, point.z, element, counter ? 16 : 23);
+    sparks(point, normal.normalize(), color, { count: counter ? 18 : 27, speed: counter ? 4.5 : 6.8, spread: 1.65, gravity: 5, life: 0.33 });
+    shake = Math.max(shake, counter ? 0.058 : 0.09);
+  }
+
+  function traversal(cue, action) {
+    const point = new T.Vector3(cue.x, Math.max(0.055, cue.y ?? 0.055), cue.z);
+    const reverse = new T.Vector3(-(cue.dx ?? 0), 0, -(cue.dz ?? 0));
+    const land = action === 'land';
+    const skid = action === 'skid' || action === 'slide';
+    const surge = action === 'surge' || action === 'dash';
+    const intensity = T.MathUtils.clamp(cue.strength ?? ((cue.speed ?? 4) / 9), 0, 1);
+    const duration = skid ? 0.41 : surge ? 0.30 : 0.32;
+    const movementColor = skid ? signal.kinetic : signal.traversal;
+    const wave = transient(land ? rings : sweep, movementColor, duration, (mesh, progress) => {
+      const span = 0.29 + progress * (land ? 0.95 + intensity * 0.55 : 0.83);
+      mesh.scale.set(span * (surge ? 1.64 : 1), span, 1);
+      mesh.position.copy(point).addScaledVector(reverse, progress * (surge ? 0.8 : 0.18));
+      mesh.material.opacity = (1 - progress) ** 1.45 * (0.38 + intensity * 0.38);
+    });
+    wave.rotation.set(-Math.PI / 2, 0, Math.atan2(-reverse.z, reverse.x));
+    sparks(point, reverse, movementColor, {
+      count: skid ? 18 : land ? 10 + Math.ceil(intensity * 12) : 12,
+      speed: land ? 2.1 + intensity * 1.7 : surge ? 4 : 2.8,
+      spread: land ? 2.4 : 1.1, gravity: 7, life: skid ? 0.43 : 0.29,
+    });
+    if (land) shake = Math.max(shake, intensity * 0.026);
+  }
+
   function cue(cue) {
     if (cue.kind === 'trail') trail(cue);
+    if (cue.kind === 'shot') shot(cue);
+    if (cue.kind === 'parry' || cue.kind === 'counter') defense(cue, cue.kind === 'counter');
+    if (cue.kind === 'traversal') traversal(cue, cue.action);
+    if (['vault', 'skid', 'surge', 'land'].includes(cue.kind)) traversal(cue, cue.kind);
     if (cue.kind === 'telegraph') {
       ring(cue, 1.38, 0.48);
       ring(cue, 1.38, 0.48, true);
@@ -184,10 +315,13 @@ export function createFX(scene, low) {
       shake = Math.max(shake, 0.08);
     }
     if (cue.kind === 'hit') {
-      burst(cue.x, 1.05, cue.z, cue.guard ? 'frost' : cue.element, cue.heavy ? 51 : 29, cue.heavy ? 5.4 : 3);
-      flash(cue.x, 1.15, cue.z, cue.guard ? 'frost' : cue.element, cue.heavy ? 2.6 : 1.7, cue.heavy ? 0.2 : 0.14);
-      bounce(cue.x, 1.2, cue.z, cue.guard ? 'frost' : cue.element, cue.heavy ? 26 : 14);
-      shake = Math.max(shake, cue.guard ? 0.035 : cue.heavy ? 0.135 : 0.072);
+      const ranged = cue.weapon === 'ray' || cue.weapon === 'kinetic';
+      const y = cue.y ?? 1.05;
+      const element = cue.guard ? 'frost' : cue.element;
+      burst(cue.x, y, cue.z, element, ranged ? 15 : cue.heavy ? 51 : 29, ranged ? 2.3 : cue.heavy ? 5.4 : 3);
+      flash(cue.x, y + 0.1, cue.z, element, ranged ? 1.14 : cue.heavy ? 2.6 : 1.7, cue.heavy ? 0.2 : 0.14);
+      bounce(cue.x, y + 0.15, cue.z, element, ranged ? 10 : cue.heavy ? 26 : 14);
+      shake = Math.max(shake, cue.guard ? 0.035 : ranged ? 0.043 : cue.heavy ? 0.135 : 0.072);
     }
     if (cue.kind === 'reaction') {
       const [x, , z] = cue.position;
@@ -227,16 +361,11 @@ export function createFX(scene, low) {
       if (fx.life <= 0) {
         scene.remove(fx.mesh);
         fx.mesh.material.dispose();
-        if (fx.disposable) fx.mesh.geometry.dispose();
         effects.splice(i, 1);
         continue;
       }
       const progress = 1 - fx.life / fx.max;
-      fx.mesh.material.opacity = (1 - progress) ** 1.2 * (fx.disposable ? 0.65 : 0.95);
-      if (fx.radius) {
-        fx.mesh.scale.setScalar(fx.radius * (fx.max < 0.49 && fx.max > 0.46 ? 1 : 0.54 + progress * 0.69));
-        if (fx.glyph) fx.mesh.rotation.z += dt * 1.8;
-      }
+      fx.animate(fx.mesh, progress, dt);
     }
     let write = 0;
     for (const p of particles) {
@@ -245,7 +374,7 @@ export function createFX(scene, low) {
       p.x += p.vx * dt;
       p.z += p.vz * dt;
       p.y += p.vy * dt;
-      p.vy -= dt * 10;
+      p.vy -= dt * (p.gravity ?? 10);
       if (p.y < 0.03) {
         p.y = 0.03;
         p.vy *= -0.25;
@@ -275,7 +404,6 @@ export function createFX(scene, low) {
     for (const fx of effects) {
       scene.remove(fx.mesh);
       fx.mesh.material.dispose();
-      if (fx.disposable) fx.mesh.geometry.dispose();
     }
     effects.length = 0;
     geometry.setDrawRange(0, 0);

@@ -10,16 +10,20 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createArena } from './lab/arena.js';
-import { Duel, poseState } from './lab/duel.mjs';
+import { Duel, MAX_AMMO, MAX_POISE, MAX_PRESSURE, combatMoves, poseState, sightHeight } from './lab/duel.mjs';
 import { fighters, loadFighter } from './lab/fighter.js';
 import { createFX } from './lab/fx.js';
 import { createSound } from './lab/sound.js';
 import { RATE, STEP } from './lab/rules.mjs';
+import { groundHeightAt, traceCover } from './lab/traversal.mjs';
 import { commit as sourceCommit, fighterRoster } from './roster-data.js';
 import { installBenchmark } from './lab/benchmark.js';
 
 const byId = (id) => document.getElementById(id);
 const stage = byId('stage');
+const reticle = byId('reticle');
+const loadout = byId('loadout');
+const threat = byId('rival-threat');
 const query = new URLSearchParams(location.search);
 const selected = fighters.map((fighter, index) => {
   const id = query.get(index === 0 ? 'player' : 'rival') ?? fighter.model;
@@ -55,28 +59,47 @@ const opponent = byId('opponent');
 const callout = byId('callout');
 const damage = byId('damage');
 const sound = createSound();
-const actions = { KeyJ: 'light', KeyK: 'heavy', KeyL: 'cast', Space: 'dodge' };
-const movement = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyQ']);
+const actions = {
+  KeyJ: 'light', KeyK: 'heavy', KeyL: 'cast', KeyX: 'dodge',
+  Space: 'vault', ShiftLeft: 'surge', ShiftRight: 'surge', KeyC: 'skid',
+  KeyI: 'fire', KeyR: 'reload', KeyE: 'riposte', KeyV: 'stance',
+};
+const movement = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyQ', 'KeyF']);
 const keys = new Set();
-let queued;
+const queued = [];
+function queueAction(action) {
+  if (queued.length < 4) queued.push(action);
+}
 let active = false;
 let failed = false;
 let activate = () => {};
-let cameraYaw = 0;
-const clearInput = () => { keys.clear(); queued = null; };
+let cameraYaw = Math.PI / 14;
+let aimPointer = null;
+let pointerAim = false;
+const clearInput = () => {
+  keys.clear();
+  queued.length = 0;
+  aimPointer = null;
+  pointerAim = false;
+};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const low = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
 touch.hidden = true;
 
-function readInput() {
+function readInput(projectAim) {
   const x = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'));
   const z = Number(keys.has('KeyS') || keys.has('ArrowDown')) - Number(keys.has('KeyW') || keys.has('ArrowUp'));
   const length = Math.max(1, Math.hypot(x, z));
-  // Screen-relative movement: the camera orbits to stay side-on to the fight.
+  // Preserve screen-relative movement through shoulder camera transitions.
   const sx = x / length, sz = z / length;
   const cos = Math.cos(cameraYaw), sin = Math.sin(cameraYaw);
-  const input = { x: sx * cos + sz * sin, z: -sx * sin + sz * cos, guard: keys.has('KeyQ'), action: queued, element: element.value };
-  queued = null;
+  const action = queued.shift();
+  const input = {
+    x: sx * cos + sz * sin, z: -sx * sin + sz * cos,
+    guard: keys.has('KeyQ'), aim: pointerAim || keys.has('KeyF') || action === 'aimed-fire',
+    aimPoint: pointerAim && aimPointer ? projectAim(aimPointer) : undefined,
+    action: action === 'aimed-fire' ? 'fire' : action, element: element.value,
+  };
   return input;
 }
 
@@ -84,15 +107,38 @@ window.addEventListener('keydown', (event) => {
   if (!active || event.altKey || event.metaKey || event.ctrlKey || event.target.closest?.('button,select,summary,input')) return;
   if (movement.has(event.code) || actions[event.code]) event.preventDefault();
   if (movement.has(event.code)) keys.add(event.code);
-  if (!event.repeat && actions[event.code]) queued = actions[event.code];
+  if (!event.repeat && actions[event.code]) queueAction(actions[event.code]);
 });
 window.addEventListener('keyup', (event) => keys.delete(event.code));
 window.addEventListener('blur', clearInput);
+function trackAim(event) {
+  const bounds = stage.getBoundingClientRect();
+  aimPointer = {
+    x: Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)),
+    y: Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height)),
+  };
+}
+stage.addEventListener('contextmenu', (event) => { if (active) event.preventDefault(); });
+stage.addEventListener('mousedown', (event) => {
+  if (!active || event.sourceCapabilities?.firesTouchEvents) return;
+  if (event.button === 2) {
+    event.preventDefault();
+    pointerAim = true;
+    trackAim(event);
+  } else if (event.button === 0) {
+    if (pointerAim) trackAim(event);
+    queueAction('fire');
+  }
+});
+window.addEventListener('mousemove', (event) => { if (pointerAim) trackAim(event); });
+window.addEventListener('mouseup', (event) => { if (event.button === 2) pointerAim = false; });
 document.addEventListener('visibilitychange', clearInput);
 
 for (const button of touch.querySelectorAll('button')) {
   const { hold, action } = button.dataset;
-  if (action) button.addEventListener('click', () => { if (active) queued = action; });
+  if (action) button.addEventListener('click', () => {
+    if (active) queueAction(action === 'fire' ? 'aimed-fire' : action);
+  });
   if (!hold) continue;
   button.addEventListener('pointerdown', (event) => {
     if (!active) return;
@@ -117,6 +163,7 @@ function failure(message) {
   active = false;
   gate.hidden = false;
   touch.hidden = true;
+  loadout.hidden = reticle.hidden = threat.hidden = true;
   reset.disabled = true;
   start.disabled = false;
   start.textContent = 'Reload arena';
@@ -149,9 +196,11 @@ async function boot() {
 
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(31, 1, 0.1, 120);
+  const environment = new RoomEnvironment();
   const pmrem = new T.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = pmrem.fromScene(environment, 0.032).texture;
   scene.environmentIntensity = 0.42;
+  environment.dispose();
   pmrem.dispose();
   const arena = createArena(scene, low);
   const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: low ? 0 : 4 }));
@@ -206,14 +255,29 @@ async function boot() {
   if (failed) return;
 
   const hud = new Map(selected.map(({ id }) => [id, {
-    health: byId(`${id}-health`), stamina: byId(`${id}-stamina`), hp: byId(`${id}-hp`), state: byId(`${id}-state`),
+    health: byId(`${id}-health`), stamina: byId(`${id}-stamina`), hp: byId(`${id}-hp`),
+    state: byId(`${id}-state`), poise: byId(`${id}-poise`), stance: byId(`${id}-stance`),
   }]));
   const cameraAnchor = new T.Vector3();
   const cameraGoal = new T.Vector3();
   const marker = new T.Vector3();
-  const labels = { light: 'QUICK CUT', heavy: 'BREAKER', cast: 'SEAL', guard: 'GUARD', dodge: 'EVADE', stagger: 'STAGGER', down: 'DOWN' };
+  const ammo = byId('ammo');
+  const charge = byId('charge');
+  const advantage = byId('advantage');
+  const labels = {
+    light: 'QUICK CUT', heavy: 'BREAKER', cast: 'SEAL', guard: 'GUARD', dodge: 'EVADE', stagger: 'STAGGER',
+    down: 'DOWN', fire: 'FIRING', reload: 'RELOADING', riposte: 'RIPOSTE', vault: 'VAULT', skid: 'SLIDE', surge: 'SURGE',
+  };
+  const ray = new T.Raycaster();
+  const aimNdc = new T.Vector2();
+  const aimPlane = new T.Plane(new T.Vector3(0, 1, 0));
+  const aimIntersection = new T.Vector3();
+  const shoulder = new T.Vector3();
+  const shoulderLook = new T.Vector3();
+  const cameraTraceStart = new T.Vector3();
+  let sideYaw = 0;
   let duel;
-  let accumulation = 0, idleClock = 0, hitStop = 0, messageTime = 0, slowMotion = 0, punch = 0, finale = 0;
+  let accumulation = 0, idleClock = 0, hitStop = 0, messageTime = 0, slowMotion = 0, punch = 0, finale = 0, aimBlend = 0;
   const previous = new Map();
   const cameraLook = new T.Vector3();
   const rendered = new Map();
@@ -224,6 +288,7 @@ async function boot() {
     startRound() { begin({ opponent: 'duel', climate: 'rain' }); },
     finishRound() { begin(); },
   }) : null;
+  if (benchmark) renderer.info.autoReset = false;
 
   function makeRound(options = {}) {
     duel = new Duel({
@@ -239,6 +304,8 @@ async function boot() {
     displayTick = -1;
     accumulation = hitStop = messageTime = slowMotion = punch = finale = 0;
     previous.clear();
+    aimBlend = 0;
+    reticle.hidden = threat.hidden = true;
     callout.textContent = '';
     damage.replaceChildren();
     fx.clear();
@@ -266,18 +333,35 @@ async function boot() {
 
   function handleCue(event) {
     benchmark?.cue(event);
-    fx.cue(event);
+    if (event.kind === 'shot') {
+      const view = views.get(event.owner);
+      const shooter = duel.actors.find(({ id }) => id === event.owner);
+      if (view?.anchor && shooter) {
+        const shotPose = poseState(shooter, duel.tick);
+        const fire = combatMoves.fire;
+        view.pose({ ...shotPose, mode: 'fire', progress: fire.startup / (fire.startup + fire.active + fire.recovery) });
+        const muzzle = view.anchor('muzzle', marker);
+        fx.cue(muzzle ? { ...event, from: muzzle.toArray() } : event);
+      } else fx.cue(event);
+    } else fx.cue(event);
     sound.cue(event);
     if (event.kind === 'reaction') message(event.name.toUpperCase());
+    if (event.kind === 'parry') {
+      message('PARRY');
+      if (!reduced) punch = Math.max(punch, 0.5);
+    }
+    if (event.kind === 'empty' && event.owner === selected[0].id) message('RELOAD');
+    if (event.kind === 'shot' && event.cover) message('COVER BLOCKED');
     if (event.kind === 'hit') {
       if (!reduced) hitStop = Math.max(hitStop, event.guard ? 0.03 : event.heavy ? 0.11 : 0.06);
       if (!reduced) punch = Math.max(punch, event.guard ? 0.25 : event.heavy ? 1 : 0.55);
       const attacker = duel.actors.find((a) => a.id !== event.targetId);
       views.get(event.targetId)?.impact(event.guard ? 0.25 : event.heavy ? 1.15 : 0.7, attacker.x, attacker.z);
-      if (event.broken) message('GUARD BROKEN');
+      if (event.poiseBroken) message('POISE BROKEN');
+      else if (event.broken) message('GUARD BROKEN');
       else if (event.guard) message('BLOCKED');
       if (reduced || damage.childElementCount >= 12) return;
-      marker.set(event.x, 1.98, event.z).project(camera);
+      marker.set(event.x, (event.y ?? 0) + 1.98, event.z).project(camera);
       const label = document.createElement('span');
       label.className = 'damage-number';
       label.textContent = String(event.damage);
@@ -297,11 +381,21 @@ async function boot() {
       view.hp.textContent = hp.health;
       view.health.value = hp.health;
       view.stamina.value = actor.stamina;
-      view.state.textContent = labels[actor.mode] ?? hp.statuses.at(-1)?.kind?.toUpperCase() ?? 'READY';
+      view.poise.max = MAX_POISE;
+      view.poise.value = actor.poise;
+      const motion = actor.traversal?.phase;
+      view.state.textContent = labels[actor.mode] ?? labels[motion] ?? hp.statuses.at(-1)?.kind?.toUpperCase() ?? 'READY';
+      view.stance.textContent = actor.stance;
     }
     const seconds = Math.floor(duel.tick / RATE);
     byId('clock').textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-    const [player] = duel.actors;
+    const [player, rival] = duel.actors;
+    ammo.textContent = `${player.ammo} / ${MAX_AMMO}`;
+    charge.max = MAX_PRESSURE;
+    charge.value = player.pressure;
+    advantage.textContent = player.riposteUntil > duel.tick ? 'RIPOSTE AVAILABLE'
+      : rival.openUntil > duel.tick ? 'RIVAL EXPOSED'
+      : player.chain > 1 ? `${player.chain} CONNECTED` : player.ammo === 0 ? 'RELOAD' : '';
     const ground = duel.surface.sample(player.x, player.z);
     byId('surface').textContent = `${ground.material.toUpperCase()} · ${Math.round(ground.wetness * 100)}% WET · ${Math.round(ground.friction * 100)}% GRIP`;
     byId('telemetry').textContent = `30 HZ SIM · ${duel.combat.stats.reactions} REACTIONS`;
@@ -311,7 +405,7 @@ async function boot() {
     makeRound(options);
     active = true;
     gate.hidden = true;
-    touch.hidden = false;
+    touch.hidden = loadout.hidden = false;
     reset.disabled = false;
     document.activeElement?.blur();
   }
@@ -328,6 +422,21 @@ async function boot() {
   }
   element.addEventListener('change', () => { if (active) element.blur(); });
 
+  function projectAim(point) {
+    const [, rival] = duel.actors;
+    const targetY = sightHeight(rival);
+    aimNdc.set(point.x * 2 - 1, 1 - point.y * 2);
+    aimPlane.constant = -targetY;
+    ray.setFromCamera(aimNdc, camera);
+    if (ray.ray.intersectPlane(aimPlane, aimIntersection)) return { x: aimIntersection.x, y: targetY, z: aimIntersection.z };
+    // A pointer above the target plane is a high miss and never a lock-on shot.
+    return {
+      x: ray.ray.origin.x + ray.ray.direction.x * 20,
+      y: ray.ray.origin.y + ray.ray.direction.y * 20,
+      z: ray.ray.origin.z + ray.ray.direction.z * 20,
+    };
+  }
+
   renderer.setAnimationLoop((now) => {
     if (failed || document.hidden) { last = now; return; }
     const frameDt = Math.max(0, Math.min((now - last) / 1000, 0.10));
@@ -342,15 +451,15 @@ async function boot() {
       while (accumulation >= STEP && hitStop <= 0) {
         accumulation -= STEP;
         if (benchmark?.running && duel.winner) makeRound({ opponent: 'duel', climate: 'rain' });
-        for (const a of duel.actors) previous.set(a.id, { x: a.x, z: a.z });
-        duel.step(benchmark?.running ? benchmark.input(duel) : readInput());
+        for (const a of duel.actors) previous.set(a.id, { x: a.x, z: a.z, y: a.traversal?.y ?? 0 });
+        duel.step(benchmark?.running ? benchmark.input(duel) : readInput(projectAim));
         for (const event of duel.cues) handleCue(event);
       }
     } else if (duel.winner) {
       accumulation += dt;
       while (accumulation >= STEP) {
         accumulation -= STEP;
-        for (const a of duel.actors) previous.set(a.id, { x: a.x, z: a.z });
+        for (const a of duel.actors) previous.set(a.id, { x: a.x, z: a.z, y: a.traversal?.y ?? 0 });
         duel.step();
       }
     }
@@ -360,7 +469,7 @@ async function boot() {
       message(duel.winner === 'draw' ? 'DOUBLE K.O.' : 'K.O.');
       active = false;
       clearInput();
-      touch.hidden = true;
+      touch.hidden = loadout.hidden = reticle.hidden = threat.hidden = true;
       gate.hidden = false;
       byId('gate-kicker').textContent = 'DUEL COMPLETE';
       byId('gate-heading').textContent = duel.winner === 'draw' ? 'Double knockout' : `${selected.find((c) => c.id === duel.winner).title} wins`;
@@ -376,34 +485,47 @@ async function boot() {
       const state = poseState(actor, duel.winner || active ? duel.tick : idleClock, blend);
       state.x = from.x + (actor.x - from.x) * blend;
       state.z = from.z + (actor.z - from.z) * blend;
+      const altitude = actor.traversal?.y ?? 0;
+      state.y = (from.y ?? altitude) + (altitude - (from.y ?? altitude)) * blend;
       rendered.set(actor.id, state);
       views.get(actor.id).animate(state, dt);
       const blob = contacts.get(actor.id);
-      blob.position.set(state.x, 0.02, state.z);
-      blob.material.opacity = actor.mode === 'down' ? 0.6 : 1;
+      const groundY = groundHeightAt(state.x, state.z);
+      blob.position.set(state.x, groundY + 0.02, state.z);
+      blob.material.opacity = actor.mode === 'down' ? 0.6 : 1 / (1 + Math.max(0, state.y - groundY) * 1.6);
     }
     const ra = rendered.get(a.id), rb = rendered.get(b.id);
     const separation = Math.hypot(ra.x - rb.x, ra.z - rb.z);
-    // Keep the camera side-on to the fighters' axis, choosing the side nearest the current view.
+    const aiming = active && (pointerAim || keys.has('KeyF') || ra.aiming);
+    const portrait = camera.aspect < 0.85;
+    const aimTarget = aiming && !portrait ? 1 : 0;
+    aimBlend += (aimTarget - aimBlend) * (1 - Math.exp(-frameDt * (reduced ? 24 : 8)));
+    // Close the orbit toward the player's shoulder while retaining a wide melee view.
     if (separation > 0.4) {
-      let side = Math.atan2(-(rb.z - ra.z), rb.x - ra.x);
+      const bearing = Math.atan2(rb.x - ra.x, rb.z - ra.z);
+      let side = bearing - Math.PI / 2;
       const flipped = side + Math.PI;
-      const diff = (angle) => Math.abs(Math.atan2(Math.sin(angle - cameraYaw), Math.cos(angle - cameraYaw)));
+      const diff = (angle) => Math.abs(Math.atan2(Math.sin(angle - sideYaw), Math.cos(angle - sideYaw)));
       if (diff(flipped) < diff(side)) side = flipped;
-      const delta = Math.atan2(Math.sin(side - cameraYaw), Math.cos(side - cameraYaw));
-      cameraYaw += delta * (1 - Math.exp(-frameDt * 1.6));
+      sideYaw = side;
+      const rear = bearing + Math.PI;
+      const aimDelta = Math.atan2(Math.sin(rear - side), Math.cos(rear - side));
+      const wideOffset = portrait ? -0.24 : -0.12;
+      const goal = side + aimDelta * (wideOffset + aimBlend * (1 - wideOffset));
+      const delta = Math.atan2(Math.sin(goal - cameraYaw), Math.cos(goal - cameraYaw));
+      cameraYaw += delta * (1 - Math.exp(-frameDt * (1.6 + aimBlend * 4)));
     }
     punch *= Math.exp(-frameDt * 7);
     finale = Math.max(0, finale - frameDt * 0.35);
     const zoom = Math.max(0, separation - 2.2);
     const tall = Math.max(1, 0.92 / camera.aspect);
-    cameraGoal.set((ra.x + rb.x) * 0.5, 1.02, (ra.z + rb.z) * 0.5);
+    cameraGoal.set((ra.x + rb.x) * 0.5, 1.02 + (ra.y + rb.y) * 0.38, (ra.z + rb.z) * 0.5);
     cameraAnchor.lerp(cameraGoal, 1 - Math.exp(-Math.max(frameDt, 0.012) * 5));
     const shake = fx.update(dt) * (reduced ? 0 : 1);
     const push = 1 - punch * 0.06 - finale * 0.22;
     const back = (5.9 + zoom * 0.82) * tall * push;
     const height = (1.85 + zoom * 0.26) * Math.sqrt(tall) * push + 0.25;
-    const sway = reduced ? 0 : 1;
+    const sway = reduced ? 0 : 1 - aimBlend;
     const t = now / 1000;
     const orbit = cameraYaw + Math.sin(t * 0.21) * 0.05 * sway;
     camera.position.set(
@@ -412,16 +534,56 @@ async function boot() {
       cameraAnchor.z + Math.cos(orbit) * back,
     );
     cameraLook.copy(cameraAnchor);
-    cameraLook.y = 1.02 - finale * 0.25;
+    cameraLook.y -= finale * 0.25;
+    const shoulderDistance = 3.55 + Math.min(1.2, separation * 0.09);
+    shoulder.set(
+      ra.x + Math.sin(cameraYaw) * shoulderDistance + Math.cos(cameraYaw) * 0.66,
+      1.86 + ra.y,
+      ra.z + Math.cos(cameraYaw) * shoulderDistance - Math.sin(cameraYaw) * 0.66,
+    );
+    shoulderLook.set(
+      ra.x + (rb.x - ra.x) * 0.8,
+      0.92 + rb.y + b.height * 0.15,
+      ra.z + (rb.z - ra.z) * 0.8,
+    );
+    if (aimBlend > 0.01) {
+      cameraTraceStart.set(ra.x, ra.y + 1.28, ra.z);
+      const block = traceCover(cameraTraceStart.toArray(), shoulder.toArray());
+      if (block) shoulder.lerpVectors(cameraTraceStart, shoulder, Math.max(0, block.t - 0.06));
+    }
+    camera.position.lerp(shoulder, aimBlend);
+    cameraLook.lerp(shoulderLook, aimBlend);
     camera.lookAt(cameraLook);
-    const fov = 31 - punch * 1.6 - finale * 3;
+    const fov = (portrait ? 44 : 31) + 10 * aimBlend - punch * 1.6 - finale * 3;
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    camera.updateMatrixWorld();
+    reticle.hidden = !aiming;
+    if (aiming) {
+      marker.set(rb.x, sightHeight(b) + rb.y - (b.traversal?.y ?? 0), rb.z).project(camera);
+      const x = pointerAim && aimPointer ? aimPointer.x : 0.5 + marker.x / 2;
+      const y = pointerAim && aimPointer ? aimPointer.y : 0.5 - marker.y / 2;
+      reticle.hidden = x < 0 || x > 1 || y < 0 || y > 1;
+      reticle.style.setProperty('--focus', ra.aimCharge.toFixed(2));
+      reticle.style.left = `${x * 100}%`;
+      reticle.style.top = `${y * 100}%`;
+    }
+    const windup = active && ['fire', 'heavy', 'cast'].includes(rb.mode)
+      && rb.age < combatMoves[rb.mode].startup;
+    const settlingShot = active && rb.aiming && rb.aimCharge > 0.35 && rb.mode !== 'fire';
+    threat.hidden = !windup && !settlingShot;
+    if (!threat.hidden) {
+      marker.set(rb.x, rb.y + b.height + 0.27, rb.z).project(camera);
+      threat.textContent = settlingShot ? 'AIM' : rb.mode === 'fire' ? 'SHOT' : labels[rb.mode];
+      threat.style.left = `${(0.5 + marker.x / 2) * 100}%`;
+      threat.style.top = `${(0.5 - marker.y / 2) * 100}%`;
+    }
     grade.uniforms.time.value = t;
     grade.uniforms.impact.value = reduced ? 0 : punch;
     arena.followShadows(cameraAnchor, cameraYaw);
     arena.updateSurface(duel.surface, Math.floor(duel.tick / 4));
     arena.updateWeather(duel.climate === 'rain', now / 1000, cameraAnchor);
     updateUI();
+    if (benchmark) renderer.info.reset();
     composer.render(frameDt);
     benchmark?.frame(now, duel);
   });

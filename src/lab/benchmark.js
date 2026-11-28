@@ -38,7 +38,7 @@ export function installBenchmark({ renderer, sourceCommit, ids, low, reduced, st
       vendor: info ? gl.getParameter(info.UNMASKED_VENDOR_WEBGL) : null,
       width: renderer.domElement.width, height: renderer.domElement.height,
       start: null, last: null, shown: -1, frames: [], maxCalls: 0, maxTriangles: 0,
-      hits: 0, seals: 0, reactions: 0, endRounds: 0, lastRound: null,
+      hits: 0, seals: 0, shots: 0, traversals: 0, reactions: 0, endRounds: 0, lastRound: null,
     };
     startRound();
     renderer.domElement.scrollIntoView({ block: 'nearest' });
@@ -67,14 +67,16 @@ export function installBenchmark({ renderer, sourceCommit, ids, low, reduced, st
     const dx = rival.x - fighter.x, dz = rival.z - fighter.z;
     const distance = Math.hypot(dx, dz);
     const beat = Math.floor(duel.tick / 36);
-    const choices = ['light', 'heavy', 'cast', 'cast', 'dodge'];
+    const choices = ['vault', 'light', 'heavy', 'cast', 'fire', 'skid', 'cast', 'reload', 'dodge', 'surge'];
+    const choice = choices[beat % choices.length];
+    const allowAtRange = ['vault', 'surge', 'skid', 'fire', 'reload'].includes(choice);
     let action;
-    if (beat !== lastBeat && distance < 2.05 && ['idle', 'move', 'guard'].includes(fighter.mode)) {
-      action = choices[beat % choices.length];
+    if (beat !== lastBeat && (allowAtRange || distance < 2.5) && ['idle', 'move', 'guard'].includes(fighter.mode)) {
+      action = choice;
       lastBeat = beat;
     }
     const move = distance > 1.15 ? 0.92 / distance : 0;
-    return { x: dx * move, z: dz * move, action, guard: beat % 5 === 4 && !action, element: beat % 5 === 3 ? 'frost' : 'fire' };
+    return { x: dx * move, z: dz * move, action, aim: choice === 'fire', guard: choice === 'dodge' && !action, element: beat % 2 ? 'frost' : 'fire' };
   }
 
   function frame(now, duel) {
@@ -108,8 +110,8 @@ export function installBenchmark({ renderer, sourceCommit, ids, low, reduced, st
     }
 
     const measured = summarizeFrames(s.frames);
-    const activity = { hits: s.hits, seals: s.seals, reactions: s.reactions, completedRounds: s.endRounds };
-    const usable = activity.hits > 0 && activity.seals > 0;
+    const activity = { hits: s.hits, seals: s.seals, shots: s.shots, traversals: s.traversals, reactions: s.reactions, completedRounds: s.endRounds };
+    const usable = activity.hits > 0 && activity.seals > 0 && activity.shots > 0 && activity.traversals > 0;
     const rendererType = /swiftshader|llvmpipe|softpipe|software/i.test(s.gpu ?? '')
       ? 'software'
       : s.gpu ? 'renderer-reported' : 'undisclosed';
@@ -119,7 +121,7 @@ export function installBenchmark({ renderer, sourceCommit, ids, low, reduced, st
       build: __FORGE_BUILD__,
       aetherionCommit: sourceCommit,
       fighters: ids,
-      scenario: 'cinder-ring/rain-scripted-duel/1',
+      scenario: 'cinder-ring/rain-scripted-duel/2',
       warmupMs: WARMUP_MS,
       sampleTargetMs: SAMPLE_MS,
       device: { label: s.device, power: s.power, userAgent: navigator.userAgent, gpu: s.gpu, vendor: s.vendor, rendererType },
@@ -129,7 +131,7 @@ export function installBenchmark({ renderer, sourceCommit, ids, low, reduced, st
       frameIntervalsMs: s.frames.map((time) => +time.toFixed(2)),
     };
     exportButton.hidden = false;
-    stop(`${measured.fps} FPS · ${measured.p95Ms} ms p95 · ${activity.hits} hits · ${activity.seals} seals${usable ? '' : ' · incomplete workload'}`);
+    stop(`${measured.fps} FPS · ${measured.p95Ms} ms p95 · ${activity.hits} hits · ${activity.seals} seals · ${activity.shots} shots · ${activity.traversals} traversal moves${usable ? '' : ' · incomplete workload'}`);
   }
 
   function cue(event) {
@@ -137,6 +139,8 @@ export function installBenchmark({ renderer, sourceCommit, ids, low, reduced, st
     if (event.kind === 'hit') session.hits++;
     if (event.kind === 'burst') session.seals++;
     if (event.kind === 'reaction') session.reactions++;
+    if (event.kind === 'shot') session.shots++;
+    if (['vault', 'skid', 'surge'].includes(event.kind)) session.traversals++;
   }
 
   return { get running() { return Boolean(session); }, frame, input, cue };
