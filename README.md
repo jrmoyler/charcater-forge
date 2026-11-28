@@ -34,12 +34,18 @@ Touch controls include the same traversal, stance, guard, counter, and combat ac
 
 ## Runtime and source ownership
 
-- **Aetherion** supplies 30 game GLBs with skinning, textures, motion clips and hand sockets. **Arsenal Forge** supplies the katana and greatsword meshes with grip and edge markers. [The roster manifest](data/roster.json) and [weapon manifest](data/lab-assets.json) pin the source revisions and checksums.
+- **Aetherion** supplies 30 game GLBs with skinning, textures, motion clips and hand sockets. **Arsenal Forge** supplies the full pinned pack: 75 weapons with LODs, 60 armor pieces, attachments, PBR materials and props, with grip, edge and muzzle markers. Open **Armory** to equip any fighter. On Vercel the pack is served by rewrite from the Arsenal Forge deployment and the build checks its manifest against the pin; set `ARSENAL_PACK_SOURCE=bundle` to embed it (about 873 MB). [The roster manifest](data/roster.json) and [weapon manifest](data/lab-assets.json) pin the source revisions and checksums.
 - The lab samples the attached blades at 30 Hz and checks the sweep against the opponent's torso capsule during active frames. The standalone host owns movement, stamina and timing. **Ability Matrix UCSM** commits hit damage, statuses and elemental reactions. Three.js consumes the resulting cues for animation, weapon trails, particles, sound and hit stop.
 - **Motion and presentation.** The fighter rig blends directional locomotion, stance-specific posture, traversal and recoil. Grip, hand and muzzle anchors follow the animated bones. The contact windows use their fixed-step blade poses to keep contact and the visible weapon aligned.
 - **Rendering.** The wide camera preserves melee spacing and shifts over the shoulder when aiming on landscape displays. The arena uses image-based lighting, contact shadows, restrained bloom and a palette-aware grade. Low-power devices skip bloom and MSAA. Reduced-motion preferences suppress additional shake, slow motion and impact punch.
 - **Biome Triad** samples stone and basalt. Its surface layer receives seal impacts and weather, drives the ground display and traction, and only sends newly derived environment events back to UCSM. Direct impact confirmations are filtered to avoid reapplying the same event.
 - The upstream simulation modules are pinned to [Ability Matrix 6c0f22f](https://github.com/jrmoyler/Ability-Matrix/tree/6c0f22f480033aef5cc6077a73e44bf02c36e2a6/packs/sandbox/src/combat/ucsm) and [Biome Triad 6ef756e](https://github.com/jrmoyler/biome-triad/tree/6ef756ee5c41e1250264a59103536e9ddeee477d/extensions/surface-state/src). Ability Matrix's MIT notice is included beside its sources.
+
+## Gauntlet, abilities and animation
+
+- **Gauntlet** (`?mode=gauntlet`) brings in the Combat Dynamics arena: stances and ki, combo strings, four firearms, energy abilities, slowed-time cutting with sever, parries, i-frame dodges, finishers, style rank and the tactical pause, against waves of Aetherion foes. The 72 hit-to-effect recipes also play in the duel, only from UCSM-committed outcomes.
+- **Ability Codex** (B, keys 1–4) runs all 279 Ability Matrix castables from the selected fighter, each committed to UCSM exactly once, with a full-body cast performance. The sandbox and its engines are vendored byte-for-byte at Ability Matrix 6c0f22f.
+- **Animation** (`src/lab/animation/`): clips are resampled to 60 Hz, locomotion is speed-matched with toe-planted foot IK, and spring layers add weight shift, directional hit reactions, look-at and secondary motion. Knockdowns use a powered ragdoll that recovers. Gauntlet moves, ability casts and Arsenal weapon classes all play through this system (`src/lab/animation/wire.js`).
 
 ## Roster review and performance
 
