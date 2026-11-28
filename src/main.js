@@ -3,13 +3,7 @@ import '@fontsource-variable/jetbrains-mono';
 import '@fontsource/instrument-serif/latin-400.css';
 import './style.css';
 import * as T from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createArena } from './lab/arena.js';
+import { createArena, createStageRendering } from './lab/arena.js';
 import { Duel, MAX_AMMO, MAX_POISE, MAX_PRESSURE, combatMoves, poseState, sightHeight } from './lab/duel.mjs';
 import { fighters, loadFighter } from './lab/fighter.js';
 import { createFX } from './lab/fx.js';
@@ -184,10 +178,6 @@ async function boot() {
     return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, low ? 1.3 : 1.65));
-  renderer.shadowMap.enabled = !low;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
   stage.append(renderer.domElement);
   renderer.domElement.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
@@ -196,37 +186,11 @@ async function boot() {
 
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(31, 1, 0.1, 120);
-  const environment = new RoomEnvironment();
-  const pmrem = new T.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(environment, 0.032).texture;
-  scene.environmentIntensity = 0.42;
-  environment.dispose();
-  pmrem.dispose();
   const arena = createArena(scene, low);
-  const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: low ? 0 : 4 }));
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = low ? null : new UnrealBloomPass(new T.Vector2(1, 1), 0.62, 0.55, 0.82);
-  if (bloom) composer.addPass(bloom);
-  composer.addPass(new OutputPass());
-  const grade = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, impact: { value: 0 }, aspect: { value: 1 } },
-    vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float time; uniform float impact; uniform float aspect; varying vec2 vUv;
-      float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-      void main(){
-        vec2 d=vUv-.5; d.x*=aspect;
-        float r=length(d);
-        vec2 shift=d*impact*.012;
-        vec3 c=vec3(texture2D(tDiffuse,vUv+shift).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-shift).b);
-        float luma=dot(c,vec3(.299,.587,.114));
-        c=mix(vec3(luma),c,1.08);
-        c=mix(c*vec3(.93,.97,1.06),c*vec3(1.05,1.,.93),smoothstep(.15,.7,luma));
-        c*=1.-smoothstep(.45,1.15,r)*.55;
-        c+=(hash(vUv*vec2(1920.,1080.)+fract(time))-.5)*.022;
-        gl_FragColor=vec4(c,1.);
-      }`,
-  });
-  composer.addPass(grade);
+  // Renderer, IBL, HDR guard, bloom, tone mapping and grade live with the arena so the
+  // QA pose lab renders through exactly the same pipeline.
+  const rendering = createStageRendering(renderer, scene, camera, { low });
+  const { grade } = rendering;
   const contactTexture = (() => {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 64;
@@ -281,6 +245,7 @@ async function boot() {
   const previous = new Map();
   const cameraLook = new T.Vector3();
   const rendered = new Map();
+  const lookPoints = new Map(selected.map(({ id }) => [id, new T.Vector3()]));
   let last = performance.now();
   let displayTick = -1;
   const benchmark = benchmarkRequested ? installBenchmark({
@@ -317,10 +282,7 @@ async function boot() {
     if (!width || !height) return;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
-    composer.setPixelRatio(renderer.getPixelRatio());
-    composer.setSize(width, height);
-    grade.uniforms.aspect.value = camera.aspect;
+    rendering.setSize(width, height);
   }
   new ResizeObserver(resize).observe(stage);
   resize();
@@ -488,7 +450,10 @@ async function boot() {
       const altitude = actor.traversal?.y ?? 0;
       state.y = (from.y ?? altitude) + (altitude - (from.y ?? altitude)) * blend;
       rendered.set(actor.id, state);
-      views.get(actor.id).animate(state, dt);
+      const view = views.get(actor.id);
+      const other = duel.actors.find(({ id }) => id !== actor.id);
+      if (other && view.setLookTarget) view.setLookTarget(lookPoints.get(actor.id).set(other.x, (other.traversal?.y ?? 0) + 1.45, other.z));
+      view.animate(state, dt);
       const blob = contacts.get(actor.id);
       const groundY = groundHeightAt(state.x, state.z);
       blob.position.set(state.x, groundY + 0.02, state.z);
@@ -584,7 +549,7 @@ async function boot() {
     arena.updateWeather(duel.climate === 'rain', now / 1000, cameraAnchor);
     updateUI();
     if (benchmark) renderer.info.reset();
-    composer.render(frameDt);
+    rendering.render(frameDt);
     benchmark?.frame(now, duel);
   });
 }
