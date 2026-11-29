@@ -1,0 +1,243 @@
+{
+  "combinations": 1800,
+  "arsenal": "651e3802d7f3c8004c0efefece3d25d80ef1ff9b",
+  "roster": "7e80ff06105e58396cb7fe83061502b322e2cbde",
+  "limits": {
+    "clip": 0.06,
+    "clipCells": 0.05,
+    "anisotropy": 1.45,
+    "scaleMin": 0.55,
+    "scaleMax": 1.9,
+    "gap": 0.08,
+    "minRegion": 40,
+    "maxInflate": 1.32
+  },
+  "sampleRate": 10,
+  "bind": {
+    "before": 1502,
+    "after": 1615,
+    "recovered": 113,
+    "regressed": 0
+  },
+  "bySlot": {
+    "helmet": {
+      "before": 150,
+      "after": 150,
+      "recovered": 0,
+      "regressed": 0
+    },
+    "chest": {
+      "before": 117,
+      "after": 131,
+      "recovered": 14,
+      "regressed": 0
+    },
+    "shoulder": {
+      "before": 115,
+      "after": 127,
+      "recovered": 12,
+      "regressed": 0
+    },
+    "arm": {
+      "before": 113,
+      "after": 142,
+      "recovered": 29,
+      "regressed": 0
+    },
+    "glove": {
+      "before": 147,
+      "after": 147,
+      "recovered": 0,
+      "regressed": 0
+    },
+    "belt": {
+      "before": 101,
+      "after": 108,
+      "recovered": 7,
+      "regressed": 0
+    },
+    "legs": {
+      "before": 115,
+      "after": 140,
+      "recovered": 25,
+      "regressed": 0
+    },
+    "boot": {
+      "before": 127,
+      "after": 131,
+      "recovered": 4,
+      "regressed": 0
+    },
+    "cloak": {
+      "before": 117,
+      "after": 129,
+      "recovered": 12,
+      "regressed": 0
+    },
+    "mask": {
+      "before": 126,
+      "after": 133,
+      "recovered": 7,
+      "regressed": 0
+    },
+    "robe": {
+      "before": 124,
+      "after": 127,
+      "recovered": 3,
+      "regressed": 0
+    },
+    "accessory": {
+      "before": 150,
+      "after": 150,
+      "recovered": 0,
+      "regressed": 0
+    }
+  },
+  "allMotion": {
+    "before": 826,
+    "after": 894,
+    "recovered": 84,
+    "regressed": 16
+  },
+  "sharedBind": {
+    "pairs": 1502,
+    "measuredPairs": 1352,
+    "samples": 126072,
+    "clippedBefore": 13449,
+    "clippedAfter": 12674
+  },
+  "byMotion": {
+    "run": {
+      "before": {
+        "pass": 1020,
+        "clipping": 630,
+        "low-coverage": 0,
+        "unmeasured": 150,
+        "sides": 2250,
+        "samples": 27000,
+        "clippedSamples": 5775,
+        "lowCoverageSamples": 2
+      },
+      "after": {
+        "pass": 1055,
+        "clipping": 595,
+        "low-coverage": 0,
+        "unmeasured": 150,
+        "sides": 2250,
+        "samples": 27000,
+        "clippedSamples": 5365,
+        "lowCoverageSamples": 0
+      }
+    },
+    "dodge": {
+      "before": {
+        "pass": 976,
+        "clipping": 674,
+        "low-coverage": 0,
+        "unmeasured": 150,
+        "sides": 2250,
+        "samples": 22500,
+        "clippedSamples": 5605,
+        "lowCoverageSamples": 1
+      },
+      "after": {
+        "pass": 1022,
+        "clipping": 627,
+        "low-coverage": 1,
+        "unmeasured": 150,
+        "sides": 2250,
+        "samples": 22500,
+        "clippedSamples": 5277,
+        "lowCoverageSamples": 4
+      }
+    },
+    "crouch": {
+      "before": {
+        "pass": 1219,
+        "clipping": 431,
+        "low-coverage": 0,
+        "unmeasured": 150,
+        "sides": 2250,
+        "samples": 18000,
+        "clippedSamples": 3177,
+        "lowCoverageSamples": 0
+      },
+      "after": {
+        "pass": 1282,
+        "clipping": 366,
+        "low-coverage": 2,
+        "unmeasured": 150,
+        "sides": 2250,
+        "samples": 18000,
+        "clippedSamples": 2823,
+        "lowCoverageSamples": 4
+      }
+    },
+    "melee": {
+      "before": {
+        "pass": 982,
+        "clipping": 666,
+        "low-coverage": 2,
+        "unmeasured": 150,
+        "sides": 2250,
+        "samples": 40500,
+        "clippedSamples": 7361,
+        "lowCoverageSamples": 49
+      },
+      "after": {
+        "pass": 1031,
+        "clipping": 615,
+        "low-coverage": 4,
+        "unmeasured": 150,
+        "sides": 2250,
+        "samples": 40500,
+        "clippedSamples": 6667,
+        "lowCoverageSamples": 51
+      }
+    },
+    "spellcast": {
+      "before": {
+        "pass": 1126,
+        "clipping": 524,
+        "low-coverage": 0,
+        "unmeasured": 150,
+        "sides": 2250,
+        "samples": 33750,
+        "clippedSamples": 5689,
+        "lowCoverageSamples": 38
+      },
+      "after": {
+        "pass": 1167,
+        "clipping": 483,
+        "low-coverage": 0,
+        "unmeasured": 150,
+        "sides": 2250,
+        "samples": 33750,
+        "clippedSamples": 5116,
+        "lowCoverageSamples": 35
+      }
+    },
+    "shieldGuard": {
+      "before": {
+        "pass": 1308,
+        "clipping": 342,
+        "low-coverage": 0,
+        "unmeasured": 150,
+        "sides": 2250,
+        "samples": 11250,
+        "clippedSamples": 1927,
+        "lowCoverageSamples": 0
+      },
+      "after": {
+        "pass": 1340,
+        "clipping": 310,
+        "low-coverage": 0,
+        "unmeasured": 150,
+        "sides": 2250,
+        "samples": 11250,
+        "clippedSamples": 1752,
+        "lowCoverageSamples": 0
+      }
+    }
+  }
+}

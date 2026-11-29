@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { parseUntexturedGLB as parseStripped } from './helpers/glb.mjs';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import lab from '../data/lab-assets.json' with { type: 'json' };
 import {
@@ -11,6 +11,7 @@ import {
   loadoutFromQuery, materials, props, resolve, weapons,
 } from '../src/arsenal/registry.mjs';
 import { LIMITS, fitArmor, fitSides, sidesFor, transferWeights } from '../src/arsenal/fit.mjs';
+import { armorSkin } from '../src/arsenal/skin.mjs';
 import { bodyFromGLB, pieceFromGLB } from '../src/arsenal/fit-node.mjs';
 import { readGLB, sanitize } from '../src/arsenal/glb-reader.mjs';
 import { bodyFromScene, equipArmor, maskHeldProp, prepareWeapon } from '../src/arsenal/mount.mjs';
@@ -24,21 +25,6 @@ const packRoot = new URL(`../public/${lab.packs[0].destination}`, import.meta.ur
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const staged = (path) => readFile(new URL(path, packRoot));
 
-/** Parse a GLB in Node without images (no decoder), keeping nodes, skins, geometry and clips. */
-async function parseStripped(source) {
-  const end = 20 + source.readUInt32LE(12);
-  const manifest = JSON.parse(source.toString('utf8', 20, end));
-  for (const property of ['images', 'textures', 'samplers', 'materials']) delete manifest[property];
-  for (const mesh of manifest.meshes ?? []) for (const primitive of mesh.primitives) delete primitive.material;
-  delete manifest.extensionsUsed;
-  delete manifest.extensionsRequired;
-  const json = Buffer.from(JSON.stringify(manifest));
-  const padding = Buffer.alloc((4 - json.length % 4) % 4, 32);
-  const glb = Buffer.concat([source.subarray(0, 20), json, padding, source.subarray(end)]);
-  glb.writeUInt32LE(glb.length, 8);
-  glb.writeUInt32LE(json.length + padding.length, 12);
-  return new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), '');
-}
 const rig = async (id) => parseStripped(await readFile(new URL(`../public/models/${id}.glb`, import.meta.url)));
 
 test('the full Arsenal pack is pinned and staged with verified SHA-256', async () => {
@@ -161,6 +147,26 @@ test('the fit report covers all 30 fighters x 60 armor pieces and matches the sh
   }
 });
 
+test('the motion matrix covers every fighter and piece with explicit measurement states', async () => {
+  const csv = await readFile(new URL('../docs/armor-fit-evidence/compatibility-matrix.csv', import.meta.url), 'utf8');
+  const [header, ...rows] = csv.trim().split('\n').map((line) => line.split(','));
+  assert.deepEqual(header.slice(7), [
+    'run_before', 'run_after', 'dodge_before', 'dodge_after', 'crouch_before', 'crouch_after',
+    'melee_before', 'melee_after', 'spellcast_before', 'spellcast_after', 'shieldGuard_before', 'shieldGuard_after',
+  ]);
+  const states = new Set(['pass', 'clipping', 'low-coverage', 'unmeasured']);
+  const seen = new Set();
+  for (const [fighter, piece, slot, , bind, , , ...motion] of rows) {
+    assert.equal(motion.length, 12);
+    assert.equal(bind, report.fighters[fighter].fits[piece].every(({ ok }) => ok) ? 'pass' : 'flagged');
+    assert.ok(motion.every((state) => states.has(state)));
+    if (slot === 'accessory') assert.ok(motion.every((state) => state === 'unmeasured'));
+    seen.add(`${fighter}/${piece}`);
+  }
+  assert.equal(rows.length, 1800);
+  assert.equal(seen.size, rows.length);
+});
+
 test('armor binds to the rig skeleton, follows the pose, and flagged sides are not mounted', async () => {
   const body = await rig('oath-02-ninja');
   const scene = clone(body.scene);
@@ -223,6 +229,51 @@ test('weight transfer only uses allowed bones and normalises', () => {
     const sum = weights[v * 4] + weights[v * 4 + 1] + weights[v * 4 + 2] + weights[v * 4 + 3];
     assert.ok(Math.abs(sum - 1) < 1e-6);
     for (let k = 0; k < 4; k++) if (weights[v * 4 + k] > 0) assert.notEqual(joints[v * 4 + k], 2);
+  }
+});
+
+test('welded transfer gives seams equal weights and keeps mixed influences from nearby donors', () => {
+  const body = {
+    points: Float32Array.of(0, 0, 0, 0, 0, 0, 0, 0.02, 0),
+    dominant: Int32Array.of(2, 2, 0),
+    joints: Uint16Array.of(2, 1, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0),
+    weights: Float32Array.of(0.75, 0.25, 0, 0, 0.75, 0.25, 0, 0, 1, 0, 0, 0),
+    boneNames: ['hips', 'spine', 'head'],
+  };
+  const { joints, weights } = transferWeights(body, ['hips', 'spine'], Float32Array.of(0, 0, 0, 0, 0, 0));
+  assert.deepEqual(joints.slice(0, 4), joints.slice(4));
+  assert.deepEqual(weights.slice(0, 4), weights.slice(4));
+  assert.equal(joints[0], 1);
+  assert.ok(weights[1] > 0, 'a neighboring allowed donor still contributes');
+  assert.ok(Math.abs(weights[0] + weights[1] - 1) < 1e-6);
+});
+
+test('a cloak hem follows the pelvis and leaves the upper attachment on its transferred bones', async () => {
+  const body = bodyFromGLB(await readFile(new URL('../public/models/oath-02-sorcerer.glb', import.meta.url)));
+  const waist = body.bones.hips.elements[13];
+  const shoulders = body.bones.neck.elements[13];
+  const points = Float32Array.of(0, waist - 0.5, -0.2, 0, shoulders, -0.15);
+  const fit = { slot: 'cloak', mode: 'skin', skinBones: ARMOR_SLOTS.cloak.skin };
+  const authored = transferWeights(body, fit.skinBones, points);
+  const { weights, joints } = armorSkin(body, fit, points);
+  assert.equal(body.boneNames[joints[0]], 'hips');
+  assert.ok(Math.abs(weights[0] - 0.85) < 1e-6);
+  assert.deepEqual(weights.slice(4), authored.weights.slice(4));
+  assert.deepEqual(joints.slice(4), authored.joints.slice(4));
+});
+
+test('a rejected paired bracer refits under the original limits on both sides', async () => {
+  const id = 'oath-11-sorcerer', piece = resolve('armor/arm/01');
+  const body = bodyFromGLB(await readFile(new URL(`../public/models/${id}.glb`, import.meta.url)));
+  const input = pieceFromGLB(await staged(piece.path), piece.bounds);
+  const sides = fitSides(piece.slot, body, input);
+  assert.ok(sides.every(({ ok }) => ok));
+  assert.deepEqual(sides[0].scale, sides[1].scale);
+  for (const side of sides) {
+    const previous = fitArmor(piece.slot, body, input, side.side);
+    assert.ok(previous.issues.includes('oversized'));
+    assert.ok(side.metrics.tested >= previous.metrics.tested);
+    assert.ok(side.metrics.clipFraction <= LIMITS.clip && side.metrics.clipCells <= LIMITS.clipCells);
   }
 });
 

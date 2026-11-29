@@ -1,0 +1,282 @@
+{
+  "belt-sorcerer-bind-before": {
+    "name": "belt-sorcerer-bind",
+    "fighter": "oath-01-sorcerer",
+    "armor": "armor/belt/02",
+    "angle": 0.34,
+    "force": true,
+    "mounted": 1,
+    "sides": [
+      {
+        "side": null,
+        "ok": false,
+        "issues": [
+          "floating"
+        ],
+        "metrics": {
+          "regionVertices": 904,
+          "tested": 608,
+          "clipFraction": 0,
+          "clipCells": 0,
+          "meanGap": 0.0835,
+          "conformMax": 0.0404,
+          "conformMean": 0.0059,
+          "tuckMax": 0.0051,
+          "tucked": 6,
+          "anisotropy": 1,
+          "inflate": 1.2
+        }
+      }
+    ]
+  },
+  "belt-sorcerer-bind-after": {
+    "name": "belt-sorcerer-bind",
+    "fighter": "oath-01-sorcerer",
+    "armor": "armor/belt/02",
+    "angle": 0.34,
+    "force": false,
+    "mounted": 1,
+    "sides": [
+      {
+        "side": null,
+        "ok": true,
+        "issues": [],
+        "metrics": {
+          "regionVertices": 904,
+          "tested": 670,
+          "clipFraction": 0,
+          "clipCells": 0,
+          "meanGap": 0.061,
+          "conformMax": 0.0404,
+          "conformMean": 0.0116,
+          "tuckMax": 0.0269,
+          "tucked": 126,
+          "anisotropy": 1,
+          "inflate": 1
+        }
+      }
+    ]
+  },
+  "belt-sorcerer-dodge-before": {
+    "name": "belt-sorcerer-dodge",
+    "fighter": "oath-01-sorcerer",
+    "armor": "armor/belt/02",
+    "motion": "dodgeRight",
+    "step": 18,
+    "angle": 0.34,
+    "force": true,
+    "mounted": 1,
+    "sides": [
+      {
+        "side": null,
+        "ok": false,
+        "issues": [
+          "floating"
+        ],
+        "metrics": {
+          "regionVertices": 904,
+          "tested": 608,
+          "clipFraction": 0,
+          "clipCells": 0,
+          "meanGap": 0.0835,
+          "conformMax": 0.0404,
+          "conformMean": 0.0059,
+          "tuckMax": 0.0051,
+          "tucked": 6,
+          "anisotropy": 1,
+          "inflate": 1.2
+        }
+      }
+    ]
+  },
+  "belt-sorcerer-dodge-after": {
+    "name": "belt-sorcerer-dodge",
+    "fighter": "oath-01-sorcerer",
+    "armor": "armor/belt/02",
+    "motion": "dodgeRight",
+    "step": 18,
+    "angle": 0.34,
+    "force": false,
+    "mounted": 1,
+    "sides": [
+      {
+        "side": null,
+        "ok": true,
+        "issues": [],
+        "metrics": {
+          "regionVertices": 904,
+          "tested": 670,
+          "clipFraction": 0,
+          "clipCells": 0,
+          "meanGap": 0.061,
+          "conformMax": 0.0404,
+          "conformMean": 0.0116,
+          "tuckMax": 0.0269,
+          "tucked": 126,
+          "anisotropy": 1,
+          "inflate": 1
+        }
+      }
+    ]
+  },
+  "cloak-sorcerer-cast-before": {
+    "name": "cloak-sorcerer-cast",
+    "fighter": "oath-02-sorcerer",
+    "armor": "armor/cloak/01",
+    "motion": "cast",
+    "step": 24,
+    "angle": 2.45,
+    "force": false,
+    "mounted": 1,
+    "sides": [
+      {
+        "side": null,
+        "ok": true,
+        "issues": [],
+        "metrics": {
+          "regionVertices": 2274,
+          "tested": 1902,
+          "clipFraction": 0,
+          "clipCells": 0,
+          "meanGap": 0.0953,
+          "conformMax": 0.0516,
+          "conformMean": 0.0059,
+          "tuckMax": 0.0314,
+          "tucked": 8,
+          "anisotropy": 1,
+          "inflate": 1
+        }
+      }
+    ]
+  },
+  "cloak-sorcerer-cast-after": {
+    "name": "cloak-sorcerer-cast",
+    "fighter": "oath-02-sorcerer",
+    "armor": "armor/cloak/01",
+    "motion": "cast",
+    "step": 24,
+    "angle": 2.45,
+    "force": false,
+    "mounted": 1,
+    "sides": [
+      {
+        "side": null,
+        "ok": true,
+        "issues": [],
+        "metrics": {
+          "regionVertices": 2274,
+          "tested": 1902,
+          "clipFraction": 0,
+          "clipCells": 0,
+          "meanGap": 0.0953,
+          "conformMax": 0.0516,
+          "conformMean": 0.0059,
+          "tuckMax": 0.0314,
+          "tucked": 8,
+          "anisotropy": 1,
+          "inflate": 1
+        }
+      }
+    ]
+  },
+  "bracer-sorcerer-guard-before": {
+    "name": "bracer-sorcerer-guard",
+    "fighter": "oath-11-sorcerer",
+    "armor": "armor/arm/01",
+    "motion": "guard",
+    "step": 24,
+    "angle": -0.55,
+    "force": true,
+    "mounted": 2,
+    "sides": [
+      {
+        "side": "L",
+        "ok": false,
+        "issues": [
+          "oversized"
+        ],
+        "metrics": {
+          "regionVertices": 293,
+          "tested": 291,
+          "clipFraction": 0,
+          "clipCells": 0,
+          "meanGap": 0.0282,
+          "conformMax": 0.0482,
+          "conformMean": 0.0055,
+          "tuckMax": 0.0051,
+          "tucked": 2,
+          "anisotropy": 1,
+          "inflate": 1.06
+        }
+      },
+      {
+        "side": "R",
+        "ok": false,
+        "issues": [
+          "oversized"
+        ],
+        "metrics": {
+          "regionVertices": 309,
+          "tested": 304,
+          "clipFraction": 0,
+          "clipCells": 0,
+          "meanGap": 0.0258,
+          "conformMax": 0.0475,
+          "conformMean": 0.0056,
+          "tuckMax": 0,
+          "tucked": 0,
+          "anisotropy": 1,
+          "inflate": 1.06
+        }
+      }
+    ]
+  },
+  "bracer-sorcerer-guard-after": {
+    "name": "bracer-sorcerer-guard",
+    "fighter": "oath-11-sorcerer",
+    "armor": "armor/arm/01",
+    "motion": "guard",
+    "step": 24,
+    "angle": -0.55,
+    "force": false,
+    "mounted": 2,
+    "sides": [
+      {
+        "side": "L",
+        "ok": true,
+        "issues": [],
+        "metrics": {
+          "regionVertices": 293,
+          "tested": 293,
+          "clipFraction": 0.014,
+          "clipCells": 0.022,
+          "meanGap": 0.0309,
+          "conformMax": 0.0482,
+          "conformMean": 0.0129,
+          "tuckMax": 0.0321,
+          "tucked": 10,
+          "anisotropy": 1,
+          "inflate": 1.32
+        }
+      },
+      {
+        "side": "R",
+        "ok": true,
+        "issues": [],
+        "metrics": {
+          "regionVertices": 309,
+          "tested": 307,
+          "clipFraction": 0.01,
+          "clipCells": 0.01,
+          "meanGap": 0.0295,
+          "conformMax": 0.0482,
+          "conformMean": 0.0118,
+          "tuckMax": 0.0321,
+          "tucked": 6,
+          "anisotropy": 1,
+          "inflate": 1.32
+        }
+      }
+    ]
+  }
+}

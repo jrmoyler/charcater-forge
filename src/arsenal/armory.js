@@ -155,7 +155,7 @@ export function openArmory({ form, selects, sideNames }) {
         el('img', { src: `${BASE}${ARSENAL_BASE}${entry.preview}`, alt: '', loading: 'lazy', decoding: 'async', width: 56, height: 56 }),
         el('span', { className: 'armory-name', textContent: entry.name }),
         el('span', { className: 'armory-tag', textContent: entry.weaponClass ?? entry.slot }),
-        flagged ? el('span', { className: 'armory-flag', textContent: 'fit flagged', title: [...new Set(fit.flatMap((s) => s.issues))].join(', ') }) : null,
+        flagged ? el('span', { className: 'armory-flag', textContent: 'bind fit flagged', title: [...new Set(fit.flatMap((s) => s.issues))].join(', ') }) : null,
         isEquipped(entry) ? el('span', { className: 'armory-on', textContent: 'equipped' }) : null);
       const choose = () => { selected = entry; render(); };
       item.addEventListener('click', choose);
@@ -208,8 +208,13 @@ export function openArmory({ form, selects, sideNames }) {
       row('Binding', entry.binding.mode === 'skin' ? `skin-bound to ${entry.binding.skin.length} bones` : `rigid on ${entry.binding.bone}`);
       const fit = await fitFor(entry);
       if (fit) {
-        for (const s of fit) row(`Fit${s.side ? ` ${s.side}` : ''}`, s.ok ? `clean · clip ${(s.metrics.clipFraction * 100).toFixed(1)}%` : `flagged: ${s.issues.join(', ')} · clip ${(s.metrics.clipFraction * 100).toFixed(1)}%`);
-      } else row('Fit', 'computed when the matchup loads');
+        for (const side of fit) {
+          const clip = side.metrics.clipFraction;
+          const detail = Number.isFinite(clip) ? ` · clip ${(clip * 100).toFixed(1)}%` : '';
+          const status = side.ok ? 'pass' : `flagged: ${side.issues.join(', ')}`;
+          row(`Bind fit${side.side ? ` ${side.side}` : ''}`, status + detail);
+        }
+      } else row('Bind fit', 'computed when the matchup loads');
       const on = isEquipped(entry);
       const equip = el('button', { type: 'button', className: 'armory-equip', textContent: on ? 'Remove' : `Wear on ${sides[side]}` });
       equip.addEventListener('click', () => {
