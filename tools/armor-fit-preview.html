@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Character Forge armor fit capture</title>
+  <style>
+    body { margin: 0; background: #0c121d; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<script type="module">
+import {
+  ACESFilmicToneMapping, AmbientLight, Color, DirectionalLight, HemisphereLight,
+  PerspectiveCamera, Scene, Vector3, WebGLRenderer,
+} from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { applyCharacterArt } from '../src/character-art.js';
+import { equipArmor, loadPackGLB, prepareWeapon, bodyFromScene, maskHeldProp } from '../src/arsenal/mount.mjs';
+import { resolve } from '../src/arsenal/registry.mjs';
+import { fighterRoster } from '../src/roster-data.js';
+import { playFitScenario, SCENARIOS, WEAPONS } from '../scripts/armor-fit-poses.mjs';
+
+window.captureArmor = async function ({ fighter, armor, motion, step, angle, force = false }) {
+  const definition = fighterRoster.find(({ id }) => id === fighter);
+  if (!definition) throw new Error(`Unknown fighter: ${fighter}`);
+  const piece = resolve(armor), weapon = resolve(WEAPONS[SCENARIOS[motion]?.weaponClass ?? 'blade']);
+  const [body, garment, weaponGLTF] = await Promise.all([
+    new GLTFLoader().loadAsync(`/models/${fighter}.glb`),
+    loadPackGLB(piece), loadPackGLB(weapon),
+  ]);
+  applyCharacterArt(body.scene, fighter);
+  const rig = bodyFromScene(body.scene);
+  maskHeldProp(body.scene, rig);
+  const result = equipArmor(body.scene, piece, garment, { body: rig, force });
+  const scene = new Scene();
+  scene.background = new Color('#151e2d');
+  scene.add(new AmbientLight(0xb2c8e4, 0.8), new HemisphereLight(0xe8f3ff, 0x735643, 2.0));
+  const key = new DirectionalLight(0xffecd7, 3.0), rim = new DirectionalLight(0xb5cfff, 2.0);
+  key.position.set(2, 4, 3);
+  rim.position.set(-2, 3, -4);
+  scene.add(key, rim);
+  const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.toneMapping = ACESFilmicToneMapping;
+  document.body.appendChild(renderer.domElement);
+  const camera = new PerspectiveCamera(36, innerWidth / innerHeight, 0.1, 40);
+  const draw = (object, center) => {
+    scene.add(object);
+    camera.position.set(center.x + 3.1 * Math.sin(angle), center.y + 0.32, center.z + 3.1 * Math.cos(angle));
+    camera.lookAt(center);
+    renderer.render(scene, camera);
+    renderer.getContext().finish();
+  };
+  if (motion) {
+    if (!SCENARIOS[motion] || step < 6 || step > SCENARIOS[motion].steps || step % 6 !== 0) {
+      throw new Error('Expected a sampled frame of a capture scenario');
+    }
+    playFitScenario(body, prepareWeapon(weapon, weaponGLTF), definition, motion, (frame, _, view) => {
+      if (frame === step) draw(view.root, view.root.position.clone().add(new Vector3(0, 1.0, 0)));
+    });
+  } else {
+    draw(body.scene, new Vector3(0, 1.0, 0));
+  }
+  if (renderer.getContext().isContextLost()) throw new Error('Capture WebGL context lost');
+  const jpeg = renderer.domElement.toDataURL('image/jpeg', 0.92).split(',')[1];
+  return { jpeg, mounted: result.mounted, sides: result.sides.map(({ side, ok, issues, metrics }) => ({ side, ok, issues, metrics })) };
+};
+</script>
+</body>
+</html>

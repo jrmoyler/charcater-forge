@@ -15,7 +15,8 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ARMOR_SLOTS, LEGACY_WEAPONS, assetURL, lodForDistance, resolve } from './registry.mjs';
-import { fitSides, transferWeights } from './fit.mjs';
+import { fitSides, invalidateWeightSource } from './fit.mjs';
+import { armorSkin } from './skin.mjs';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
 const loader = new GLTFLoader();
@@ -198,6 +199,7 @@ export function tuckBodyMesh(bodyScene, body, tuck) {
     position.needsUpdate = true;
     body.points[v * 3] = tuck.positions[j * 3]; body.points[v * 3 + 1] = tuck.positions[j * 3 + 1]; body.points[v * 3 + 2] = tuck.positions[j * 3 + 2];
   }
+  invalidateWeightSource(body);
   return tuck.indices.length;
 }
 
@@ -245,7 +247,7 @@ export function equipArmor(bodyScene, piece, gltf, { body = bodyFromScene(bodySc
       const geometry = node.geometry.clone();
       geometry.deleteAttribute('tangent');
       geometry.applyMatrix4(new Matrix4().multiplyMatrices(toTarget, node.matrixWorld));
-      if (toTarget.determinant() * node.matrixWorld.determinant() < 0) flipWinding(geometry);
+      const mirrored = toTarget.determinant() * node.matrixWorld.determinant() < 0;
       // Conformed positions (scene-local rest) replace the rigidly placed ones, vertex for vertex.
       const count = geometry.attributes.position.count;
       if (fit.points) {
@@ -268,17 +270,11 @@ export function equipArmor(bodyScene, piece, gltf, { body = bodyFromScene(bodySc
         v.fromBufferAttribute(geometry.attributes.position, i).applyMatrix4(targetToScene);
         scenePts[i * 3] = v.x; scenePts[i * 3 + 1] = v.y; scenePts[i * 3 + 2] = v.z;
       }
-      let skin;
-      if (fit.mode === 'rigid') {
-        const bone = body.boneNames.indexOf(fit.bone);
-        const n = scenePts.length / 3;
-        skin = { joints: new Uint16Array(n * 4), weights: new Float32Array(n * 4) };
-        for (let i = 0; i < n; i++) { skin.joints[i * 4] = bone; skin.weights[i * 4] = 1; }
-      } else {
-        skin = transferWeights(body, fit.skinBones, scenePts);
-      }
+      const skin = armorSkin(body, fit, scenePts);
       geometry.setAttribute('skinIndex', new BufferAttribute(skin.joints, 4));
       geometry.setAttribute('skinWeight', new BufferAttribute(skin.weights, 4));
+      if (mirrored) flipWinding(geometry);
+      if (fit.metrics.conformMax > 0) geometry.computeVertexNormals();
       const mesh = new SkinnedMesh(geometry, node.material);
       mesh.name = `${piece.id} ${side} / ${node.name}`;
       mesh.userData.arsenal = { kind: 'armor', id: piece.id, side };

@@ -51,6 +51,8 @@ Touch controls include the same traversal, stance, guard, counter, and combat ac
 
 See [the finish pass notes](docs/FINISH_PASS.md). Armor now conforms over the body and tucks hair, calves and cuffs underneath, raising clean fighter-and-armor combinations from 439 to 1,502 of 1,800. Weapon weight and reach now set duel frame data. Shields have a dedicated block pose. Gauntlet foes carry real Arsenal weapons and the player's guns are visible in hand, with full touch controls. A highlight shoulder keeps bright VFX from washing out to white. An adaptive resolution governor protects frame pacing on fill-limited GPUs; use `?quality=fixed` to disable it.
 
+The [armor-fitting audit](docs/ARMOR_FIT.md) records the updated bind matrix and sampled motion results across the playable roster.
+
 ## Roster review and performance
 
 **Roster** opens all 30 combat rigs and 128 named character, creature and manifestation candidates. Filter by name, ID, Oath or collection. The turntable provides four angles, source-image links, animation playback, a Source GLB comparison toggle for playable Forge finishes, and verdict export tied to the source checksum and presentation build. The [acceptance record and render sheets](docs/ROSTER_ACCEPTANCE.md) document the available revisions, visual findings and device test procedure.
