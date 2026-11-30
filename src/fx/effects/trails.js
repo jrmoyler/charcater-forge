@@ -1,6 +1,5 @@
 import { P, ringAt, norm, tint, glowTint } from './common.js';
-import { poseAt } from '../../combat/core/rig.js';
-import { MOVES } from '../../combat/core/moves.js';
+import { actionElapsed, actionMove, poseAt } from '../../combat/core/rig.js';
 
 /**
  * weapon-trails: a ribbon of the edge the host actually swept. Each weapon
@@ -14,7 +13,7 @@ const swingTrail = (style) => ({
     if (!f?.action) return { finished: true };
     const el = f.action.imbue;
     const st = { ...style, core: tint(fx, el, style.core), edge: glowTint(fx, el, style.edge) };
-    const m = MOVES[f.action.move];
+    const m = actionMove(f.action);
     const v = fx.fighter(c.fighterId);
     const extra = style.chain ? { chain: () => { const pts = v?.weapon?.userData.chainWorld; const p = pts?.[pts.length - 1]; return p ? [p.x, p.y, p.z] : poseAt(f, fx.renderTick()).tip; } } : {};
     fx.trails.swing(f, f.action.swingId, st, () => fx.renderTick(), extra);
@@ -35,7 +34,7 @@ export default {
       // heat shimmer and grit thrown off the heavy edge
       if (!s.f.action || s.f.action.swingId !== s.swingId) return;
       const p = poseAt(s.f, fx.renderTick());
-      const rel = fx.renderTick() - s.f.action.startTick - s.m.windup;
+      const rel = actionElapsed(s.f.action, fx.renderTick()) - s.m.windup;
       if (rel > 0 && rel < s.m.active) fx.emit({ type: P.EMBER, pos: p.tip, dir: p.dir, spread: 1.2, speed: [0.2, 0.8], life: [0.3, 0.6], size: [0.008, 0.012], color: [3, 1.4, 0.4], colorEnd: [0.6, 0.1, 0], count: 2, drag: 2, gravity: 1 });
       if (!s.waved && rel > s.m.active * 0.5) { s.waved = true; fx.wave(p.tip, 0.006, { speed: 1, width: 0.08, life: 0.35 }); }
     }
@@ -44,7 +43,7 @@ export default {
     core: [3, 3.4, 3.8], edge: [0.3, 0.5, 0.8], window: 3, fade: 2.4, baseFrac: 0.62, streak: 0.2, opacity: 1, whoosh: 1.6, tailTicks: 0.8,
     during(fx, s) {
       if (!s.f.action || s.f.action.swingId !== s.swingId || s.glint) return;
-      const rel = fx.renderTick() - s.f.action.startTick - s.m.windup;
+      const rel = actionElapsed(s.f.action, fx.renderTick()) - s.m.windup;
       if (rel > 1) { s.glint = true; const p = poseAt(s.f, fx.renderTick()); fx.emit({ type: P.GLOW, pos: p.tip, dir: p.dir, spread: 0.1, speed: 0, life: 0.08, size: 0.08, color: [4, 4.4, 5], count: 1 }); }
     }
   }),
@@ -52,7 +51,7 @@ export default {
     core: [2.8, 3, 3.3], edge: [0.25, 0.35, 0.55], window: 4, fade: 1.8, baseFrac: 0.74, streak: 0.4, opacity: 0.9, whoosh: 1.2,
     during(fx, s) {
       if (!s.f.action || s.f.action.swingId !== s.swingId) return;
-      const rel = fx.renderTick() - s.f.action.startTick - s.m.windup;
+      const rel = actionElapsed(s.f.action, fx.renderTick()) - s.m.windup;
       if (rel > 1.5 && !s.cone) {
         // the pierce drives air ahead of the point: stacked pressure rings along the line
         s.cone = true;
@@ -66,7 +65,7 @@ export default {
     core: [3.4, 2.2, 1.6], edge: [0.6, 0.18, 0.08], window: 6, fade: 1.3, baseFrac: 0.82, streak: 0.9, opacity: 0.85, chain: true, whoosh: 0.9,
     during(fx, s) {
       if (!s.f.action || s.f.action.swingId !== s.swingId || s.cracked) return;
-      const rel = fx.renderTick() - s.f.action.startTick - s.m.windup;
+      const rel = actionElapsed(s.f.action, fx.renderTick()) - s.m.windup;
       if (rel > s.m.active * 0.55) {
         // the tip goes supersonic: a crack, a tiny shock cone and a flash at the tip
         s.cracked = true;
@@ -84,7 +83,7 @@ export default {
     during(fx, s) {
       if (!s.f.action || s.f.action.swingId !== s.swingId) return;
       const tick = fx.renderTick();
-      const rel = tick - s.f.action.startTick - s.m.windup;
+      const rel = actionElapsed(s.f.action, tick) - s.m.windup;
       const p = poseAt(s.f, tick);
       if (rel > -1 && rel < s.m.active + 1) {
         // after-images of the fist: bright cores left along the path

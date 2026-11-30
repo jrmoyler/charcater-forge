@@ -885,7 +885,31 @@ export function mountFighter(body, weapon, definition = {}) {
     });
   }
 
+  const gripBasis = new Matrix4();
+  const gripAxes = [new Vector3(), new Vector3(), new Vector3()];
+  const gripPosition = new Vector3();
+  const aimGripRight = limbTarget(upperR, armR, socket);
+  const aimGripLeft = limbTarget(upperL, armL, leftSocket);
+  /** Apply the Gauntlet socket pose after the clip and procedural body layers. */
+  function applyCombatGrip(gripPose, supportGrip) {
+    gripPosition.fromArray(gripPose.hand);
+    toWorld(pole, -0.7, 1.05, -0.12);
+    aimGripRight(gripPosition, pole, 1);
+    socket.updateWorldMatrix(true, false);
+    pivot.position.copy(socket.worldToLocal(target.copy(gripPosition)));
+    gripPose.basis.forEach((axis, i) => gripAxes[i].fromArray(axis));
+    localAim.setFromRotationMatrix(gripBasis.makeBasis(...gripAxes));
+    pivot.quaternion.copy(localAim.premultiply(socket.getWorldQuaternion(orientation).invert()));
+    if (supportGrip) {
+      supportGrip.getWorldPosition(target);
+      toWorld(pole, 0.7, 1.05, -0.12);
+      aimGripLeft(target, pole, 1);
+    }
+    root.updateMatrixWorld(true);
+  }
+
   function animate(state, dt) {
+    pivot.position.set(0, 0, 0);
     restoreOffsets();
     if (!view.ready || dt <= 0 || Math.hypot(view.x - state.x, view.z - state.z) > 2) {
       Object.assign(view, { ready: true, x: state.x, z: state.z, yaw: state.yaw, vx: 0, vz: 0, ax: 0, az: 0, yawRate: 0 });
@@ -1035,7 +1059,7 @@ export function mountFighter(body, weapon, definition = {}) {
   };
   setWeaponClass(weaponClassDefault);
   return {
-    root, pose, animate, impact, edges, anchor, animation,
+    root, pose, animate, impact, edges, anchor, animation, applyCombatGrip,
     knockdown, getUp: () => ragdoll.getUp(),
     setLookTarget: animation.setLookTarget,
     setWeaponClass,

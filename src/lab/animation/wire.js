@@ -23,7 +23,8 @@ const baseId = (moveId) => MOVES[moveId]?.base ?? String(moveId).split('@')[0];
 const hasController = (body) => !!(body?.animation?.request ?? body?.request);
 
 /** Anticipation and strike fractions taken from the authoritative timing, so the visible contact lands with the sweep. */
-export function timingFractions(moveId) {
+export function timingFractions(moveId, move) {
+  if (move) return { anticipate: move.activeStart, strike: move.activeEnd };
   const t = MOVE_TIMING[moveId] ?? MOVE_TIMING[baseId(moveId)];
   if (!t || !t.total) return undefined;
   return { anticipate: t.anticipation / t.total, strike: (t.anticipation + t.contact) / t.total };
@@ -31,8 +32,14 @@ export function timingFractions(moveId) {
 
 function playMove(body, moveId, phase01, params = {}) {
   if (!hasController(body)) return defaultAnimationHooks.playMove(body, moveId, phase01, params);
-  polished.playMove(body, GAUNTLET_MOVE_MAP[baseId(moveId)] ?? baseId(moveId), phase01, {
-    timing: timingFractions(moveId), weaponClass: body.arsenal?.weaponClass, intensity: params.intensity ?? 1,
+  const id = GAUNTLET_MOVE_MAP[baseId(moveId)] ?? baseId(moveId);
+  const weaponClass = body.arsenal?.weaponClass ?? (body.view ? body.animation.weaponClass : undefined);
+  // The blade's combo clips stay distinct. The spear uses its two-handed thrust profile.
+  polished.playMove(body, id, phase01, {
+    timing: timingFractions(moveId, params.move),
+    weaponClass: weaponClass === 'polearm' ? weaponClass : body.arsenal?.weaponClass,
+    swing: params.move?.kind === 'piercing' ? 'riposte' : params.move?.kind === 'heavy' ? 'heavy' : 'light',
+    intensity: params.intensity ?? 1,
   });
   // The body keeps locomotion/look-at/IK from its base state; the request owns the action channel.
   const base = params.base ?? {};

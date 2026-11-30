@@ -103,6 +103,8 @@ export function handlingFromWeapon(weapon) {
   });
 }
 
+export const weaponKiScale = (kg) => clampTo((kg / REFERENCE_HANDLING.kg) ** 0.25, 0.8, 1.45);
+
 /**
  * Per-fighter frame data. Swings take the weapon's startup / active / recovery scales (whole frames
  * at 30 Hz, never shorter than 2 / 2 / 3), stamina cost and poise damage follow mass, and reach sets
@@ -110,7 +112,7 @@ export function handlingFromWeapon(weapon) {
  */
 export function frameData(handling = REFERENCE_HANDLING) {
   const h = { ...REFERENCE_HANDLING, ...handling };
-  const mass = clampTo((h.kg / REFERENCE_HANDLING.kg) ** 0.25, 0.8, 1.45);
+  const mass = weaponKiScale(h.kg);
   const frames = { ...combatMoves };
   for (const mode of SWING_MODES) {
     const base = combatMoves[mode];

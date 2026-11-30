@@ -1,6 +1,6 @@
 import { MOVES, GUARDS } from './moves.js';
 import { WEAPONS } from './arsenal.js';
-import { add, scale, norm, yawRotate, sampleKeys, clamp } from './math.js';
+import { add, scale, norm, yawRotate, sampleKeys, clamp, cross } from './math.js';
 
 /**
  * Analytic fighter pose — the engine-neutral socket provider the host sweeps
@@ -41,12 +41,46 @@ export function reactionOffset(reaction, tick) {
   return { dx: reaction.dir[0] * s, dy, dz: reaction.dir[2] * s, lean, down, active: true };
 }
 
+export function actionMove(action) {
+  return action.spec ?? MOVES[action.move];
+}
+
+/** During hit-stop the pose holds at the contact tick instead of rewinding. */
+export function actionElapsed(action, tick) {
+  return Math.max(action.heldAt ?? -Infinity, tick - action.startTick);
+}
+
+function pathPhase(move, u) {
+  const p = move.path;
+  if (!p) return u;
+  if (u < move.activeStart) return u / move.activeStart * p.activeStart;
+  if (u < move.activeEnd) return p.activeStart + (u - move.activeStart) / (move.activeEnd - move.activeStart) * (p.activeEnd - p.activeStart);
+  return p.activeEnd + (u - move.activeEnd) / (1 - move.activeEnd) * (1 - p.activeEnd);
+}
+
+/** Weapon wrapper axes in world space. Melee points along +Y, barrels along -Z. */
+function weaponBasis(localDir, yaw, ranged) {
+  if (ranged) {
+    const dir = yawRotate(localDir, yaw);
+    const z = scale(dir, -1);
+    const x = norm(cross([0, 1, 0], z));
+    return [x, cross(z, x), z];
+  }
+  // Shortest rotation from +Y to the authored blade axis, then fighter yaw.
+  const [x, y, z] = localDir;
+  const d = 1 + y;
+  const right = d > 1e-7 ? [1 - x * x / d, -x, -x * z / d] : [1, 0, 0];
+  const forward = d > 1e-7 ? [-x * z / d, -z, 1 - z * z / d] : [0, 0, -1];
+  return [right, localDir, forward].map((axis) => yawRotate(axis, yaw));
+}
+
 /** The fighter's weapon hand and blade axis in local space at `tick`. */
 export function localWeaponPose(f, tick) {
   if (f.action) {
-    const m = MOVES[f.action.move];
-    const u = clamp((tick - f.action.startTick) / m.total);
-    return { hand: sampleKeys(m.hand, u), blade: norm(sampleKeys(m.blade, u)), lunge: sampleKeys(m.lunge, u)[0], twist: sampleKeys(m.twist, u)[0], u, move: m };
+    const m = actionMove(f.action);
+    const u = clamp(actionElapsed(f.action, tick) / m.total);
+    const path = pathPhase(m, u);
+    return { hand: sampleKeys(m.hand, path), blade: norm(sampleKeys(m.blade, path)), lunge: sampleKeys(m.lunge, path)[0], twist: sampleKeys(m.twist, path)[0], u, move: m };
   }
   // A raised firearm: the arena host writes the aimed hand and barrel axis (local space) every tick.
   if (f.aim) return { hand: [...f.aim.hand], blade: norm(f.aim.dir), lunge: 0, twist: f.aim.twist ?? 0, u: 0, move: null };
@@ -63,12 +97,15 @@ export function poseAt(f, tick) {
   const lungeLocal = [0, 0, lw.lunge];
   const offset = add(yawRotate(lungeLocal, f.yaw), [r.dx, r.dy, r.dz]);
   const w = WEAPONS[f.weapon];
+  const equipped = f.arsenalGuns?.[f.weapon] ?? f.arsenalWeapon;
+  const basis = equipped ? weaponBasis(lw.blade, f.yaw, equipped.ranged) : null;
   const hand = toWorld(f, lw.hand, offset);
   const dirW = norm(yawRotate(lw.blade, f.yaw));
-  const edgeA = add(hand, scale(dirW, w.edge[0]));
-  const edgeB = add(hand, scale(dirW, w.edge[1]));
-  const tip = add(hand, scale(dirW, w.length));
-  const base = add(hand, scale(dirW, -(w.tail ?? 0.08)));
+  const marker = ([x, y, z]) => add(hand, add(scale(basis[0], x), add(scale(basis[1], y), scale(basis[2], z))));
+  const edgeA = equipped ? marker(equipped.edgeA) : add(hand, scale(dirW, w.edge[0]));
+  const edgeB = equipped ? marker(equipped.edgeB) : add(hand, scale(dirW, w.edge[1]));
+  const tip = equipped ? edgeB : add(hand, scale(dirW, w.length));
+  const base = add(hand, scale(dirW, -(w?.tail ?? 0.08)));
   // Body zones lean back along the hit direction and drop when floored.
   const lean = r.lean, down = r.down;
   const leanW = f.reaction ? [f.reaction.dir[0] * lean * 0.32, 0, f.reaction.dir[2] * lean * 0.32] : [0, 0, 0];
@@ -86,5 +123,5 @@ export function poseAt(f, tick) {
     const n = norm(yawRotate(f.guard?.kind === 'shield' ? [0, 0.05, 1] : [0.6, 0, 0.8], f.yaw));
     shield = { center: c, normal: n, r: WEAPONS.shield.radius };
   }
-  return { hand, dir: dirW, base, tip, edgeA, edgeB, zones, shield, lunge: lungeLocal[2], twist: lw.twist, u: lw.u, reaction: r, offset };
+  return { hand, dir: dirW, base, tip, edgeA, edgeB, basis, muzzle: equipped?.ranged ? marker(equipped.muzzle) : null, edgeRadius: equipped && !equipped.ranged ? equipped.radius : 0, hasBlade: !equipped?.ranged, zones, shield, lunge: lungeLocal[2], twist: lw.twist, u: lw.u, reaction: r, offset };
 }
