@@ -190,8 +190,9 @@ export function resolveMove(moveId = 'light', params = {}) {
 
 /** Root and spine accents shared by every move: lunge, twist, crouch, rise. */
 export function moveAccent(rig, move, phase, weight, params) {
-  const strike = bump(move.timing?.anticipate ?? 0.3, move.timing?.strike ?? 0.46, 0.92, phase);
-  const wind = bump(0, move.timing?.anticipate ?? 0.3, (move.timing?.strike ?? 0.46) + 0.05, phase);
+  const { anticipate = 0.3, strike: contactEnd = 0.46 } = params.timing ?? move.timing ?? {};
+  const strike = bump(anticipate, contactEnd, 0.92, phase);
+  const wind = bump(0, anticipate, contactEnd + 0.05, phase);
   const intensity = params.intensity ?? 1;
   const mirror = (move.mirror ? -1 : 1) * (params.mirror ? -1 : 1);
   // Anticipation leans away from the strike; the strike drives through and overshoots.

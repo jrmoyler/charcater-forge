@@ -1,7 +1,6 @@
 import { ArenaHost, fwd } from './ArenaHost.js';
-import { MOVES } from '../core/moves.js';
 import { WEAPONS } from '../core/arsenal.js';
-import { poseAt, TICK_RATE } from '../core/rig.js';
+import { actionMove, poseAt, TICK_RATE } from '../core/rig.js';
 import { add, sub, scale, dot, norm, len, clamp, hash01, cross } from '../core/math.js';
 import { ELEMENT_OF_STATUS } from '../../ability-matrix/combat/ucsm/ontology.js';
 import { TIER } from '../../ability-matrix/combat/ucsm/reactions.js';
@@ -10,6 +9,7 @@ import { PLAYER, STANCES, STANCE_ORDER, COMBOS, CANCEL_TICKS, BUFFER_TICKS, KI_P
 import { groundAt, collide, PLATFORMS, materialAt } from './terrain.js';
 import { SPAWN_RADIUS } from './data.js';
 import { foeModel } from './foe-roster.mjs';
+import { GAUNTLET_FIREARMS, GAUNTLET_WEAPONS } from './weapon-handling.mjs';
 
 /**
  * Ported from jrmoyler/combat-dynamics@3e82488 (src/core/game/ArenaGame.js) as the
@@ -38,6 +38,11 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const turn = (yaw, goal, rate) => yaw + clamp(wrap(goal - yaw), -rate, rate);
 const hlen = (v) => Math.hypot(v[0], v[2]);
 const hdist = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+const contactFrame = (move) => move.windup + Math.ceil(move.active / 2);
+const bladeContactPoint = (fighter, tick) => {
+  const pose = poseAt(fighter, tick);
+  return scale(add(pose.edgeA, pose.edgeB), 0.5);
+};
 const CHANNEL_ELEMENTS = Object.freeze(['water', 'storm', 'fire', 'frost']);
 
 export class ArenaGame {
@@ -71,6 +76,8 @@ export class ArenaGame {
   _spawnPlayer() {
     const f = this.host.addFighter({ id: ID, teamId: PLAYER.teamId, root: [0, 0, -2.5], yaw: 0, weapon: 'katana', armor: 'armor', health: PLAYER.health });
     f.armor = 'armor';
+    f.arsenalWeapon = GAUNTLET_WEAPONS.player;
+    f.arsenalGuns = GAUNTLET_FIREARMS;
     f.model = this.playerModel;
     const e = this.playerEntity;
     e.shields = PLAYER.shields;
@@ -93,6 +100,7 @@ export class ArenaGame {
   step(input = {}) {
     if (this.tactical.planning) return; // the world is paused while you plan
     const t = this.host.tick;
+    for (const f of this.host.fighters.values()) f.sweepFrom = { root: [...f.root], yaw: f.yaw };
     if (this.state === 'play') this._player(input, t);
     for (const id of [...this.foes.keys()].sort()) this._foe(this.host.fighters.get(id), t);
     this._physics(t);
@@ -103,6 +111,12 @@ export class ArenaGame {
   _afterTick(t) {
     const P = this.p, f = this.player, c = this.host.combat(f), e = this.playerEntity;
     for (const ev of this.host.events.splice(0)) this._onHostEvent(ev, t);
+    const action = f.action;
+    // Open the pulse after the final sweep, including any contact-induced hit-stop.
+    if (P.attack && !P.attack.pulseOpened && action && t - action.startTick >= actionMove(action).windup + actionMove(action).active) {
+      P.attack.pulseOpened = true;
+      P.pulse = { perfect: [t + KI_PULSE.perfect[0], t + KI_PULSE.perfect[1]], open: t + KI_PULSE.open, close: t + KI_PULSE.close, spent: P.attack.cost };
+    }
     // ki regenerates after a short pause; exhausted bodies recover faster once on their feet
     for (const g of this.host.fighters.values()) {
       const gc = this.host.combat(g);
@@ -175,14 +189,14 @@ export class ArenaGame {
 
     // ---------- stance, weapon mode, abilities ----------
     if (inp.stance && P.mode === 'melee') { const i = STANCE_ORDER.indexOf(P.stance); P.stance = STANCE_ORDER[(i + 1) % STANCE_ORDER.length]; this.emit('stance', { stance: P.stance, flux: !!(P.pulse && t >= P.pulse.perfect[0] && t <= P.pulse.perfect[1]) }); }
-    if (inp.swap) this._setMode(P.mode === 'melee' ? 'gun' : 'melee');
-    if (inp.cycle) { const i = GUN_ORDER.indexOf(P.gun); P.gun = GUN_ORDER[(i + (inp.cycle > 0 ? 1 : GUN_ORDER.length - 1)) % GUN_ORDER.length]; P.reloadUntil = -1; this._setMode('gun'); this.player.weapon = P.gun; this.emit('gun', { gun: P.gun }); }
+    if (inp.swap && this._cancellable(f, t)) this._setMode(P.mode === 'melee' ? 'gun' : 'melee');
+    if (inp.cycle && this._cancellable(f, t)) { const i = GUN_ORDER.indexOf(P.gun); P.gun = GUN_ORDER[(i + (inp.cycle > 0 ? 1 : GUN_ORDER.length - 1)) % GUN_ORDER.length]; P.reloadUntil = -1; this._setMode('gun'); this.player.weapon = P.gun; this.emit('gun', { gun: P.gun }); }
     for (let i = 0; i < 4; i++) if (inp.ability?.[i]) this._ability(i, t, inp);
     if (inp.finisher && !this._tryFinisher(t) && P.mode === 'gun') { this._setMode('melee'); P.buffer = { kind: 'L', tick: t }; }
 
     // ---------- defence ----------
     if (inp.light && mdir) c.deflectTick = t;
-    const canGuard = inp.guard && !exhausted && !P.dodge && (!f.action || t - f.action.startTick >= MOVES[f.action.move].windup + MOVES[f.action.move].active);
+    const canGuard = inp.guard && !exhausted && !P.dodge && (!f.action || t - f.action.startTick > actionMove(f.action).windup + actionMove(f.action).active);
     if (canGuard && !f.guard) { if (f.action) f.action = null; P.attack = null; H.guard(ID, 'sword'); this._setMode('melee', { keepGuard: true }); }
     else if (!inp.guard && f.guard) H.dropGuard(ID);
 
@@ -206,7 +220,6 @@ export class ArenaGame {
       if (this._melee(P.buffer.kind, t, mdir, aimYaw)) P.buffer = null;
     } else if (P.buffer && t - P.buffer.tick > BUFFER_TICKS) P.buffer = null;
     if (inp.pulse) { if (P.mode === 'melee') this._kiPulse(t); else this._reload(t); }
-    if (P.mode === 'gun') this._gun(inp, t);
     this._attackMotion(t);
 
     // ---------- wish velocity & facing ----------
@@ -224,11 +237,13 @@ export class ArenaGame {
       f.aim = { hand: [-0.14 + (aiming ? 0.1 : 0), 1.36 + (aiming ? 0.08 : 0), 0.42 - P.recoil * 0.5], dir: [0, Math.sin(pitch), Math.cos(pitch)], twist: aiming ? -0.2 : -0.08 };
       f.weapon = P.gun;
     } else f.aim = null;
+    if (P.mode === 'gun') this._gun(inp, t);
   }
 
   _setMode(mode, { keepGuard = false } = {}) {
     const P = this.p, f = this.player;
     if (P.mode === mode) return;
+    if (mode === 'gun' && f.action) { f.action = null; P.attack = null; }
     P.mode = mode;
     if (!keepGuard) f.guard = null;
     f.weapon = mode === 'gun' ? P.gun : 'katana';
@@ -240,7 +255,7 @@ export class ArenaGame {
   /** You may break out of an attack once its blow has landed (recovery frames are cancellable). */
   _cancellable(f, t) {
     if (!f.action) return true;
-    const m = MOVES[f.action.move];
+    const m = actionMove(f.action);
     return t - f.action.startTick >= m.windup + m.active + CANCEL_TICKS;
   }
 
@@ -302,7 +317,7 @@ export class ArenaGame {
     const f = this.player, P = this.p, c = this.host.combat(f), H = this.host;
     if (f.action && !this._cancellable(f, t)) return false;
     let node;
-    const chain = P.combo && f.action && t - P.comboTick < MOVES[f.action.move].total + 6;
+    const chain = P.combo && f.action && t - f.action.startTick < actionMove(f.action).total + 6;
     const recent = P.combo && t - P.comboTick < 26;
     if (!P.grounded) node = chain || recent ? (COMBOS[P.combo]?.air ? COMBOS[P.combo].next[kind] : null) ?? (kind === 'L' ? 'AIR' : 'PLUNGE') : kind === 'L' ? 'AIR' : 'PLUNGE';
     else if (kind === 'L' && P.sprinting && !chain) node = 'DASH';
@@ -313,10 +328,11 @@ export class ArenaGame {
     const st = STANCES[P.stance];
     const sever = P.severUntil >= t;
     if (c.ki <= 0) { this.emit('no-ki'); return true; }
-    const cost = spec.ki * st.kiCost * (sever ? 0.5 : 1);
-    c.ki -= cost; c.kiDelay = t + PLAYER.kiRegenDelay;
     const moveId = `${spec.move}@${P.stance}`;
-    const m = MOVES[moveId];
+    const m = H.moveFor(f, moveId);
+    const cost = spec.ki * st.kiCost * (m.kiScale ?? 1) * (sever ? 0.5 : 1);
+    const spent = Math.min(cost, c.ki);
+    c.ki -= spent; c.kiDelay = t + PLAYER.kiRegenDelay;
     const facing = mdir ?? fwd(P.mode === 'gun' ? aimYaw : f.yaw);
     const target = this._meleeTarget(facing);
     if (target) f.yaw = angleTo(f.root, target.root); else if (mdir) f.yaw = Math.atan2(mdir[0], mdir[2]);
@@ -324,7 +340,7 @@ export class ArenaGame {
     f.aim = null;
     H.attack(ID, moveId, { element: sever ? 'void' : 'force', damage: m.damage * st.dmg * (sever ? 1.6 : 1), kiDmg: spec.kiDmg * st.kiDmg * (sever ? 1.3 : 1), launch: spec.launch, knockdown: spec.knockdown || spec.plunge, knockback: spec.knockback });
     P.combo = node; P.comboTick = t;
-    P.attack = { node, cost, start: t + 1, targetId: target?.id ?? null, activeEnd: t + 1 + m.windup + m.active, dash: node === 'DASH' };
+    P.attack = { node, cost: spent, targetId: target?.id ?? null, dash: node === 'DASH' };
     P.slide = null;
     if (spec.air) { P.airStall = t + m.windup + m.active + 4; P.vel[1] = Math.max(P.vel[1], 1.5); }
     if (spec.plunge) { P.plunge = true; P.vel = [P.vel[0] * 0.3, 3.2, P.vel[2] * 0.3]; }
@@ -339,18 +355,18 @@ export class ArenaGame {
     const f = this.player, P = this.p;
     const a = P.attack;
     if (!a || !f.action) { if (a && !f.action) P.attack = null; return; }
-    const m = MOVES[f.action.move];
+    const m = actionMove(f.action);
     const rel = t - f.action.startTick;
-    if (t === a.activeEnd) P.pulse = { perfect: [t + KI_PULSE.perfect[0], t + KI_PULSE.perfect[1]], open: t + KI_PULSE.open, close: t + KI_PULSE.close, spent: a.cost };
+    if (t <= (f.action.holdUntil ?? -Infinity)) { P.vel[0] = P.vel[2] = 0; return; }
     if (a.followLaunch === undefined && rel === m.windup + m.active && P.followLaunch && COMBOS[a.node].launch) { a.followLaunch = true; P.vel[1] = 9.2; P.grounded = false; P.jumps = 1; this.emit('jump', { position: f.root }); }
-    if (rel > m.windup + m.active) { P.wish = [0, 0, 0]; return; }
+    if (rel > m.windup + m.active) { P.vel[0] = P.vel[2] = 0; return; }
     const tg = a.targetId ? this.host.fighters.get(a.targetId) : null;
     let v = [0, 0, 0];
     if (a.dash) v = scale(fwd(f.yaw), rel < m.windup + m.active ? 9.5 : 0);
     if (tg && this.host.ucsm.entities.get(tg.id)?.alive !== false) {
       const d = hdist(tg.root, f.root);
       if (rel <= m.windup) f.yaw = turn(f.yaw, angleTo(f.root, tg.root), 0.5);
-      const reach = (MOVES[f.action.move].weapon === 'katana' ? 1.05 : 1) + 0.25;
+      const reach = m.approach;
       if (d > reach) v = scale(fwd(f.yaw), Math.min(a.dash ? 11 : 6.5, (d - reach) * TICK_RATE / Math.max(2, m.windup + m.active - rel)));
       else if (a.dash) v = [0, 0, 0];
     }
@@ -415,7 +431,7 @@ export class ArenaGame {
     a.mag--; P.nextFire = t + g.rate; P.lastFire = -99;
     P.recoil = g.recoil;
     const pose = poseAt(f, t);
-    const muzzle = add(pose.hand, scale(pose.dir, WEAPONS[P.gun]?.muzzle ?? 0.7));
+    const muzzle = pose.muzzle ?? add(pose.hand, scale(pose.dir, WEAPONS[P.gun]?.muzzle ?? 0.7));
     const aimPt = this._aimPoint(inp);
     const base = norm(sub(aimPt, muzzle));
     const shotId = H._id('shot:player');
@@ -543,7 +559,8 @@ export class ArenaGame {
     this._setMode('melee');
     const c = H.combat(f); c.iframes = t + FINISHER.ticks + 6;
     H.attack(ID, 'k-exec@mid', { noContact: true });
-    P.finisher = { targetId: best.id, start: t, hitAt: t + 1 + MOVES['k-exec@mid'].windup };
+    const move = actionMove(f.action);
+    P.finisher = { targetId: best.id, start: t, move, hitAt: f.action.startTick + contactFrame(move) };
     this.emit('finisher-start', { targetId: best.id, position: best.root, archetype: best.arch });
     return true;
   }
@@ -554,9 +571,9 @@ export class ArenaGame {
     P.wish = [0, 0, 0];
     if (g && t === F.hitAt) {
       const e = H.ucsm.entities.get(g.id);
-      H.directHit(f, g, { damage: Math.max(1, e.health), element: P.severUntil >= t ? 'void' : 'force', kiDmg: 0, reaction: 'knockdown', abilityUid: 'arena/finisher', castId: H._id('finisher'), dir: fwd(f.yaw), move: MOVES['k-exec@mid'], tags: ['Obliteration'], crit: true, ledgerExtra: { tag: 'finisher' } });
+      H.directHit(f, g, { damage: Math.max(1, e.health), element: P.severUntil >= t ? 'void' : 'force', kiDmg: 0, reaction: 'knockdown', abilityUid: 'arena/finisher', castId: H._id('finisher'), dir: fwd(f.yaw), move: F.move, point: bladeContactPoint(f, t), tags: ['Obliteration'], crit: true, ledgerExtra: { tag: 'finisher' } });
     }
-    if (t - F.start >= FINISHER.ticks) { P.finisher = null; this.emit('finisher-end', {}); }
+    if (t - F.start >= FINISHER.ticks && !f.action) { P.finisher = null; this.emit('finisher-end', {}); }
   }
 
   /* ================================================================ */
@@ -650,6 +667,7 @@ export class ArenaGame {
         f.root = [x, g.root[1], z]; f.yaw = angleTo(f.root, g.root);
         this._setMode('melee');
         H.attack(ID, 'k-heavy@mid', { noContact: true });
+        a.move = actionMove(f.action);
       } else if (a.kind === 'shot') {
         this._setMode('gun');
         f.yaw = angleTo(f.root, g.root);
@@ -660,6 +678,7 @@ export class ArenaGame {
         f.root = [x, g.root[1], z]; f.yaw = angleTo(f.root, g.root);
         this._setMode('melee');
         H.attack(ID, 'k-pierce@low', { noContact: true });
+        a.move = actionMove(f.action);
       } else if (a.kind === 'cast') {
         f.yaw = angleTo(f.root, g.root);
       }
@@ -668,8 +687,8 @@ export class ArenaGame {
     const rel = t - X.start;
     const mult = a.crit ? MODS.crit : 1;
     const tags = [TACTICAL.actions[a.kind].label, ...(a.crit ? ['Critical'] : [])];
-    if (a.kind === 'strike' && rel === 1 + MOVES['k-heavy@mid'].windup) {
-      H.directHit(f, g, { damage: TACTICAL.actions.strike.damage * MODS.backstab * mult, element: a.element, kiDmg: TACTICAL.actions.strike.kiDmg, reaction: 'heavy-stagger', abilityUid: 'arena/tactical-strike', castId: a.id, dir: fwd(f.yaw), move: MOVES['k-heavy@mid'], tags: ['Backstab', ...tags], crit: a.crit, ledgerExtra: { tag: 'plan' } });
+    if (a.kind === 'strike' && rel === 1 + contactFrame(a.move)) {
+      H.directHit(f, g, { damage: TACTICAL.actions.strike.damage * MODS.backstab * mult, element: a.element, kiDmg: TACTICAL.actions.strike.kiDmg, reaction: 'heavy-stagger', abilityUid: 'arena/tactical-strike', castId: a.id, dir: fwd(f.yaw), move: a.move, point: bladeContactPoint(f, t), tags: ['Backstab', ...tags], crit: a.crit, ledgerExtra: { tag: 'plan' } });
     } else if (a.kind === 'shot' && rel === 6) {
       const pose = poseAt(f, t);
       const head = add(g.root, [0, 1.65, 0]);
@@ -678,7 +697,7 @@ export class ArenaGame {
       if (!H.facing(g, f.root)) m *= MODS.backstab;
       H.directHit(f, g, { damage: TACTICAL.actions.shot.damage * m, element: a.element, kiDmg: TACTICAL.actions.shot.kiDmg, reaction: 'heavy-stagger', abilityUid: 'arena/tactical-shot', castId: a.id, point: head, dir: norm(sub(head, pose.hand)), tags: ['Headshot', ...tags], crit: a.crit, ledgerExtra: { tag: 'plan' } });
       this.emit('shot', { gun: 'lancet', muzzle: pose.hand, ends: [head], element: a.element, called: true });
-    } else if (a.kind === 'shove' && rel === 7) {
+    } else if (a.kind === 'shove' && rel === 1 + contactFrame(a.move)) {
       const dir = norm([g.root[0] - f.root[0], 0, g.root[2] - f.root[2]]);
       H.directHit(f, g, { damage: TACTICAL.actions.shove.damage * mult, element: 'force', kiDmg: TACTICAL.actions.shove.kiDmg, reaction: null, abilityUid: 'arena/tactical-shove', castId: a.id, dir, tags, crit: a.crit, ledgerExtra: { tag: 'plan' } });
       H._setReaction(g, 'knockback', dir, t, TACTICAL.actions.shove.distance / 1.7);
@@ -688,8 +707,8 @@ export class ArenaGame {
       H.areaHit(ID, g.root, { radius: 2.6, damage: 3 * mult, element: a.element, kiDmg: 12, reaction: 'light-stagger', abilityUid: 'arena/tactical-channel', castId: a.id, tags });
       this.emit('ability', { ability: 'channel', label: `Channel ${a.element}`, position: g.root, element: a.element });
     }
-    const len_ = { strike: MOVES['k-heavy@mid'].total, shot: 16, shove: MOVES['k-pierce@low'].total, cast: 14 }[a.kind];
-    if (rel >= len_) { if (a.kind === 'shot') this._setMode('melee'); done(); }
+    const finished = a.move ? !f.action : rel >= (a.kind === 'shot' ? 16 : 14);
+    if (finished) { if (a.kind === 'shot') this._setMode('melee'); done(); }
   }
 
   /* ================================================================ */
@@ -715,6 +734,7 @@ export class ArenaGame {
     }
     const hp = Math.round(A.health * this.wave.hpScale);
     const f = H.addFighter({ id, teamId: 'red', root, yaw: angleTo(root, this.player.root), weapon: A.weapon, offhand: A.offhand ?? null, armor: A.helm ? 'armor' : 'cloth', health: hp, element: 'force' });
+    f.arsenalWeapon = GAUNTLET_WEAPONS[arch];
     f.helm = !!A.helm; f.arch = arch; f.scale = A.scale ?? 1;
     this._cast ??= {};
     f.model = foeModel(arch, (this._cast[arch] = (this._cast[arch] ?? -1) + 1)); // [combat-dynamics] an Aetherion body from data/roster.json
@@ -740,10 +760,12 @@ export class ArenaGame {
     const to = sub(pl.root, g.root), dist = hlen(to);
     const goal = Math.atan2(to[0], to[2]);
     if (g.action) {
-      const m = MOVES[g.action.move];
+      const m = actionMove(g.action);
       const rel = t - g.action.startTick;
+      if (t <= (g.action.holdUntil ?? -Infinity)) return;
       if (rel < m.windup - 2) g.yaw = turn(g.yaw, goal, 0.16);
-      if (rel < m.windup + m.active && dist > A.reach * 0.75) g.wish = scale(fwd(g.yaw), Math.min(3.2, (dist - A.reach * 0.6) * 4));
+      const approach = m.approach ?? A.reach * 0.75;
+      if (rel < m.windup + m.active && dist > approach) g.wish = scale(fwd(g.yaw), Math.min(3.2, (dist - (m.approach ?? A.reach * 0.6)) * 4));
       return;
     }
     g.yaw = turn(g.yaw, goal, 0.2);
@@ -759,10 +781,15 @@ export class ArenaGame {
     if (ready && !this.tokens.has(g.id) && dist < 8) { this.tokens.add(g.id); st.tokenAt = t; }
     if (this.tokens.has(g.id) && t - (st.tokenAt ?? t) > T(3.5)) { this.tokens.delete(g.id); st.nextAttack = t + A.cooldown[0]; }
     const canAttack = ready && this.tokens.has(g.id);
-    if (canAttack && dist <= A.reach + 0.35) {
-      this.tokens.add(g.id);
-      const moveId = A.moves[Math.floor(hash01(`${g.id}:${t}:m`) * A.moves.length)];
-      const m = MOVES[moveId];
+    const moveId = A.moves[Math.floor(hash01(`${g.id}:${t}:m`) * A.moves.length)];
+    const m = H.moveFor(g, moveId);
+    const cost = m.path ? (m.kind === 'heavy' ? 16 : 9) * m.kiScale : 0;
+    if (canAttack && c.ki < cost) {
+      this.tokens.delete(g.id);
+      st.nextAttack = t + T(0.3);
+    }
+    if (canAttack && c.ki >= cost && dist <= (m.engage ?? A.reach + 0.35)) {
+      if (cost) { c.ki -= cost; c.kiDelay = t + PLAYER.kiRegenDelay; }
       const unblockable = !!A.unblockable?.includes(moveId);
       if (g.guard) H.dropGuard(g.id);
       H.attack(g.id, moveId, { damage: m.damage, kiDmg: m.kind === 'heavy' ? 26 : 14, unblockable });
@@ -771,7 +798,7 @@ export class ArenaGame {
       return;
     }
     // approach if it is our turn (or far); otherwise circle at a respectful distance
-    const turnHolder = this.tokens.has(g.id) || canAttack;
+    const turnHolder = this.tokens.has(g.id);
     const dirTo = norm([to[0], 0, to[2]]);
     const tangent = [dirTo[2] * st.side, 0, -dirTo[0] * st.side];
     if (turnHolder || dist > 5) g.wish = scale(dirTo, A.speed * (dist > 6 ? 1.15 : 1));
@@ -793,10 +820,12 @@ export class ArenaGame {
     }
     const pitch = Math.atan2(to[1] + 0.2, Math.max(0.5, dist));
     g.aim = { hand: [-0.12, 1.34, 0.4], dir: [0, Math.sin(pitch), Math.cos(pitch)] };
-    if (t >= st.nextShot && st.aimStart === null && dist < R.max + 6) { st.aimStart = t; this.emit('aim', { id: g.id, ticks: 16 }); }
-    if (st.aimStart !== null && t - st.aimStart >= 16) {
+    const handling = g.arsenalWeapon.handling;
+    const windup = Math.round(16 * handling.startupScale);
+    if (t >= st.nextShot && st.aimStart === null && dist < R.max + 6) { st.aimStart = t; this.emit('aim', { id: g.id, ticks: windup }); }
+    if (st.aimStart !== null && t - st.aimStart >= windup) {
       st.aimStart = null;
-      st.nextShot = t + R.rate[0] + Math.floor(hash01(`${g.id}:${t}:r`) * (R.rate[1] - R.rate[0]));
+      st.nextShot = t + Math.round((R.rate[0] + Math.floor(hash01(`${g.id}:${t}:r`) * (R.rate[1] - R.rate[0]))) * handling.recoveryScale);
       const id = H.fire(g.id, R.recipe, { target: ID, speed: R.speed, element: 'force' });
       const p = H.projectiles.find((q) => q.id === id);
       if (p) { p.damage = 7; p.kiDmg = 8; }
@@ -831,7 +860,7 @@ export class ArenaGame {
       let gmul = 1;
       if (!P.grounded && P.input?.aim && P.glide > 0 && P.vel[1] < 0) { gmul = PLAYER.glideGravity; P.glide--; P.vel[1] = Math.max(P.vel[1], PLAYER.glideMaxFall); P.gliding = true; } else P.gliding = false;
       if (t <= P.airStall) { gmul = 0.12; P.vel[1] = Math.max(P.vel[1], -0.8); }
-      if (P.plunge && f.action) { const m = MOVES[f.action.move]; if (t - f.action.startTick >= m.windup - 2) { P.vel[1] = -26; P.vel[0] *= 0.5; P.vel[2] *= 0.5; } }
+      if (P.plunge && f.action) { const m = actionMove(f.action); if (t - f.action.startTick >= m.windup - 2) { P.vel[1] = -26; P.vel[0] *= 0.5; P.vel[2] *= 0.5; } }
       if (P.blade) { gmul = P.grounded ? 1 : 0.1; P.vel[0] = (P.wish?.[0] ?? 0); P.vel[2] = (P.wish?.[2] ?? 0); if (!P.grounded) P.vel[1] = Math.max(P.vel[1], -0.5); }
       P.vel[1] -= PLAYER.gravity * gmul * DT;
       let [x, y, z] = add(f.root, scale(P.vel, DT));

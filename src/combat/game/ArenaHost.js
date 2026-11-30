@@ -1,8 +1,9 @@
 import { LabHost, COUNTER_WINDOW_TICKS } from '../core/LabHost.js';
 import { MOVES } from '../core/moves.js';
 import { WEAPONS } from '../core/arsenal.js';
-import { poseAt, REACTIONS, TICK_RATE } from '../core/rig.js';
+import { actionMove, poseAt, REACTIONS, TICK_RATE } from '../core/rig.js';
 import { add, sub, scale, dot, norm, len, lerp, segSeg, snap3, hash01 } from '../core/math.js';
+import { weaponMove } from './weapon-handling.mjs';
 import { GUARD, MODS, TACTICAL } from './data.js';
 import { rayPlatforms, groundAt } from './terrain.js';
 
@@ -46,13 +47,15 @@ export class ArenaHost extends LabHost {
 
   /* ---------------- contact resolution ---------------- */
 
+  moveFor(fighter, moveId) { return fighter && weaponMove(fighter, moveId); }
+
   _sweep(f, t) {
     if (f.action?.opts?.noContact) return;
     super._sweep(f, t);
   }
 
   _melee(att, def, contact, t) {
-    const m = MOVES[att.action.move];
+    const m = actionMove(att.action);
     const opts = att.action.opts ?? {};
     const dc = this.combat(def), ac = this.combat(att);
     // Invulnerable dodge frames: the blade passes through. The controller hears about it (perfect dodge).
@@ -93,7 +96,7 @@ export class ArenaHost extends LabHost {
       }
     }
     const damage = (opts.damage ?? m.damage) * mult * (opts.mult ?? 1) * (ac.mult ?? 1);
-    const kiDmg = resolution === 'parry-perfect' ? 0 : (opts.kiDmg ?? m.damage * 2.5) * (resolution === 'hit' ? 1 : 0.8) * (crit ? 1.3 : 1);
+    const kiDmg = resolution === 'parry-perfect' ? 0 : (opts.kiDmg ?? m.damage * 2.5) * (m.hitStopScale ?? 1) * (resolution === 'hit' ? 1 : 0.8) * (crit ? 1.3 : 1);
     this._commitDamage(eventId, att, def, damage, {
       abilityUid: `arena/melee-${m.base ?? m.id}`, castId: att.action.swingId, element: att.action.imbue, position: contact.point,
       ledger: { kind: 'melee', resolution, move: m, attackerId: att.id, targetId: def.id, contact, dir, tick: t, opts, game: { crit, roll, mods, kiDmg, front } }
@@ -418,7 +421,10 @@ export class ArenaHost extends LabHost {
         ac.comboHits = (ac.comboHits ?? 0) + 1;
       }
     }
-    if (o.hitStopTicks) this._applyHitStop([att, def], o.hitStopTicks);
+    if (o.hitStopTicks) {
+      o.hitStopTicks = Math.max(1, Math.round(o.hitStopTicks * (m.hitStopScale ?? 1)));
+      this._applyHitStop([att, def], o.hitStopTicks);
+    }
     this._outcome(o, `melee:${eventId}`, 0);
   }
 

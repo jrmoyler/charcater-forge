@@ -70,8 +70,8 @@ export function phaseOf(moveId, tick) {
  * Remap a gauntlet move's normalised time onto a clip whose own timing is
  * `target` (anticipation/contact/recovery), so both contact windows coincide.
  */
-export function remapPhase(fromId, u, target) {
-  const a = MOVE_TIMING[fromId];
+export function remapPhase(fromId, u, target, move) {
+  const a = move ? { anticipation: move.windup, contact: move.active, recovery: move.recovery, total: move.total } : MOVE_TIMING[fromId];
   if (!a || !target) return clamp01(u);
   const tick = clamp01(u) * a.total;
   const bTotal = target.anticipation + target.contact + target.recovery;
@@ -101,7 +101,7 @@ function duelTiming(mode) {
 /** Duel-shaped state the existing fighter mount animates from. */
 export function clipStateForMove(moveId, phase01, params = {}) {
   const mode = CLIP_FOR_MOVE[baseOf(moveId)] ?? 'light';
-  return { ...params.base, mode, progress: remapPhase(moveId, phase01, duelTiming(mode)), action: params.actionKey ?? 0, age: params.age ?? 0 };
+  return { ...params.base, mode, progress: remapPhase(moveId, phase01, duelTiming(mode), params.move), action: params.actionKey ?? 0, age: params.age ?? 0 };
 }
 
 const REACTION_MODE = { 'light-stagger': 'stagger', 'heavy-stagger': 'stagger', knockback: 'stagger', knockdown: 'stagger', recovery: 'idle', 'air-juggle': 'stagger' };

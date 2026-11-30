@@ -1,5 +1,5 @@
 import { THREE, D, chest, feet, norm } from './common.js';
-import { MOVES } from '../../combat/core/moves.js';
+import { actionElapsed, actionMove } from '../../combat/core/rig.js';
 import { WEAPONS } from '../../combat/core/arsenal.js';
 
 /**
@@ -50,22 +50,25 @@ export default {
     start(fx, c) {
       const f = fx.hostFighter(c.fighterId);
       if (!f?.action) return { finished: true };
-      const m = MOVES[f.action.move];
-      const reach = 0.7 + WEAPONS[m.weapon].length + 0.3;
+      const m = actionMove(f.action);
+      const reach = m.engage ?? 1 + WEAPONS[m.weapon].length;
       const arc = fx.addMesh(telegraphArc(reach, [2.6, 0.7, 0.18]));
       const dur = (c.durationTicks ?? m.windup) / 30;
       fx.sound('telegraph', { pos: feet(fx, c.fighterId), dur });
-      return { arc, f, dur, swing: f.action.swingId, hold: true };
+      return { arc, f, dur, move: m, swing: f.action.swingId, hold: true };
     },
     update(fx, s, t) {
       // the arc fills on the authoritative windup: full on the tick the blade goes live
       const p = feet(fx, s.f.id);
       s.arc.position.set(p[0], 0.012, p[2]);
       s.arc.rotation.y = s.f.yaw;
-      const fill = Math.min(1, t / s.dur);
+      const action = s.f.action;
+      if (!action || action.swingId !== s.swing) { s.finished = true; return; }
+      const age = s.move.path ? actionElapsed(action, fx.renderTick()) / 30 : t;
+      const fill = Math.max(0, Math.min(1, age / s.dur));
       s.arc.material.uniforms.uU.value = fill; s.arc.material.uniforms.uTime.value = t;
       fx.danger(fill * 0.6);
-      if (t > s.dur + 0.08 || !s.f.action || s.f.action.swingId !== s.swing) s.finished = true;
+      if (age > s.dur + 0.08) s.finished = true;
     },
     end(fx, s) { fx.removeMesh(s.arc); fx.danger(0); }
   },

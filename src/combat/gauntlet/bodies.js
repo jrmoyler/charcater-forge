@@ -130,6 +130,10 @@ export async function createFighterBody({ id = null, model, loadout = { weapon: 
     prepared.scene.visible = false;
     shown.set(key, prepared.scene);
   }
+  const support = new Map([
+    ['katana', main.entry.handling.twoHanded ? main.prepared.scene.getObjectByName('gripsecondary') : null],
+    ...gunItems.map(([key, item]) => [key, item.entry.handling.twoHanded ? item.prepared.scene.getObjectByName('gripsecondary') : null]),
+  ]);
   let current = 'katana';
   const body = bodyCommon('fighter', view.root, scene, {
     id, weapon: main.prepared.scene, shield: shield?.prepared.scene ?? null,
@@ -138,7 +142,7 @@ export async function createFighterBody({ id = null, model, loadout = { weapon: 
   // A getter must be defined, not copied: Object.assign would snapshot it.
   Object.defineProperty(body, 'shownWeapon', { get: () => current, enumerable: true });
   return Object.assign(body, {
-    view, loadout: { weapon: main.entry.id, offhand: shield?.entry.id ?? null, guns: Object.fromEntries(gunItems.map(([k, g]) => [k, g.entry.id])) },
+    view, animation: view.animation, loadout: { weapon: main.entry.id, offhand: shield?.entry.id ?? null, guns: Object.fromEntries(gunItems.map(([k, g]) => [k, g.entry.id])) },
     /** Show the host weapon `key` (a gun key in gun mode, anything else shows the melee weapon). */
     setWeapon(key) {
       const next = shown.has(key) ? key : 'katana';
@@ -147,7 +151,11 @@ export async function createFighterBody({ id = null, model, loadout = { weapon: 
       view.setWeaponClass(next === 'katana' || next === main.entry.key ? weaponClass : 'firearm');
       current = next;
     },
-    animate(state, dt) { view.animate(state, dt); body.tickFlash(dt); },
+    animate(state, dt) {
+      view.animate(state, dt);
+      if (state.combatGrip) view.applyCombatGrip(state.combatGrip, support.get(current));
+      body.tickFlash(dt);
+    },
     pose: view.pose, impact: view.impact, anchor: view.anchor, edges: view.edges,
     dispose() { view.root.removeFromParent(); disposeClone(scene); },
   });

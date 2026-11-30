@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { poseAt } from '../combat/core/rig.js';
-import { MOVES } from '../combat/core/moves.js';
+import { actionMove, poseAt } from '../combat/core/rig.js';
 
 /**
  * Weapon trails sampled from the authoritative pose, not from particles: the
@@ -57,7 +56,7 @@ export class Trails {
     const mesh = new THREE.Mesh(geo, mat);
     mesh.frustumCulled = false; mesh.renderOrder = 30;
     this.scene.add(mesh);
-    const m = MOVES[f.action?.move];
+    const m = f.action && actionMove(f.action);
     const item = { f, swingId, style, getTick, mesh, geo, N, samples: [], last: null, move: m, startTick: f.action?.startTick, extra, done: false };
     this.items.push(item);
     return item;
@@ -78,7 +77,7 @@ export class Trails {
           const p = poseAt(f, t);
           const bf = it.style.baseFrac ?? 0.35;
           const tip = it.extra.chain ? it.extra.chain() : p.tip;
-          const base = [p.hand[0] + (tip[0] - p.hand[0]) * bf, p.hand[1] + (tip[1] - p.hand[1]) * bf, p.hand[2] + (tip[2] - p.hand[2]) * bf];
+          const base = m.path ? p.edgeA : [p.hand[0] + (tip[0] - p.hand[0]) * bf, p.hand[1] + (tip[1] - p.hand[1]) * bf, p.hand[2] + (tip[2] - p.hand[2]) * bf];
           it.samples.push({ t, base, tip });
           it.last = t;
         }

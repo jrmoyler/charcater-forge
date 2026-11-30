@@ -3,7 +3,7 @@ import { createBiomeSurfaceLayer } from '../../vendor/surface/biome-adapter.mjs'
 import { ingestCombatImpact } from '../../vendor/surface/ucsm-bridge.mjs';
 import { MOVES } from './moves.js';
 import { WEAPONS } from './arsenal.js';
-import { poseAt, REACTIONS, TICK_RATE } from './rig.js';
+import { actionMove, poseAt, REACTIONS, TICK_RATE } from './rig.js';
 import { materialAt, BAYS, bayCenter } from './layout.js';
 import { routeOutcome } from './router.js';
 import { PresentationQueue } from './PresentationQueue.js';
@@ -95,14 +95,16 @@ export class LabHost {
 
   attack(id, moveId, opts = {}) {
     const f = this.fighters.get(id);
-    const m = MOVES[moveId];
+    const m = this.moveFor(f, moveId);
     if (!f || !m) return this._diag(`attack: unknown ${!f ? 'fighter ' + id : 'move ' + moveId}`);
     if (f.reaction && REACTIONS[f.reaction.kind]?.down) return this._diag(`attack refused: ${id} is down`);
-    f.weapon = m.weapon;
-    f.action = { move: moveId, startTick: this.tick + 1, swingId: this._id(`swing:${id}`), hit: new Set(), opts, imbue: opts.element ?? f.element };
+    if (!m.path) f.weapon = m.weapon;
+    f.action = { move: moveId, spec: m, startTick: this.tick + 1, swingId: this._id(`swing:${id}`), hit: new Set(), opts, imbue: opts.element ?? f.element };
     f.guard = null;
     return f.action.swingId;
   }
+
+  moveFor(_fighter, moveId) { return MOVES[moveId]; }
 
   guard(id, kind = 'sword') {
     const f = this.fighters.get(id);
@@ -135,10 +137,11 @@ export class LabHost {
     const f = this.fighters.get(id);
     const pose = poseAt(f, this.tick);
     const tgt = target ? this.fighters.get(target) : null;
-    const aim = tgt ? add(tgt.root, [0, 1.25, 0]) : add(pose.hand, scale(pose.dir, 10));
-    let dir = norm(sub(aim, pose.hand));
+    const origin = pose.muzzle ?? pose.hand;
+    const aim = tgt ? add(tgt.root, [0, 1.25, 0]) : add(origin, scale(pose.dir, 10));
+    let dir = norm(sub(aim, origin));
     if (recipe === 'ground-penetration' || recipe === 'fragment') dir = norm(add(dir, [0, -0.32, 0]));
-    const p = { id: this._id(`proj:${recipe}`), recipe, ownerId: id, teamId: f.teamId, element, pos: [...pose.hand], vel: scale(dir, recipe === 'missile' ? 9 : speed), target, ticks: 0, bounces: 0, depth: 0, mode: 'flight', parentId: null };
+    const p = { id: this._id(`proj:${recipe}`), recipe, ownerId: id, teamId: f.teamId, element, pos: [...origin], vel: scale(dir, recipe === 'missile' ? 9 : speed), target, ticks: 0, bounces: 0, depth: 0, mode: 'flight', parentId: null };
     if (recipe === 'beam') { p.mode = 'beam'; p.dir = dir; p.vel = [0, 0, 0]; p.life = 30; }
     this.projectiles.push(p);
     this._outcome({ kind: 'projectile-launch', projectile: p, position: p.pos, dir, sourceId: id }, p.id, 0);
@@ -286,11 +289,12 @@ export class LabHost {
     // Attacks
     const a = f.action;
     if (!a) return;
-    const m = MOVES[a.move];
+    const m = actionMove(a);
     const rel = t - a.startTick;
     if (rel === 0 && m.kind === 'heavy') this._outcome({ kind: 'telegraph', attackerId: f.id, windupTicks: m.windup, position: f.root }, `telegraph:${a.swingId}`, 0);
     if (rel === m.windup) this._outcome({ kind: 'swing', attackerId: f.id, move: m, position: f.root }, `trail:${a.swingId}`, 0);
-    if (rel > m.windup && rel <= m.windup + m.active + 1) this._sweep(f, t);
+    // Sweep each interval that ends in contact. Legacy lab/creature paths keep their extra tick.
+    if (rel > m.windup && rel <= m.windup + m.active + (m.path ? 0 : 1) && t > (a.holdUntil ?? -Infinity)) this._sweep(f, t);
     if (rel >= m.total) {
       f.action = null;
     }
@@ -333,9 +337,10 @@ export class LabHost {
 
   _sweep(f, t) {
     const a = f.action;
-    const m = MOVES[a.move];
-    const prev = poseAt(f, t - 1);
+    const m = actionMove(a);
+    const prev = poseAt(m.path && f.sweepFrom ? { ...f, ...f.sweepFrom } : f, t - 1);
     const cur = poseAt(f, t);
+    const radius = cur.edgeRadius;
     const N = 6;
     for (let i = 1; i <= N; i++) {
       const u = i / N;
@@ -347,15 +352,15 @@ export class LabHost {
         // 1. shield
         if (op.shield) {
           const sc = segSeg(ea, eb, op.shield.center, op.shield.center);
-          if (sc.d2 <= op.shield.r * op.shield.r) {
+          if (sc.d2 <= (op.shield.r + radius) ** 2) {
             a.hit.add(other.id);
             return this._melee(f, other, { kind: 'shield', material: 'steel', point: sc.c2, normal: op.shield.normal, vel, zone: 'shield' }, t);
           }
         }
         // 2. their blade (guarding or mid-swing)
-        if (other.guard?.kind === 'sword' || other.action) {
+        if (op.hasBlade && (other.guard?.kind === 'sword' || other.action)) {
           const bc = segSeg(ea, eb, op.edgeA, op.tip);
-          if (bc.d2 <= 0.06 * 0.06) {
+          if (bc.d2 <= (0.06 + radius) ** 2) {
             a.hit.add(other.id);
             if (other.action) other.action.hit.add(f.id);
             return this._melee(f, other, { kind: 'blade', material: 'steel', point: lerp(bc.c1, bc.c2, 0.5), normal: norm(sub(bc.c1, bc.c2)), vel, zone: 'blade' }, t);
@@ -364,7 +369,7 @@ export class LabHost {
         // 3. body zones
         for (const z of op.zones) {
           const zc = segSeg(ea, eb, z.a, z.b);
-          if (zc.d2 <= z.r * z.r) {
+          if (zc.d2 <= (z.r + radius) ** 2) {
             a.hit.add(other.id);
             const n = norm(sub(zc.c1, zc.c2));
             const material = z.zone === 'torso' ? other.armor : z.material;
@@ -376,7 +381,7 @@ export class LabHost {
         if (p.broken || a.hit.has(p.id)) continue;
         const r = p.radius ?? 0.22, h = p.height ?? 1.55;
         const pc = segSeg(ea, eb, p.position, add(p.position, [0, h, 0]));
-        if (pc.d2 <= r * r) {
+        if (pc.d2 <= (r + radius) ** 2) {
           a.hit.add(p.id);
           const n = norm(sub(pc.c1, pc.c2));
           return this._meleeProp(f, p, { kind: 'prop', material: p.material ?? 'crystal', point: add(pc.c2, scale(n, r)), normal: n, vel, zone: p.kind }, t);
@@ -401,7 +406,7 @@ export class LabHost {
 
   _melee(att, def, contact, t) {
     this.stats.contacts++;
-    const m = MOVES[att.action.move];
+    const m = actionMove(att.action);
     const dir = norm(contact.vel);
     let resolution = 'hit', mult = ZONE_MULT[contact.zone] ?? 1;
     const guardAge = def.guard ? t - def.guard.sinceTick : Infinity;
@@ -425,7 +430,7 @@ export class LabHost {
 
   _meleeProp(att, prop, contact, t) {
     this.stats.contacts++;
-    const m = MOVES[att.action.move];
+    const m = actionMove(att.action);
     const eventId = `hit:${att.action.swingId}:${prop.id}`;
     const dmg = m.kind === 'heavy' ? 10 : m.damage;
     this.ucsm.submit({ eventId, tick: this.ucsm.tick, type: 'hit', actorId: att.id, ownerId: att.id, teamId: att.teamId, abilityUid: `lab/melee-${m.id}`, castId: att.action.swingId, element: att.action.imbue, targetIds: [prop.id], position: snap3(contact.point), sourcePosition: snap3(att.root), damage: dmg });
@@ -695,7 +700,14 @@ export class LabHost {
   _applyHitStop(list, ticks) {
     if (!this.hitStop || !ticks) return;
     for (const f of list) {
-      if (f?.action) f.action.startTick += ticks;
+      if (f?.action) {
+        const a = f.action;
+        if (a.spec?.path) {
+          a.heldAt = Math.max(a.heldAt ?? 0, this.tick - a.startTick);
+          a.holdUntil = Math.max(a.holdUntil ?? this.tick, this.tick) + ticks;
+        }
+        a.startTick += ticks;
+      }
       if (f?.reaction) f.reaction.startTick += Math.floor(ticks / 2);
     }
   }

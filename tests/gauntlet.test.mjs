@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ArenaGame } from '../src/combat/game/ArenaGame.js';
+import { actionMove } from '../src/combat/core/rig.js';
 import { MOVES, ARENA_MOVES } from '../src/combat/core/moves.js';
 import { RECIPE_SPECS } from '../src/combat/core/recipes.js';
 import { COMBOS, STANCES, GUNS, PLAYER } from '../src/combat/game/data.js';
@@ -73,7 +74,7 @@ test('deterministic: the same input stream replays the same fight', () => {
 test('dodge frames: an attack that lands inside them is evaded, early enough is a perfect dodge (slowed time)', () => {
   const { g, id, foe } = duel({ dist: 1.3 });
   g.host.attack(id, 'foe-slash', { damage: 6 });
-  const m = MOVES['foe-slash'];
+  const m = actionMove(foe.action);
   const hp = g.playerEntity.health + g.playerEntity.shields;
   const { events } = run(g, m.total + 4, (i, gg) => { if (gg.p.dodge) gg.p.dodge.dir = [0, 0, 0]; return { dodge: i === m.windup + 1 }; });
   assert.ok(events.some((e) => e.kind === 'evade' && e.targetId === 'player'), 'evaded');
@@ -83,10 +84,10 @@ test('dodge frames: an attack that lands inside them is evaded, early enough is 
 });
 
 test('perfect parry: guard raised just before contact staggers the attacker and drains its ki', () => {
-  const { g, id } = duel({ dist: 1.3 });
+  const { g, id, foe } = duel({ dist: 1.3 });
   const kiBefore = g.host.combat(g.host.fighters.get(id)).ki;
   g.host.attack(id, 'foe-slash', { damage: 6 });
-  const m = MOVES['foe-slash'];
+  const m = actionMove(foe.action);
   const { events, cues } = run(g, m.total + 2, (i) => ({ guard: i >= m.windup, aimYaw: face(g, id) }));
   assert.ok(events.some((e) => e.kind === 'parry' && e.targetId === 'player'), 'parried');
   assert.ok(cues.includes('fx:blocks-counters/parry-perfect'));

@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { GauntletGame } from '../game/ArenaGame.js';
-import { MOVES } from '../core/moves.js';
-import { poseAt, REACTIONS, TICK_RATE } from '../core/rig.js';
+import { actionElapsed, actionMove, poseAt, REACTIONS, TICK_RATE } from '../core/rig.js';
 import { FOE_BODY, FOE_LOADOUT, GUN_MODELS } from '../game/foe-roster.mjs';
 import { playLocomotion, playMove, playReaction, playTraversal } from '../animation-hooks.mjs';
 import { createCreatureBody, createFighterBody } from './bodies.js';
@@ -197,8 +196,11 @@ export class GauntletView {
       if (g.severed.has(f.id)) { body.group.visible = false; continue; }
       // The visible prop follows the host weapon: the drawn gun in gun mode, the blade otherwise.
       body.setWeapon?.(f.id === 'player' && P.mode === 'gun' && !P.blade ? f.weapon : 'katana');
-      const [x, y, z] = this._interp(f);
+      // The action clock starts at the last committed tick. Use its root for
+      // the mounted grip too, so the impact frame cannot lag by a movement tick.
+      const [x, y, z] = f.action?.spec?.path ? f.root : this._interp(f);
       const base = { x, y, z, yaw: f.yaw, stance: 'edge', id: f.id };
+      const pose = () => poseAt({ ...f, root: [x, y, z] }, tick);
       const alive = H.ucsm.entities.get(f.id)?.alive !== false;
       const st = g.foes.get(f.id);
       const age = Math.floor(tick);
@@ -216,10 +218,13 @@ export class GauntletView {
         continue;
       }
       if (f.action) {
-        const m = MOVES[f.action.move];
-        const rel = Math.max(0, tick - f.action.startTick);
-        const lift = poseAt(f, tick).offset?.[1] ?? 0;
-        playMove(body, f.action.move, Math.min(1, rel / m.total), { base: { ...base, y: y + Math.max(0, lift) }, dt, actionKey: f.action.swingId, age: Math.floor(rel), grip: poseAt(f, tick) });
+        const m = actionMove(f.action);
+        const rel = Math.max(0, actionElapsed(f.action, tick));
+        const grip = pose();
+        const actionBase = m.path
+          ? { ...base, x: x + grip.offset[0], y: y + grip.offset[1], z: z + grip.offset[2], combatGrip: grip }
+          : { ...base, y: y + Math.max(0, grip.offset[1]) };
+        playMove(body, f.action.move, Math.min(1, rel / m.total), { base: actionBase, dt, actionKey: f.action.swingId, age: Math.floor(rel), grip, move: m });
         continue;
       }
       if (f.id === 'player') {
@@ -229,7 +234,8 @@ export class GauntletView {
       }
       const moving = (f.moveSpeed ?? 0) > 0.35;
       const aiming = f.id === 'player' ? P.mode === 'gun' : !!f.aim;
-      playLocomotion(body, { base: { ...base, aiming }, moving, guard: !!f.guard, aiming, dt });
+      const combatGrip = f.aim || f.guard?.kind === 'sword' ? pose() : null;
+      playLocomotion(body, { base: { ...base, aiming, combatGrip: combatGrip?.basis ? combatGrip : null }, moving, guard: !!f.guard, aiming, dt });
     }
   }
 
